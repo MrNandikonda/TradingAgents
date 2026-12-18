@@ -1,0 +1,191 @@
+{
+ "id": "run_7c2e91d4a6f0",
+ "ticker": "HLX.DEMO",
+ "trade_date": "2026-12-16",
+ "status": "completed",
+ "source": "demo",
+ "is_demo": true,
+ "backdated": false,
+ "rating": "UNDERWEIGHT",
+ "error_code": null,
+ "error": null,
+ "params": {
+  "analysts": [
+   "market",
+   "social",
+   "news",
+   "fundamentals"
+  ],
+  "depth": 1,
+  "provider": "openai",
+  "quick_model": "gpt-6-luna",
+  "deep_model": "gpt-6-sol",
+  "output_language": "English",
+  "demo": true,
+  "options": {}
+ },
+ "stats": {
+  "llm_calls": 25,
+  "tool_calls": 13,
+  "tokens_in": 189970,
+  "tokens_out": 14278,
+  "est_cost_usd": 0,
+  "elapsed_s": 154.3
+ },
+ "note": "",
+ "pinned": false,
+ "batch_id": null,
+ "schedule_id": null,
+ "created_at": "2026-12-16T21:10:44Z",
+ "started_at": "2026-12-16T21:10:45Z",
+ "finished_at": "2026-12-16T21:13:19Z",
+ "agents": [
+  {
+   "agent": "Market Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Sentiment Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  },
+  {
+   "agent": "News Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Fundamentals Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Bull Researcher",
+   "team": "Research Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Bear Researcher",
+   "team": "Research Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Research Manager",
+   "team": "Research Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Trader",
+   "team": "Trading Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Aggressive Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  },
+  {
+   "agent": "Conservative Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  },
+  {
+   "agent": "Neutral Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  },
+  {
+   "agent": "Portfolio Manager",
+   "team": "Portfolio Management",
+   "status": "completed"
+  }
+ ],
+ "sections": [
+  {
+   "key": "market_report",
+   "title": "Market & Technicals",
+   "agent": "Market Analyst",
+   "content": "*Sample analysis. Helix Biologics is a fictional company and every figure in this memo is simulated.*\n\n## Price action\n\nHLX.DEMO closed at **48.20** on 2026-12-16, down 0.9% over the past five sessions and down 19.0% over three months. The stock trades below its 50-day average and below its 200-day average.\n\n| Indicator | Reading | What it says |\n| --- | ---: | --- |\n| Close | 48.20 | At the 52-week low of 48.20 |\n| 50-day average | 50.75 | Price is below it |\n| 200-day average | 62.34 | Price is below it |\n| RSI (14) | 41.9 | Neutral |\n| Average true range (14) | 0.52 | About 1.1% of price a day |\n\n## Trend\n\nThe primary trend is down: price is below the 50-day average, and the 50-day is below the 200-day. Rallies since the summer have stalled near the 50-day average, and the latest one lasted two sessions.\n\n## Read\n\nWeak. The burden of proof is on buyers: a close above 50.75 would be the first evidence that the selling is spent.",
+   "updated_at": "2026-12-16T21:13:19Z"
+  },
+  {
+   "key": "sentiment_report",
+   "title": "Sentiment",
+   "agent": "Sentiment Analyst",
+   "content": "**Overall Sentiment:** **Mildly Bearish** (Score: 3.9/10)\n**Confidence:** Medium\n\n## Source by source\n\n- **News flow (27 articles, 30 days):** 5 positive, 9 neutral, 13 negative. The lost customer programme and the plant delay account for most of the negative count.\n- **Retail forums (sample feed, 96 posts):** thin and split. Most bullish posts argue the shares are \"too cheap to sell\".\n- **Analyst commentary (sample feed):** three estimate cuts, no upgrades.\n\n## Themes\n\n1. Whether the new chief executive's cost programme arrives before the covenant test.\n2. Customers moving late-stage work in-house.\n\n| Signal | Direction | Source | Evidence |\n| --- | --- | --- | --- |\n| Estimate revisions | Negative | Analysts | Three cuts in 30 days |\n| Cost programme | Positive | News | 45 million of savings announced |\n| Retail interest | Neutral | Forums | 96 posts, no clear lean |",
+   "updated_at": "2026-12-16T21:13:19Z"
+  },
+  {
+   "key": "news_report",
+   "title": "News & Macro",
+   "agent": "News Analyst",
+   "content": "## Company news\n\n- **2026-11-08: customer programme lost.** Calder Therapeutics (fictional) will move a late-stage programme to its own plant. It was about 9% of Helix's revenue.\n- **2026-11-19: plant delay.** The new fill-finish line will open two quarters later than planned because of a validation finding.\n- **2026-12-02: cost programme.** The chief executive, in the job since October, announced 45 million of annual savings and a review of the site network.\n\n## Macro backdrop\n\nThe sample macro feed shows biotech funding flat on the quarter and policy rates on hold. Neither helps demand for outsourced manufacturing in the near term.\n\n## What to watch next\n\n| Event | When | Why it matters |\n| --- | --- | --- |\n| Covenant test | Second quarter | Net debt is 3.4 times earnings against a 4.0 limit |\n| Fill-finish validation | By mid-year | Capacity customers have asked for |",
+   "updated_at": "2026-12-16T21:13:19Z"
+  },
+  {
+   "key": "fundamentals_report",
+   "title": "Fundamentals",
+   "agent": "Fundamentals Analyst",
+   "content": "## Snapshot\n\n| Measure | Trailing 12 months | A year earlier |\n| --- | ---: | ---: |\n| Revenue | 612 m | 651 m |\n| Revenue growth | -6.0% | 4.1% |\n| Plant utilisation | 61% | 74% |\n| Gross margin | 24.8% | 31.0% |\n| Free cash flow | -42 m | 12 m |\n| Net debt | 340 m | 281 m |\n| Net debt to EBITDA | 3.4x | 2.3x |\n\n## Reading the numbers\n\nFixed plant costs fall on fewer batches, so each point of lost utilisation costs roughly half a point of gross margin. Cash is leaving the business while the new line is unfinished.\n\n## Valuation\n\nAt 48.20 the shares trade at 0.9 times book value. That is cheap only if the assets earn their cost of capital again.",
+   "updated_at": "2026-12-16T21:13:19Z"
+  },
+  {
+   "key": "bull_case",
+   "title": "Bull Case",
+   "agent": "Bull Researcher",
+   "content": "#### Round 1\n\nThe price already assumes a great deal goes wrong. At 0.9 times book the market values the plants at less than they cost to build. A cost programme worth 45 million a year is equal to more than half of last year's operating profit, the fill-finish line adds capacity that customers have asked for, and utilisation at 61% leaves room to recover without new investment. It does not take good news to lift a stock priced like this, only less bad news.",
+   "updated_at": "2026-12-16T21:13:19Z"
+  },
+  {
+   "key": "bear_case",
+   "title": "Bear Case",
+   "agent": "Bear Researcher",
+   "content": "#### Round 1\n\nCheap against book is no protection when earnings are falling toward a covenant. Net debt is 3.4 times earnings against a limit of 4.0, cash flow is negative and the line that was meant to help is two quarters late. A customer worth 9% of revenue has just shown that programmes can leave. The savings are a plan. The debt is a fact.",
+   "updated_at": "2026-12-16T21:13:19Z"
+  },
+  {
+   "key": "research_decision",
+   "title": "Research Manager Verdict",
+   "agent": "Research Manager",
+   "content": "**Recommendation**: Underweight\n\n**Rationale**: The bull is right that the price is low and wrong about why that matters. Value needs time, and the covenant test in the second quarter may not grant it. The bear's facts, leverage, cash burn and a departing customer, are on the balance sheet today. The savings and the new line are still promises.\n\n**Strategic Actions**: Hold less than a benchmark weight. Revisit after the covenant test or on evidence that utilisation has turned.",
+   "updated_at": "2026-12-16T21:13:19Z"
+  },
+  {
+   "key": "trader_plan",
+   "title": "Trader Plan",
+   "agent": "Trader",
+   "content": "**Action**: Sell\n\n**Reasoning**: Reduce toward the research plan's underweight. The trend is down and rallies have stalled at the 50-day average, so strength near 50.75 is the place to sell.\n\n**Entry Price**: not provided\n\n**Stop Loss**: not provided\n\n**Position Sizing**: Reduce to half of benchmark weight\n\nFINAL TRANSACTION PROPOSAL: **SELL**",
+   "updated_at": "2026-12-16T21:13:19Z"
+  },
+  {
+   "key": "risk_aggressive",
+   "title": "Risk Desk: Aggressive",
+   "agent": "Aggressive Analyst",
+   "content": "#### Round 1\n\nIf the committee is negative it should say so with size. The covenant test is a dated event and the trend is down. Stand well below benchmark weight until the test has passed.",
+   "updated_at": "2026-12-16T21:13:19Z"
+  },
+  {
+   "key": "risk_conservative",
+   "title": "Risk Desk: Conservative",
+   "agent": "Conservative Analyst",
+   "content": "#### Round 1\n\nI agree on direction and would add one caution: a stock at 0.9 times book can jump on any refinancing headline. Keep whatever is held small enough that such a jump does not matter.",
+   "updated_at": "2026-12-16T21:13:19Z"
+  },
+  {
+   "key": "risk_neutral",
+   "title": "Risk Desk: Neutral",
+   "agent": "Neutral Analyst",
+   "content": "#### Round 1\n\nHold less than the benchmark and review at the covenant test. Lifting the rating before that date needs evidence of utilisation above 65%, not a plan to reach it.",
+   "updated_at": "2026-12-16T21:13:19Z"
+  },
+  {
+   "key": "final_decision",
+   "title": "Portfolio Manager Decision",
+   "agent": "Portfolio Manager",
+   "content": "**Rating**: Underweight\n\n**Executive Summary**: Hold half of a benchmark weight. Use rallies toward 50.75 to reduce. Revisit at the covenant test in the second quarter.\n\n**Investment Thesis**: Leverage of 3.4 times earnings against a 4.0 limit, negative free cash flow and a delayed plant leave little room for error. The low valuation is real but does not pay the interest. The cost programme could change the picture, and the committee will look again when there is evidence in the numbers.\n\n**Price Target**: 41.5\n\n**Time Horizon**: 3-6 months",
+   "updated_at": "2026-12-16T21:13:19Z"
+  }
+ ],
+ "last_seq": 118
+}

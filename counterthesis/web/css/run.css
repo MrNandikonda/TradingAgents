@@ -1,0 +1,1117 @@
+/* The Run screen: the head (in session, or the verdict of a filed memo), the
+   docket, the contents and note of a filed memo, the tape with the running
+   totals, and the price chart. The memo's own typesetting is in memo.css. */
+
+.run {
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+}
+
+/* ------------------------------------------------------------------ head */
+
+.run-head {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-1);
+  min-height: var(--target-min);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.run-title-block {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.run-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.run-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  min-width: 0;
+}
+
+.run-ticker {
+  font-size: var(--text-3xl);
+  font-weight: 500;
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+  overflow-wrap: anywhere;
+}
+
+.run-company {
+  color: var(--ink-2);
+  font-family: var(--font-memo);
+  font-size: var(--text-xl);
+  font-weight: 400;
+  line-height: var(--leading-tight);
+}
+
+.run-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* In session, or stopped before a memo */
+
+.run-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-5);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.run-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-height: calc(var(--control-h) + var(--space-4));
+  padding-block: var(--space-2);
+  border-top: var(--rule-strong) solid var(--ink);
+  border-bottom: var(--rule) solid var(--line);
+}
+
+.run-state {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.run-stage {
+  flex: 1 1 18ch;
+  min-width: 0;
+  font-size: var(--text-md);
+}
+
+.run-status .run-actions {
+  margin-left: auto;
+}
+
+.run-head .callout {
+  max-width: calc(var(--measure) + var(--space-8));
+}
+
+/* The verdict of a filed memo */
+
+.verdict-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-5) var(--space-7);
+  align-items: start;
+  padding-top: var(--space-4);
+  border-top: var(--rule-strong) solid var(--ink);
+}
+
+.verdict {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.verdict-word {
+  font-family: var(--font-memo);
+  font-size: var(--text-4xl);
+  font-weight: 600;
+  letter-spacing: var(--tracking-tight);
+  line-height: var(--leading-tight);
+}
+
+.verdict.is-unrated .verdict-word {
+  font-size: var(--text-2xl);
+}
+
+.verdict-note {
+  max-width: var(--measure-note);
+  margin-top: var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+/* The five-step ruler: the app's small rating mark at full size. A baseline
+   from Sell to Buy, a tick for each step, and one tall bar where the rating
+   sits. The end steps are half columns, so the ticks divide the line evenly. */
+.ruler {
+  --ruler-h: calc(var(--space-5) - var(--space-1));
+  display: grid;
+  grid-template-columns: 1fr 2fr 2fr 2fr 1fr;
+  max-width: var(--ruler-w);
+  margin-top: var(--space-4);
+}
+
+.ruler-step {
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--ruler-h) auto;
+  justify-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+/* The baseline, drawn step by step so it runs from the first tick to the last. */
+.ruler-step::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--ruler-h) - var(--rule));
+  right: 0;
+  left: 0;
+  height: var(--rule);
+  background: var(--mark-idle);
+}
+
+.ruler-step:first-child {
+  justify-items: start;
+}
+
+.ruler-step:last-child {
+  justify-items: end;
+}
+
+.ruler-tick {
+  align-self: end;
+  width: var(--rule);
+  height: var(--space-2);
+  background: var(--mark-idle);
+}
+
+.ruler-step.is-on .ruler-tick {
+  position: relative;
+  width: var(--space-1);
+  height: 100%;
+  background: var(--rating-color, var(--ink));
+}
+
+.ruler-label {
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+}
+
+.ruler-step.is-on .ruler-label {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.verdict-side {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-5);
+  max-width: var(--ruler-w);
+  padding-top: var(--space-3);
+  border-top: var(--rule) solid var(--line);
+}
+
+.facts > div {
+  display: grid;
+  align-content: start;
+  gap: var(--space-0);
+  min-width: 0;
+}
+
+.facts dd {
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  overflow-wrap: anywhere;
+}
+
+.run-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  padding-top: var(--space-3);
+  border-top: var(--rule) solid var(--line);
+}
+
+.run-foot .memo-notice {
+  flex: 1 1 28ch;
+  max-width: var(--measure);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.export-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.export-group .tag {
+  margin-left: var(--space-1);
+}
+
+/* The memo was filed while the reader was further down the page. */
+.filed-bar {
+  position: sticky;
+  top: calc(var(--header-h) + var(--space-2));
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: var(--rule) solid var(--ink);
+  border-left: var(--space-1) solid var(--accent);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  font-size: var(--text-sm);
+}
+
+/* ------------------------------------------------------------------ body */
+
+.run-body {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.run-main {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* The rail stays in view between the masthead and whatever is docked at the
+   bottom of the window (the tape, the footer line). */
+.rail {
+  position: sticky;
+  top: calc(var(--header-h) + var(--space-5));
+  display: grid;
+  gap: var(--space-5);
+  align-content: start;
+  max-height: calc(100vh - var(--header-h) - var(--space-5) - var(--footer-h) - var(--dock-h) - var(--space-4));
+  max-height: calc(100dvh - var(--header-h) - var(--space-5) - var(--footer-h) - var(--dock-h) - var(--space-4));
+  margin: calc(var(--space-1) * -1);
+  padding: var(--space-1);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.rail-title {
+  display: block;
+  padding-bottom: var(--space-2);
+  border-bottom: var(--rule-strong) solid var(--ink);
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- docket */
+
+.docket {
+  min-width: 0;
+}
+
+.docket-team {
+  display: grid;
+  gap: var(--space-2);
+  padding-block: var(--space-3);
+  border-bottom: var(--rule) solid var(--line);
+}
+
+.docket-team-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.docket-numeral {
+  flex: none;
+  width: var(--space-5);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.docket-team-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.docket-team.is-pending .docket-team-name {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.docket-count {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.docket-agents {
+  display: grid;
+  padding-left: calc(var(--space-5) + var(--space-2));
+}
+
+/* The analysts work at the same time, so they stand side by side. */
+.docket-agents.is-parallel {
+  grid-auto-flow: column;
+  grid-auto-columns: auto;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.docket-agent {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.docket-agents.is-parallel .docket-agent {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+}
+
+.docket-agent-name {
+  color: var(--ink);
+}
+
+.docket-agent.is-pending .docket-agent-name {
+  color: var(--ink-2);
+}
+
+a.docket-agent-name {
+  text-decoration-color: var(--line-strong);
+}
+
+a.docket-agent-name:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
+.docket-agent-state {
+  margin-left: auto;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.docket-agent.is-in_progress .docket-agent-state {
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.docket-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  padding-top: var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.docket-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.mark.is-still .mark-box {
+  animation: none;
+}
+
+/* The docket on one line, for screens with no room for the rail. */
+.strip,
+.contents-fold,
+.note-fold {
+  display: none;
+}
+
+.strip {
+  position: sticky;
+  top: calc(var(--header-h) + var(--rule));
+  z-index: var(--z-sticky);
+  margin-inline: calc(var(--page-pad) * -1);
+  border-bottom: var(--rule) solid var(--line-strong);
+  background: var(--bg);
+}
+
+.strip-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "marks count icon"
+    "line line line";
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+  padding: var(--space-2) var(--page-pad);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.strip-bar:focus-visible {
+  outline-offset: calc(var(--focus-ring) * -1);
+}
+
+.strip-marks {
+  grid-area: marks;
+  display: inline-flex;
+  gap: var(--space-2);
+}
+
+.strip-group {
+  display: inline-flex;
+  gap: var(--space-0);
+}
+
+.strip-count {
+  grid-area: count;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.strip-bar > .icon {
+  grid-area: icon;
+  color: var(--ink-2);
+}
+
+.strip-line {
+  grid-area: line;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.strip-panel {
+  max-height: calc(100vh - var(--header-h) - var(--space-8) - var(--space-8));
+  max-height: calc(100dvh - var(--header-h) - var(--space-8) - var(--space-8));
+  padding: var(--space-3) var(--page-pad) var(--space-4);
+  border-top: var(--rule) solid var(--line);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* -------------------------------------------------------- contents, note */
+
+.contents {
+  min-width: 0;
+}
+
+.contents-part {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-bottom: var(--rule) solid var(--line);
+}
+
+.contents-part-name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.contents-numeral {
+  flex: none;
+  width: var(--space-5);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  font-weight: 400;
+}
+
+.contents-items {
+  display: grid;
+  padding-left: calc(var(--space-5) + var(--space-2));
+}
+
+.contents a {
+  display: block;
+  margin-left: calc((var(--space-3) + var(--rule-strong)) * -1);
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  border-left: var(--rule-strong) solid transparent;
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+  text-decoration: none;
+}
+
+.contents a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.contents a[aria-current="location"] {
+  border-left-color: var(--accent);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.contents-part-name.is-link a {
+  margin-left: 0;
+  padding-left: 0;
+  border-left: 0;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.contents-part-name.is-link a[aria-current="location"] {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: var(--rule-strong);
+  text-underline-offset: 0.3em;
+}
+
+.contents-fold {
+  border-top: var(--rule-strong) solid var(--ink);
+  border-bottom: var(--rule) solid var(--line);
+}
+
+.contents-fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(var(--control-h) + var(--space-2));
+  cursor: pointer;
+  list-style: none;
+}
+
+.contents-fold summary::-webkit-details-marker {
+  display: none;
+}
+
+.contents-fold summary .label {
+  color: var(--ink);
+}
+
+.contents-fold[open] summary .icon {
+  transform: rotate(180deg);
+}
+
+.contents-fold .rail-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+.contents-fold .contents-part:last-child {
+  border-bottom: 0;
+}
+
+.note {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.note .textarea {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.note-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.note-status {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
+
+/* ------------------------------------------------------------------ tape */
+
+.tape {
+  min-width: 0;
+  border-top: var(--rule-strong) solid var(--ink);
+  background: var(--bg);
+}
+
+/* In session the tape is docked at the bottom of the window, above the
+   footer line. */
+.tape.is-docked {
+  position: sticky;
+  bottom: var(--footer-h);
+  z-index: var(--z-dock);
+  margin-top: var(--space-6);
+}
+
+.main:has(> .tape.is-docked) {
+  padding-bottom: 0;
+}
+
+.tape-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: calc(var(--control-h) + var(--space-2));
+  padding-block: var(--space-2);
+}
+
+.tape-title {
+  color: var(--ink);
+}
+
+.tape-mid {
+  display: flex;
+  flex: 1 1 12rem;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.tape-mid .button {
+  flex: none;
+}
+
+.tape-count {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-right: auto;
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tape-tail {
+  overflow: hidden;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+.tape.is-filed .tape-tail {
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
+
+.totals > div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  white-space: nowrap;
+}
+
+.totals dt {
+  color: var(--ink-2);
+}
+
+.totals dd {
+  font-family: var(--font-tape);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.totals-short {
+  display: none;
+}
+
+.totals-unit {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.tape-body {
+  padding-block: var(--space-2);
+  border-top: var(--rule) solid var(--line);
+}
+
+.tape-log {
+  font-size: var(--text-xs);
+  line-height: var(--leading-tape);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.tape-log:focus-visible {
+  outline-offset: calc(var(--focus-ring) * -1);
+}
+
+.tape.is-docked .tape-log {
+  height: var(--tape-h);
+}
+
+.tape.is-filed .tape-log {
+  max-height: var(--tape-h-filed);
+}
+
+.tape-line {
+  display: grid;
+  grid-template-columns: 8ch 6ch minmax(0, 1fr);
+  gap: 2ch;
+  width: max-content;
+  min-width: 100%;
+  white-space: pre;
+}
+
+.tape-log.is-wrapped .tape-line {
+  width: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tape-time {
+  color: var(--ink-2);
+}
+
+.tape-tag {
+  font-weight: 500;
+}
+
+.tape-text b {
+  font-weight: 500;
+}
+
+.tape-line.is-status,
+.tape-line.is-result {
+  color: var(--ink-2);
+}
+
+.tape-line.is-status .tape-tag,
+.tape-line.is-result .tape-tag {
+  font-weight: 400;
+}
+
+.tape-note {
+  padding-block: var(--space-2);
+  color: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-sm);
+  white-space: normal;
+}
+
+/* ----------------------------------------------------------------- chart */
+
+.chart {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chart-box {
+  min-width: 0;
+  min-height: var(--chart-h);
+}
+
+.chart-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  min-height: var(--chart-h);
+  padding: var(--space-4);
+  border-block: var(--rule) solid var(--line);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.chart-plot {
+  max-width: 100%;
+  overflow: visible;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.chart-grid {
+  stroke: var(--line);
+  stroke-width: var(--rule);
+  shape-rendering: crispEdges;
+}
+
+.chart-axis-tick {
+  stroke: var(--line-strong);
+  stroke-width: var(--rule);
+  shape-rendering: crispEdges;
+}
+
+.chart-tick {
+  fill: var(--ink-2);
+  font-family: var(--font-tape);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart-line {
+  fill: none;
+  stroke: var(--chart-series);
+  stroke-width: var(--rule-strong);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.chart-reference {
+  stroke: var(--ink-2);
+  stroke-width: var(--rule);
+  stroke-dasharray: var(--space-1) var(--space-1);
+  shape-rendering: crispEdges;
+}
+
+.chart-label {
+  fill: var(--ink-2);
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+/* The entry: a dot on the line with a ring of the page behind it. */
+.chart-entry {
+  fill: var(--chart-series);
+  stroke: var(--bg);
+  stroke-width: var(--rule-strong);
+}
+
+.chart-cursor {
+  stroke: var(--ink-2);
+  stroke-width: var(--rule);
+  shape-rendering: crispEdges;
+}
+
+.chart-cursor-dot {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: var(--rule-strong);
+}
+
+.chart-readout {
+  display: flex;
+  gap: var(--space-4);
+  min-height: calc(var(--text-xs) * var(--leading-body));
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.chart-readout span + span {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.chart-notes {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
+
+.chart-notes li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.chart-notes .mono {
+  color: var(--ink);
+}
+
+.chart-key {
+  flex: none;
+  margin-top: var(--rule);
+}
+
+.chart-table summary {
+  width: max-content;
+  max-width: 100%;
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.chart-table summary:hover {
+  color: var(--ink);
+}
+
+.chart-table-scroll {
+  max-height: var(--scroll-h);
+  margin-top: var(--space-2);
+  border-block: var(--rule) solid var(--line);
+  overflow: auto;
+}
+
+.chart-table-scroll .table {
+  font-size: var(--text-xs);
+}
+
+.chart-table-scroll .table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+}
+
+/* --------------------------------------------------------- narrower screens */
+
+@media (max-width: 1199px) {
+  /* The totals take their own line under the tape's controls. */
+  .totals {
+    flex: 1 1 100%;
+  }
+
+  /* Token counts in short form; the full figure stays for screen readers. */
+  .totals-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .totals-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 959px) {
+  .run-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rail {
+    display: none;
+  }
+
+  .strip,
+  .contents-fold,
+  .note-fold {
+    display: block;
+  }
+
+  /* The strip says what is happening; the status row keeps the state. */
+  .run:has(.strip) .run-stage {
+    display: none;
+  }
+
+  .run:has(.strip) .run-status .run-actions {
+    margin-left: auto;
+  }
+
+  .verdict-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 959px) {
+  .strip-bar {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas: "marks count line icon";
+    min-height: calc(var(--control-h) + var(--space-2));
+  }
+}
+
+@media (max-width: 639px) {
+  .run-ticker {
+    font-size: var(--text-2xl);
+  }
+
+  .run-company {
+    font-size: var(--text-lg);
+  }
+
+  .verdict-word {
+    font-size: var(--text-3xl);
+  }
+
+  .verdict.is-unrated .verdict-word {
+    font-size: var(--text-xl);
+  }
+
+  .run-status .run-actions {
+    margin-left: 0;
+  }
+
+  /* Closed, the docked tape is one line: its name, the cost and the clock. */
+  .tape.is-closed .tape-mid,
+  .tape.is-closed .totals .is-minor {
+    display: none;
+  }
+
+  .tape.is-closed .totals {
+    margin-left: auto;
+  }
+
+  .tape-count {
+    visibility: hidden;
+  }
+
+  .tape-mid .button .tape-button-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tape-mid .button {
+    width: var(--control-h-sm);
+    padding: 0;
+  }
+}

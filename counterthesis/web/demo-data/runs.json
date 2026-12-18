@@ -1,0 +1,551 @@
+{
+ "items": [
+  {
+   "id": "run_a1f3c05b9e21",
+   "ticker": "NWR.DEMO",
+   "trade_date": "2026-12-17",
+   "status": "completed",
+   "source": "demo",
+   "is_demo": true,
+   "backdated": false,
+   "rating": "OVERWEIGHT",
+   "error_code": null,
+   "error": null,
+   "params": {
+    "analysts": [
+     "market",
+     "social",
+     "news",
+     "fundamentals"
+    ],
+    "depth": 3,
+    "provider": "openai",
+    "quick_model": "gpt-6-luna",
+    "deep_model": "gpt-6-sol",
+    "output_language": "English",
+    "demo": true,
+    "options": {}
+   },
+   "stats": {
+    "llm_calls": 35,
+    "tool_calls": 13,
+    "tokens_in": 311249,
+    "tokens_out": 20833,
+    "est_cost_usd": 0,
+    "elapsed_s": 258.6
+   },
+   "note": "Flagship sample. The second tranche waits for fourth-quarter hardware margin.",
+   "pinned": true,
+   "batch_id": null,
+   "schedule_id": null,
+   "created_at": "2026-12-17T21:31:02Z",
+   "started_at": "2026-12-17T21:31:03Z",
+   "finished_at": "2026-12-17T21:35:21Z"
+  },
+  {
+   "id": "run_7c2e91d4a6f0",
+   "ticker": "HLX.DEMO",
+   "trade_date": "2026-12-16",
+   "status": "completed",
+   "source": "demo",
+   "is_demo": true,
+   "backdated": false,
+   "rating": "UNDERWEIGHT",
+   "error_code": null,
+   "error": null,
+   "params": {
+    "analysts": [
+     "market",
+     "social",
+     "news",
+     "fundamentals"
+    ],
+    "depth": 1,
+    "provider": "openai",
+    "quick_model": "gpt-6-luna",
+    "deep_model": "gpt-6-sol",
+    "output_language": "English",
+    "demo": true,
+    "options": {}
+   },
+   "stats": {
+    "llm_calls": 25,
+    "tool_calls": 13,
+    "tokens_in": 189970,
+    "tokens_out": 14278,
+    "est_cost_usd": 0,
+    "elapsed_s": 154.3
+   },
+   "note": "",
+   "pinned": false,
+   "batch_id": null,
+   "schedule_id": null,
+   "created_at": "2026-12-16T21:10:44Z",
+   "started_at": "2026-12-16T21:10:45Z",
+   "finished_at": "2026-12-16T21:13:19Z"
+  },
+  {
+   "id": "run_5b8d20e7c3a9",
+   "ticker": "ORB.DEMO",
+   "trade_date": "2026-12-15",
+   "status": "completed",
+   "source": "demo",
+   "is_demo": true,
+   "backdated": false,
+   "rating": "HOLD",
+   "error_code": null,
+   "error": null,
+   "params": {
+    "analysts": [
+     "market",
+     "social",
+     "news",
+     "fundamentals"
+    ],
+    "depth": 1,
+    "provider": "openai",
+    "quick_model": "gpt-6-luna",
+    "deep_model": "gpt-6-sol",
+    "output_language": "English",
+    "demo": true,
+    "options": {}
+   },
+   "stats": {
+    "llm_calls": 25,
+    "tool_calls": 13,
+    "tokens_in": 194230,
+    "tokens_out": 11574,
+    "est_cost_usd": 0,
+    "elapsed_s": 164.6
+   },
+   "note": "",
+   "pinned": false,
+   "batch_id": null,
+   "schedule_id": null,
+   "created_at": "2026-12-15T20:48:19Z",
+   "started_at": "2026-12-15T20:48:20Z",
+   "finished_at": "2026-12-15T20:51:04Z"
+  },
+  {
+   "id": "run_e94a6b1f2d57",
+   "ticker": "NWR.DEMO",
+   "trade_date": "2026-12-10",
+   "status": "completed",
+   "source": "demo",
+   "is_demo": true,
+   "backdated": false,
+   "rating": "BUY",
+   "error_code": null,
+   "error": null,
+   "params": {
+    "analysts": [
+     "market",
+     "social",
+     "news",
+     "fundamentals"
+    ],
+    "depth": 1,
+    "provider": "openai",
+    "quick_model": "gpt-6-luna",
+    "deep_model": "gpt-6-sol",
+    "output_language": "English",
+    "demo": true,
+    "options": {}
+   },
+   "stats": {
+    "llm_calls": 28,
+    "tool_calls": 13,
+    "tokens_in": 205017,
+    "tokens_out": 16279,
+    "est_cost_usd": 0,
+    "elapsed_s": 229.5
+   },
+   "note": "",
+   "pinned": false,
+   "batch_id": null,
+   "schedule_id": null,
+   "created_at": "2026-12-10T21:05:37Z",
+   "started_at": "2026-12-10T21:05:38Z",
+   "finished_at": "2026-12-10T21:09:27Z"
+  },
+  {
+   "id": "run_2d7f8a3c6b14",
+   "ticker": "HLX.DEMO",
+   "trade_date": "2026-12-08",
+   "status": "completed",
+   "source": "demo",
+   "is_demo": true,
+   "backdated": false,
+   "rating": "SELL",
+   "error_code": null,
+   "error": null,
+   "params": {
+    "analysts": [
+     "market",
+     "social",
+     "news",
+     "fundamentals"
+    ],
+    "depth": 1,
+    "provider": "openai",
+    "quick_model": "gpt-6-luna",
+    "deep_model": "gpt-6-sol",
+    "output_language": "English",
+    "demo": true,
+    "options": {}
+   },
+   "stats": {
+    "llm_calls": 27,
+    "tool_calls": 13,
+    "tokens_in": 207497,
+    "tokens_out": 15565,
+    "est_cost_usd": 0,
+    "elapsed_s": 260.3
+   },
+   "note": "",
+   "pinned": false,
+   "batch_id": null,
+   "schedule_id": null,
+   "created_at": "2026-12-08T21:22:09Z",
+   "started_at": "2026-12-08T21:22:10Z",
+   "finished_at": "2026-12-08T21:26:30Z"
+  },
+  {
+   "id": "run_c6e1049a8f3b",
+   "ticker": "ORB.DEMO",
+   "trade_date": "2026-12-03",
+   "status": "completed",
+   "source": "demo",
+   "is_demo": true,
+   "backdated": false,
+   "rating": null,
+   "error_code": null,
+   "error": null,
+   "params": {
+    "analysts": [
+     "market",
+     "social",
+     "news",
+     "fundamentals"
+    ],
+    "depth": 1,
+    "provider": "openai",
+    "quick_model": "gpt-6-luna",
+    "deep_model": "gpt-6-sol",
+    "output_language": "English",
+    "demo": true,
+    "options": {}
+   },
+   "stats": {
+    "llm_calls": 26,
+    "tool_calls": 13,
+    "tokens_in": 213318,
+    "tokens_out": 19444,
+    "est_cost_usd": 0,
+    "elapsed_s": 228.7
+   },
+   "note": "",
+   "pinned": false,
+   "batch_id": null,
+   "schedule_id": null,
+   "created_at": "2026-12-03T20:57:51Z",
+   "started_at": "2026-12-03T20:57:52Z",
+   "finished_at": "2026-12-03T21:01:40Z"
+  },
+  {
+   "id": "run_9a4c7e2b5d80",
+   "ticker": "NWR.DEMO",
+   "trade_date": "2026-11-24",
+   "status": "failed",
+   "source": "demo",
+   "is_demo": true,
+   "backdated": false,
+   "rating": null,
+   "error_code": "engine_failure",
+   "error": "The analysis stopped: the News Analyst returned no report after 3 attempts. Run it again; if it keeps failing, choose a different quick model.",
+   "params": {
+    "analysts": [
+     "market",
+     "social",
+     "news",
+     "fundamentals"
+    ],
+    "depth": 1,
+    "provider": "openai",
+    "quick_model": "gpt-6-luna",
+    "deep_model": "gpt-6-sol",
+    "output_language": "English",
+    "demo": true,
+    "options": {}
+   },
+   "stats": {
+    "llm_calls": 14,
+    "tool_calls": 11,
+    "tokens_in": 58210,
+    "tokens_out": 4980,
+    "est_cost_usd": 0,
+    "elapsed_s": 96.3
+   },
+   "note": "",
+   "pinned": false,
+   "batch_id": null,
+   "schedule_id": null,
+   "created_at": "2026-11-24T21:14:26Z",
+   "started_at": "2026-11-24T21:14:27Z",
+   "finished_at": "2026-11-24T21:16:03Z"
+  },
+  {
+   "id": "run_3f0b5c8e1a62",
+   "ticker": "HLX.DEMO",
+   "trade_date": "2026-11-19",
+   "status": "cancelled",
+   "source": "demo",
+   "is_demo": true,
+   "backdated": false,
+   "rating": null,
+   "error_code": null,
+   "error": null,
+   "params": {
+    "analysts": [
+     "market",
+     "social",
+     "news",
+     "fundamentals"
+    ],
+    "depth": 3,
+    "provider": "openai",
+    "quick_model": "gpt-6-luna",
+    "deep_model": "gpt-6-sol",
+    "output_language": "English",
+    "demo": true,
+    "options": {}
+   },
+   "stats": {
+    "llm_calls": 19,
+    "tool_calls": 13,
+    "tokens_in": 104880,
+    "tokens_out": 8120,
+    "est_cost_usd": null,
+    "elapsed_s": 142.7
+   },
+   "note": "",
+   "pinned": false,
+   "batch_id": null,
+   "schedule_id": null,
+   "created_at": "2026-11-19T21:03:12Z",
+   "started_at": "2026-11-19T21:03:13Z",
+   "finished_at": "2026-11-19T21:05:35Z"
+  },
+  {
+   "id": "run_d18e6f4a9c05",
+   "ticker": "ORB.DEMO",
+   "trade_date": "2026-10-30",
+   "status": "completed",
+   "source": "demo",
+   "is_demo": true,
+   "backdated": true,
+   "rating": "OVERWEIGHT",
+   "error_code": null,
+   "error": null,
+   "params": {
+    "analysts": [
+     "market",
+     "social",
+     "news",
+     "fundamentals"
+    ],
+    "depth": 1,
+    "provider": "openai",
+    "quick_model": "gpt-6-luna",
+    "deep_model": "gpt-6-sol",
+    "output_language": "English",
+    "demo": true,
+    "options": {}
+   },
+   "stats": {
+    "llm_calls": 27,
+    "tool_calls": 13,
+    "tokens_in": 211599,
+    "tokens_out": 17304,
+    "est_cost_usd": 0,
+    "elapsed_s": 245.7
+   },
+   "note": "Backdated to before the wage vote, to see what the committee would have said.",
+   "pinned": false,
+   "batch_id": null,
+   "schedule_id": null,
+   "created_at": "2026-11-12T16:40:05Z",
+   "started_at": "2026-11-12T16:40:06Z",
+   "finished_at": "2026-11-12T16:44:11Z"
+  },
+  {
+   "id": "run_4b9d7a2e6c31",
+   "ticker": "NWR.DEMO",
+   "trade_date": "2026-11-10",
+   "status": "completed",
+   "source": "demo",
+   "is_demo": true,
+   "backdated": false,
+   "rating": "OVERWEIGHT",
+   "error_code": null,
+   "error": null,
+   "params": {
+    "analysts": [
+     "market",
+     "social",
+     "news",
+     "fundamentals"
+    ],
+    "depth": 1,
+    "provider": "openai",
+    "quick_model": "gpt-6-luna",
+    "deep_model": "gpt-6-sol",
+    "output_language": "English",
+    "demo": true,
+    "options": {}
+   },
+   "stats": {
+    "llm_calls": 27,
+    "tool_calls": 13,
+    "tokens_in": 216597,
+    "tokens_out": 18099,
+    "est_cost_usd": 0,
+    "elapsed_s": 263.8
+   },
+   "note": "",
+   "pinned": false,
+   "batch_id": null,
+   "schedule_id": null,
+   "created_at": "2026-11-10T21:19:48Z",
+   "started_at": "2026-11-10T21:19:49Z",
+   "finished_at": "2026-11-10T21:24:12Z"
+  },
+  {
+   "id": "run_8e2c5f1b7a94",
+   "ticker": "HLX.DEMO",
+   "trade_date": "2026-10-28",
+   "status": "completed",
+   "source": "demo",
+   "is_demo": true,
+   "backdated": false,
+   "rating": "UNDERWEIGHT",
+   "error_code": null,
+   "error": null,
+   "params": {
+    "analysts": [
+     "market",
+     "social",
+     "news",
+     "fundamentals"
+    ],
+    "depth": 1,
+    "provider": "openai",
+    "quick_model": "gpt-6-luna",
+    "deep_model": "gpt-6-sol",
+    "output_language": "English",
+    "demo": true,
+    "options": {}
+   },
+   "stats": {
+    "llm_calls": 27,
+    "tool_calls": 13,
+    "tokens_in": 231869,
+    "tokens_out": 17498,
+    "est_cost_usd": 0,
+    "elapsed_s": 260
+   },
+   "note": "",
+   "pinned": false,
+   "batch_id": null,
+   "schedule_id": null,
+   "created_at": "2026-10-28T20:44:30Z",
+   "started_at": "2026-10-28T20:44:31Z",
+   "finished_at": "2026-10-28T20:48:51Z"
+  },
+  {
+   "id": "run_6a3d9c4e8b27",
+   "ticker": "ORB.DEMO",
+   "trade_date": "2026-10-14",
+   "status": "completed",
+   "source": "demo",
+   "is_demo": true,
+   "backdated": false,
+   "rating": "HOLD",
+   "error_code": null,
+   "error": null,
+   "params": {
+    "analysts": [
+     "market",
+     "social",
+     "news",
+     "fundamentals"
+    ],
+    "depth": 1,
+    "provider": "openai",
+    "quick_model": "gpt-6-luna",
+    "deep_model": "gpt-6-sol",
+    "output_language": "English",
+    "demo": true,
+    "options": {}
+   },
+   "stats": {
+    "llm_calls": 27,
+    "tool_calls": 13,
+    "tokens_in": 208197,
+    "tokens_out": 16113,
+    "est_cost_usd": 0,
+    "elapsed_s": 257.4
+   },
+   "note": "",
+   "pinned": false,
+   "batch_id": null,
+   "schedule_id": null,
+   "created_at": "2026-10-14T20:52:16Z",
+   "started_at": "2026-10-14T20:52:17Z",
+   "finished_at": "2026-10-14T20:56:34Z"
+  },
+  {
+   "id": "run_1c7e4b8d2f65",
+   "ticker": "NWR.DEMO",
+   "trade_date": "2026-10-01",
+   "status": "completed",
+   "source": "demo",
+   "is_demo": true,
+   "backdated": false,
+   "rating": "BUY",
+   "error_code": null,
+   "error": null,
+   "params": {
+    "analysts": [
+     "market",
+     "social",
+     "news",
+     "fundamentals"
+    ],
+    "depth": 1,
+    "provider": "openai",
+    "quick_model": "gpt-6-luna",
+    "deep_model": "gpt-6-sol",
+    "output_language": "English",
+    "demo": true,
+    "options": {}
+   },
+   "stats": {
+    "llm_calls": 27,
+    "tool_calls": 13,
+    "tokens_in": 223378,
+    "tokens_out": 17014,
+    "est_cost_usd": 0,
+    "elapsed_s": 278.8
+   },
+   "note": "",
+   "pinned": false,
+   "batch_id": null,
+   "schedule_id": null,
+   "created_at": "2026-10-01T21:08:55Z",
+   "started_at": "2026-10-01T21:08:56Z",
+   "finished_at": "2026-10-01T21:13:34Z"
+  }
+ ],
+ "total": 13
+}

@@ -58,6 +58,45 @@ RATINGS: Tuple[str, ...] = ("BUY", "OVERWEIGHT", "HOLD", "UNDERWEIGHT", "SELL")
 BULLISH_RATINGS = ("BUY", "OVERWEIGHT")
 BEARISH_RATINGS = ("SELL", "UNDERWEIGHT")
 
+# How a rating is worded on screen, in exports and in notifications. The
+# engine's codes above are data and never change. "verdict" (the default)
+# reports which side of the debate prevailed; "analyst" prints the engine's
+# own Buy-to-Sell terms. Each entry is (short label, long label).
+RATING_VOCABULARIES: Tuple[str, ...] = ("verdict", "analyst")
+DEFAULT_RATING_VOCABULARY = "verdict"
+RATING_LABELS: Dict[str, Dict[Optional[str], Tuple[str, str]]] = {
+    "verdict": {
+        "BUY": ("Strong bull", "Bull case prevails"),
+        "OVERWEIGHT": ("Lean bull", "Bull case leads"),
+        "HOLD": ("Even", "Evenly balanced"),
+        "UNDERWEIGHT": ("Lean bear", "Bear case leads"),
+        "SELL": ("Strong bear", "Bear case prevails"),
+        None: ("No verdict", "No verdict: read the memo"),
+    },
+    "analyst": {
+        "BUY": ("Buy", "Buy"),
+        "OVERWEIGHT": ("Overweight", "Overweight"),
+        "HOLD": ("Hold", "Hold"),
+        "UNDERWEIGHT": ("Underweight", "Underweight"),
+        "SELL": ("Sell", "Sell"),
+        None: ("No rating", "No rating: read the memo"),
+    },
+}
+RATING_SCALE_NAME: Dict[str, str] = {"verdict": "Debate verdict", "analyst": "Model rating"}
+
+
+def rating_label(
+    rating: Optional[str],
+    vocabulary: str = DEFAULT_RATING_VOCABULARY,
+    form: str = "short",
+) -> str:
+    """Word a rating code for people. Unknown codes and None read as no verdict."""
+    labels = RATING_LABELS.get(vocabulary) or RATING_LABELS[DEFAULT_RATING_VOCABULARY]
+    code = rating.upper() if isinstance(rating, str) else None
+    short, long_ = labels.get(code) or labels[None]
+    return long_ if form == "long" else short
+
+
 # Canonical analyst order (display order; the engine runs them concurrently).
 # "social" is the stable API key of the Sentiment Analyst.
 ANALYSTS: Tuple[str, ...] = ("market", "social", "news", "fundamentals")

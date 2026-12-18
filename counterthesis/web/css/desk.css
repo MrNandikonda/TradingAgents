@@ -1,0 +1,364 @@
+/* The Desk: the composer and the most recent calls. */
+
+.desk {
+  display: grid;
+  gap: var(--space-7);
+  align-items: start;
+}
+
+.desk-compose {
+  display: grid;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+.desk-recent {
+  min-width: 0;
+}
+
+.region-body {
+  padding-block: var(--space-5);
+}
+
+@media (min-width: 1100px) {
+  .desk {
+    grid-template-columns: minmax(0, var(--form-w)) minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
+/* ------------------------------------------------------------- first run */
+
+.first-run {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.first-run-lead {
+  max-width: var(--measure-note);
+  color: var(--ink-2);
+}
+
+.first-run-choices {
+  display: grid;
+  gap: var(--space-5);
+  counter-reset: choice;
+}
+
+.first-run-choice {
+  position: relative;
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding-left: var(--space-6);
+  counter-increment: choice;
+}
+
+.first-run-choice::before {
+  content: counter(choice);
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--ink-2);
+  font-family: var(--font-tape);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-body);
+}
+
+.first-run-choice-title {
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: var(--leading-body);
+}
+
+.first-run-choice p {
+  max-width: var(--measure-note);
+  color: var(--ink-2);
+  font-size: var(--text-sm);
+}
+
+.first-run-choice .button {
+  margin-top: var(--space-1);
+}
+
+/* -------------------------------------------------------------- composer */
+
+.composer {
+  display: grid;
+  gap: var(--space-5);
+  padding-top: var(--space-5);
+}
+
+.composer fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.composer legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+
+.composer-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.ticker-input {
+  text-transform: uppercase;
+}
+
+.hint-warning {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.hint-warning .icon {
+  margin-top: var(--rule);
+}
+
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.samples-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-h-sm);
+  padding: 0 var(--space-2);
+  border: var(--rule) solid var(--control-border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.chip:hover {
+  background: var(--surface-2);
+}
+
+.chip.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.depth-choice {
+  display: flex;
+  width: 100%;
+}
+
+.toggle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.composer-models {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: var(--rule) solid var(--line);
+}
+
+.model-pick {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.language-field {
+  max-width: calc(50% - var(--space-2));
+}
+
+.composer-foot {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: var(--rule) solid var(--line);
+}
+
+.estimate {
+  display: grid;
+  gap: var(--space-0);
+  min-height: calc(var(--space-7) + var(--space-4));
+  align-content: start;
+}
+
+.estimate-main {
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: var(--leading-snug);
+  transition: opacity var(--motion-fast) linear;
+}
+
+.estimate-main.is-loading {
+  opacity: 0.55;
+}
+
+.composer-submit {
+  justify-self: start;
+  min-width: 11rem;
+  min-height: calc(var(--control-h) + var(--space-2));
+  font-size: var(--text-md);
+}
+
+/* ---------------------------------------------------------- recent calls */
+
+.runs-table {
+  margin-top: var(--space-2);
+}
+
+.runs-table td {
+  padding-block: var(--space-3);
+}
+
+.runs-table tbody tr:hover {
+  background: var(--surface);
+}
+
+.runs-ticker {
+  white-space: nowrap;
+}
+
+.runs-ticker .tag,
+.runs-date .tag {
+  margin-left: var(--space-2);
+}
+
+.runs-ticker .icon {
+  display: inline-block;
+  margin-left: var(--space-2);
+  color: var(--ink-2);
+  vertical-align: -0.2em;
+}
+
+.run-link {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.run-link:hover {
+  color: var(--accent);
+}
+
+.runs-date,
+.runs-when {
+  white-space: nowrap;
+}
+
+.runs-when {
+  color: var(--ink-2);
+}
+
+.list-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.history {
+  margin-top: var(--space-5);
+}
+
+@media (max-width: 719px) {
+  /* Each call folds into two lines: what and the rating, then the details. */
+  .runs-table,
+  .runs-table tbody {
+    display: block;
+  }
+
+  .runs-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .runs-table tbody tr {
+    display: grid;
+    grid-template-columns: auto auto auto 1fr;
+    gap: var(--space-1) var(--space-3);
+    align-items: center;
+    padding-block: var(--space-3);
+    border-bottom: var(--rule) solid var(--line);
+  }
+
+  .runs-table tbody td {
+    display: block;
+    padding: 0;
+    border: 0;
+  }
+
+  .runs-ticker {
+    grid-column: 1 / span 3;
+    font-size: var(--text-md);
+  }
+
+  .runs-rating {
+    grid-column: 4;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .runs-date,
+  .runs-status,
+  .runs-cost,
+  .runs-when {
+    grid-row: 2;
+    color: var(--ink-2);
+    font-size: var(--text-xs);
+  }
+
+  .runs-table .runs-cost {
+    text-align: left;
+  }
+
+  .runs-when {
+    justify-self: end;
+  }
+
+  .runs-date .tag {
+    display: none;
+  }
+}
+
+@media (max-width: 479px) {
+  .composer-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .language-field {
+    max-width: none;
+  }
+
+  .composer-submit {
+    justify-self: stretch;
+  }
+
+  .depth-choice .segmented-face {
+    padding-inline: var(--space-2);
+  }
+}

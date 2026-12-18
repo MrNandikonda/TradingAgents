@@ -1,10 +1,17 @@
 {
-  "_comment": "Seller configuration. Public values only: never put a private key or an API secret in this file. See docs/SELLING.md.",
+  "_comment": "Seller configuration. Public values only: never put a private key or an API secret in this file. See launch/SELLING.md.",
+  "name": null,
   "pricing_url": null,
   "support_url": null,
   "checkout": {
     "pro_url": null,
     "team_url": null
+  },
+  "symbols": {
+    "_comment": "Ticker suffixes this build refuses to analyse. =F (futures) is blocked because commodity-interest output falls under CFTC rule 4.41.",
+    "blocked_suffixes": [
+      "=F"
+    ]
   },
   "license": {
     "trial_days": 14,
@@ -13,7 +20,8 @@
     },
     "gumroad": {
       "pro_product_ids": [],
-      "team_product_ids": []
+      "team_product_ids": [],
+      "max_uses_per_seat": 10
     }
   }
 }

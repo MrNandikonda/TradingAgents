@@ -1,0 +1,35 @@
+{
+ "items": [
+  {
+   "id": "sch_2a7d4c9e1f38",
+   "watchlist_id": "wl_5c1e8a3f9b20",
+   "name": "After the close",
+   "enabled": false,
+   "days": [
+    0,
+    1,
+    2,
+    3,
+    4
+   ],
+   "time_local": "17:30",
+   "timezone": "America/New_York",
+   "params": {
+    "depth": 1,
+    "analysts": [
+     "market",
+     "social",
+     "news",
+     "fundamentals"
+    ]
+   },
+   "notify": {
+    "webhook_ids": []
+   },
+   "next_fire_at": null,
+   "last_fired_at": "2026-12-17T22:30:00Z",
+   "created_at": "2026-10-01T20:31:00Z",
+   "updated_at": "2026-12-17T22:30:00Z"
+  }
+ ]
+}

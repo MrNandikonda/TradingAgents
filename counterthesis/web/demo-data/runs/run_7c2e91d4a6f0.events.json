@@ -1,0 +1,1305 @@
+[
+ {
+  "seq": 1,
+  "ts": "2026-12-16T21:10:44Z",
+  "type": "run.status",
+  "data": {
+   "status": "queued",
+   "error": null
+  }
+ },
+ {
+  "seq": 2,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "run.status",
+  "data": {
+   "status": "running",
+   "error": null
+  }
+ },
+ {
+  "seq": 3,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "message",
+  "data": {
+   "kind": "system",
+   "agent": null,
+   "content": "Sample run for HLX.DEMO, analysis date 2026-12-16. This is a recorded analysis of a fictional company: no model or market-data calls are made."
+  }
+ },
+ {
+  "seq": 4,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Market Analyst",
+   "team": "Analyst Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 5,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Sentiment Analyst",
+   "team": "Analyst Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 6,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "News Analyst",
+   "team": "Analyst Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 7,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Fundamentals Analyst",
+   "team": "Analyst Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 8,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Bull Researcher",
+   "team": "Research Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 9,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Bear Researcher",
+   "team": "Research Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 10,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Research Manager",
+   "team": "Research Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 11,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Trader",
+   "team": "Trading Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 12,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Aggressive Analyst",
+   "team": "Risk Management",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 13,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Conservative Analyst",
+   "team": "Risk Management",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 14,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Neutral Analyst",
+   "team": "Risk Management",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 15,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Portfolio Manager",
+   "team": "Portfolio Management",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 16,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Market Analyst",
+   "team": "Analyst Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 17,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Sentiment Analyst",
+   "team": "Analyst Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 18,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "News Analyst",
+   "team": "Analyst Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 19,
+  "ts": "2026-12-16T21:10:45Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Fundamentals Analyst",
+   "team": "Analyst Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 20,
+  "ts": "2026-12-16T21:10:47Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_news",
+   "args": {
+    "ticker": "HLX.DEMO",
+    "start_date": "2026-11-16",
+    "end_date": "2026-12-16"
+   }
+  }
+ },
+ {
+  "seq": 21,
+  "ts": "2026-12-16T21:10:47Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 1,
+   "tool_calls": 1,
+   "tokens_in": 2517,
+   "tokens_out": 69,
+   "est_cost_usd": 0,
+   "elapsed_s": 3
+  }
+ },
+ {
+  "seq": 22,
+  "ts": "2026-12-16T21:10:48Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_news",
+   "args": {
+    "ticker": "HLX.DEMO",
+    "start_date": "2026-12-09",
+    "end_date": "2026-12-16"
+   }
+  }
+ },
+ {
+  "seq": 23,
+  "ts": "2026-12-16T21:10:48Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 2,
+   "tool_calls": 2,
+   "tokens_in": 7705,
+   "tokens_out": 205,
+   "est_cost_usd": 0,
+   "elapsed_s": 3.3
+  }
+ },
+ {
+  "seq": 24,
+  "ts": "2026-12-16T21:10:49Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_fundamentals",
+   "args": {
+    "ticker": "HLX.DEMO",
+    "curr_date": "2026-12-16"
+   }
+  }
+ },
+ {
+  "seq": 25,
+  "ts": "2026-12-16T21:10:49Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 3,
+   "tool_calls": 3,
+   "tokens_in": 10364,
+   "tokens_out": 338,
+   "est_cost_usd": 0,
+   "elapsed_s": 4.2
+  }
+ },
+ {
+  "seq": 26,
+  "ts": "2026-12-16T21:10:49Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "News Analyst",
+   "content": "Sample news feed for HLX.DEMO, 2026-12-09 to 2026-12-16. Articles are invented for the sample workspace."
+  }
+ },
+ {
+  "seq": 27,
+  "ts": "2026-12-16T21:10:49Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Sentiment Analyst",
+   "content": "Sample news feed for HLX.DEMO, 2026-11-16 to 2026-12-16. Articles are invented for the sample workspace."
+  }
+ },
+ {
+  "seq": 28,
+  "ts": "2026-12-16T21:10:50Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_stock_data",
+   "args": {
+    "symbol": "HLX.DEMO",
+    "start_date": "2026-09-17",
+    "end_date": "2026-12-16"
+   }
+  }
+ },
+ {
+  "seq": 29,
+  "ts": "2026-12-16T21:10:50Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 4,
+   "tool_calls": 4,
+   "tokens_in": 14703,
+   "tokens_out": 419,
+   "est_cost_usd": 0,
+   "elapsed_s": 5.2
+  }
+ },
+ {
+  "seq": 30,
+  "ts": "2026-12-16T21:10:50Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Fundamentals Analyst",
+   "content": "Sample fundamentals for HLX.DEMO as of 2026-12-16: trailing revenue, margins, cash flow and leverage (simulated)."
+  }
+ },
+ {
+  "seq": 31,
+  "ts": "2026-12-16T21:10:51Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Market Analyst",
+   "content": "Date,Open,High,Low,Close,Volume\n2026-12-14,48.42,49.05,48.12,48.66,1099506\n2026-12-15,48.65,49.28,48.35,48.89,1100449\n2026-12-16,47.96,48.59,47.67,48.20,1097620\n(62 rows, simulated)"
+  }
+ },
+ {
+  "seq": 32,
+  "ts": "2026-12-16T21:10:54Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_income_statement",
+   "args": {
+    "ticker": "HLX.DEMO",
+    "freq": "quarterly",
+    "curr_date": "2026-12-16"
+   }
+  }
+ },
+ {
+  "seq": 33,
+  "ts": "2026-12-16T21:10:54Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 5,
+   "tool_calls": 5,
+   "tokens_in": 19807,
+   "tokens_out": 592,
+   "est_cost_usd": 0,
+   "elapsed_s": 9.5
+  }
+ },
+ {
+  "seq": 34,
+  "ts": "2026-12-16T21:10:55Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Fundamentals Analyst",
+   "content": "Sample income statement for HLX.DEMO: 4 quarters (simulated)."
+  }
+ },
+ {
+  "seq": 35,
+  "ts": "2026-12-16T21:10:56Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_global_news",
+   "args": {
+    "curr_date": "2026-12-16",
+    "look_back_days": 7,
+    "limit": 10
+   }
+  }
+ },
+ {
+  "seq": 36,
+  "ts": "2026-12-16T21:10:56Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 6,
+   "tool_calls": 6,
+   "tokens_in": 23430,
+   "tokens_out": 664,
+   "est_cost_usd": 0,
+   "elapsed_s": 11.1
+  }
+ },
+ {
+  "seq": 37,
+  "ts": "2026-12-16T21:10:56Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_indicators",
+   "args": {
+    "symbol": "HLX.DEMO",
+    "indicator": "close_50_sma",
+    "curr_date": "2026-12-16",
+    "look_back_days": 30
+   }
+  }
+ },
+ {
+  "seq": 38,
+  "ts": "2026-12-16T21:10:56Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 7,
+   "tool_calls": 7,
+   "tokens_in": 27346,
+   "tokens_out": 831,
+   "est_cost_usd": 0,
+   "elapsed_s": 11.8
+  }
+ },
+ {
+  "seq": 39,
+  "ts": "2026-12-16T21:10:57Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "News Analyst",
+   "content": "Sample macro headlines for the week to 2026-12-16: policy rates on hold; manufacturing survey 51.8; freight tonnage down 1.2% on the year."
+  }
+ },
+ {
+  "seq": 40,
+  "ts": "2026-12-16T21:10:58Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Market Analyst",
+   "content": "close_50_sma for HLX.DEMO on 2026-12-16: 50.75 (simulated)"
+  }
+ },
+ {
+  "seq": 41,
+  "ts": "2026-12-16T21:10:59Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_balance_sheet",
+   "args": {
+    "ticker": "HLX.DEMO",
+    "freq": "quarterly",
+    "curr_date": "2026-12-16"
+   }
+  }
+ },
+ {
+  "seq": 42,
+  "ts": "2026-12-16T21:10:59Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 8,
+   "tool_calls": 8,
+   "tokens_in": 30673,
+   "tokens_out": 932,
+   "est_cost_usd": 0,
+   "elapsed_s": 14.6
+  }
+ },
+ {
+  "seq": 43,
+  "ts": "2026-12-16T21:11:00Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Fundamentals Analyst",
+   "content": "Sample balance sheet for HLX.DEMO: 4 quarters (simulated)."
+  }
+ },
+ {
+  "seq": 44,
+  "ts": "2026-12-16T21:11:03Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_indicators",
+   "args": {
+    "symbol": "HLX.DEMO",
+    "indicator": "close_200_sma",
+    "curr_date": "2026-12-16",
+    "look_back_days": 30
+   }
+  }
+ },
+ {
+  "seq": 45,
+  "ts": "2026-12-16T21:11:03Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 9,
+   "tool_calls": 9,
+   "tokens_in": 33291,
+   "tokens_out": 1083,
+   "est_cost_usd": 0,
+   "elapsed_s": 18.1
+  }
+ },
+ {
+  "seq": 46,
+  "ts": "2026-12-16T21:11:04Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Market Analyst",
+   "content": "close_200_sma for HLX.DEMO on 2026-12-16: 62.34 (simulated)"
+  }
+ },
+ {
+  "seq": 47,
+  "ts": "2026-12-16T21:11:04Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_cashflow",
+   "args": {
+    "ticker": "HLX.DEMO",
+    "freq": "quarterly",
+    "curr_date": "2026-12-16"
+   }
+  }
+ },
+ {
+  "seq": 48,
+  "ts": "2026-12-16T21:11:04Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 10,
+   "tool_calls": 10,
+   "tokens_in": 36048,
+   "tokens_out": 1262,
+   "est_cost_usd": 0,
+   "elapsed_s": 19.9
+  }
+ },
+ {
+  "seq": 49,
+  "ts": "2026-12-16T21:11:05Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Fundamentals Analyst",
+   "content": "Sample cash flow statement for HLX.DEMO: 4 quarters (simulated)."
+  }
+ },
+ {
+  "seq": 50,
+  "ts": "2026-12-16T21:11:06Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Sentiment Analyst",
+   "content": "**Overall Sentiment:** **Mildly Bearish** (Score: 3.9/10)\n**Confidence:** Medium\n\n## Source by source\n\n- **News flow (27 articles, 30 days):** 5 positive, 9 neutral, 13 negative. The lost customer programme and the plant delay account for most of the negative count.\n- **Retail forums (sample feed, 96 posts):** thin and split. Most bullish posts argue the shares are \"too cheap to sell\".\n- **Analyst commentary (sample feed):** three estimate cuts, no upgrades.\n\n## Themes\n\n1. Whether the new chief executive's cost programme arrives before the covenant test.\n2. Customers moving late-stage work in-house.\n\n| Signal | Direction | Source | Evidence |\n| --- | --- | --- | --- |\n| Estimate revisions | Negative | Analysts | Three cuts in 30 days |\n| Cost programme | Positive | News | 45 million of savings announced |\n| Retail interest | Neutral | Forums | 96 posts, no clear lean |"
+  }
+ },
+ {
+  "seq": 51,
+  "ts": "2026-12-16T21:11:06Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 11,
+   "tool_calls": 10,
+   "tokens_in": 48716,
+   "tokens_out": 2419,
+   "est_cost_usd": 0,
+   "elapsed_s": 21.7
+  }
+ },
+ {
+  "seq": 52,
+  "ts": "2026-12-16T21:11:06Z",
+  "type": "section",
+  "data": {
+   "key": "sentiment_report",
+   "title": "Sentiment",
+   "agent": "Sentiment Analyst",
+   "content": "**Overall Sentiment:** **Mildly Bearish** (Score: 3.9/10)\n**Confidence:** Medium\n\n## Source by source\n\n- **News flow (27 articles, 30 days):** 5 positive, 9 neutral, 13 negative. The lost customer programme and the plant delay account for most of the negative count.\n- **Retail forums (sample feed, 96 posts):** thin and split. Most bullish posts argue the shares are \"too cheap to sell\".\n- **Analyst commentary (sample feed):** three estimate cuts, no upgrades.\n\n## Themes\n\n1. Whether the new chief executive's cost programme arrives before the covenant test.\n2. Customers moving late-stage work in-house.\n\n| Signal | Direction | Source | Evidence |\n| --- | --- | --- | --- |\n| Estimate revisions | Negative | Analysts | Three cuts in 30 days |\n| Cost programme | Positive | News | 45 million of savings announced |\n| Retail interest | Neutral | Forums | 96 posts, no clear lean |"
+  }
+ },
+ {
+  "seq": 53,
+  "ts": "2026-12-16T21:11:07Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Sentiment Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 54,
+  "ts": "2026-12-16T21:11:10Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_insider_transactions",
+   "args": {
+    "ticker": "HLX.DEMO"
+   }
+  }
+ },
+ {
+  "seq": 55,
+  "ts": "2026-12-16T21:11:10Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 12,
+   "tool_calls": 11,
+   "tokens_in": 52787,
+   "tokens_out": 2590,
+   "est_cost_usd": 0,
+   "elapsed_s": 25.1
+  }
+ },
+ {
+  "seq": 56,
+  "ts": "2026-12-16T21:11:10Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_indicators",
+   "args": {
+    "symbol": "HLX.DEMO",
+    "indicator": "rsi",
+    "curr_date": "2026-12-16",
+    "look_back_days": 30
+   }
+  }
+ },
+ {
+  "seq": 57,
+  "ts": "2026-12-16T21:11:10Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 13,
+   "tool_calls": 12,
+   "tokens_in": 58725,
+   "tokens_out": 2696,
+   "est_cost_usd": 0,
+   "elapsed_s": 25.4
+  }
+ },
+ {
+  "seq": 58,
+  "ts": "2026-12-16T21:11:10Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "News Analyst",
+   "content": "## Company news\n\n- **2026-11-08: customer programme lost.** Calder Therapeutics (fictional) will move a late-stage programme to its own plant. It was about 9% of Helix's revenue.\n- **2026-11-19: plant delay.** The new fill-finish line will open two quarters later than planned because of a validation finding.\n- **2026-12-02: cost programme.** The chief executive, in the job since October, announced 45 million of annual savings and a review of the site network.\n\n## Macro backdrop\n\nThe sample macro feed shows biotech funding flat on the quarter and policy rates on hold. Neither helps demand for outsourced manufacturing in the near term.\n\n## What to watch next\n\n| Event | When | Why it matters |\n| --- | --- | --- |\n| Covenant test | Second quarter | Net debt is 3.4 times earnings against a 4.0 limit |\n| Fill-finish validation | By mid-year | Capacity customers have asked for |"
+  }
+ },
+ {
+  "seq": 59,
+  "ts": "2026-12-16T21:11:10Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 14,
+   "tool_calls": 12,
+   "tokens_in": 68995,
+   "tokens_out": 3982,
+   "est_cost_usd": 0,
+   "elapsed_s": 26
+  }
+ },
+ {
+  "seq": 60,
+  "ts": "2026-12-16T21:11:11Z",
+  "type": "section",
+  "data": {
+   "key": "news_report",
+   "title": "News & Macro",
+   "agent": "News Analyst",
+   "content": "## Company news\n\n- **2026-11-08: customer programme lost.** Calder Therapeutics (fictional) will move a late-stage programme to its own plant. It was about 9% of Helix's revenue.\n- **2026-11-19: plant delay.** The new fill-finish line will open two quarters later than planned because of a validation finding.\n- **2026-12-02: cost programme.** The chief executive, in the job since October, announced 45 million of annual savings and a review of the site network.\n\n## Macro backdrop\n\nThe sample macro feed shows biotech funding flat on the quarter and policy rates on hold. Neither helps demand for outsourced manufacturing in the near term.\n\n## What to watch next\n\n| Event | When | Why it matters |\n| --- | --- | --- |\n| Covenant test | Second quarter | Net debt is 3.4 times earnings against a 4.0 limit |\n| Fill-finish validation | By mid-year | Capacity customers have asked for |"
+  }
+ },
+ {
+  "seq": 61,
+  "ts": "2026-12-16T21:11:11Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "News Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 62,
+  "ts": "2026-12-16T21:11:11Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Market Analyst",
+   "content": "rsi for HLX.DEMO on 2026-12-16: 41.9 (simulated)"
+  }
+ },
+ {
+  "seq": 63,
+  "ts": "2026-12-16T21:11:11Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Fundamentals Analyst",
+   "content": "Sample insider transactions for HLX.DEMO: 2 sales, 0 purchases in 90 days (simulated)."
+  }
+ },
+ {
+  "seq": 64,
+  "ts": "2026-12-16T21:11:16Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_indicators",
+   "args": {
+    "symbol": "HLX.DEMO",
+    "indicator": "atr",
+    "curr_date": "2026-12-16",
+    "look_back_days": 30
+   }
+  }
+ },
+ {
+  "seq": 65,
+  "ts": "2026-12-16T21:11:16Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 15,
+   "tool_calls": 13,
+   "tokens_in": 72048,
+   "tokens_out": 4124,
+   "est_cost_usd": 0,
+   "elapsed_s": 31.6
+  }
+ },
+ {
+  "seq": 66,
+  "ts": "2026-12-16T21:11:18Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Market Analyst",
+   "content": "atr for HLX.DEMO on 2026-12-16: 0.52 (simulated)"
+  }
+ },
+ {
+  "seq": 67,
+  "ts": "2026-12-16T21:11:29Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Fundamentals Analyst",
+   "content": "## Snapshot\n\n| Measure | Trailing 12 months | A year earlier |\n| --- | ---: | ---: |\n| Revenue | 612 m | 651 m |\n| Revenue growth | -6.0% | 4.1% |\n| Plant utilisation | 61% | 74% |\n| Gross margin | 24.8% | 31.0% |\n| Free cash flow | -42 m | 12 m |\n| Net debt | 340 m | 281 m |\n| Net debt to EBITDA | 3.4x | 2.3x |\n\n## Reading the numbers\n\nFixed plant costs fall on fewer batches, so each point of lost utilisation costs roughly half a point of gross margin. Cash is leaving the business while the new line is unfinished.\n\n## Valuation\n\nAt 48.20 the shares trade at 0.9 times book value. That is cheap only if the assets earn their cost of capital again."
+  }
+ },
+ {
+  "seq": 68,
+  "ts": "2026-12-16T21:11:29Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 16,
+   "tool_calls": 13,
+   "tokens_in": 83823,
+   "tokens_out": 4833,
+   "est_cost_usd": 0,
+   "elapsed_s": 44.7
+  }
+ },
+ {
+  "seq": 69,
+  "ts": "2026-12-16T21:11:29Z",
+  "type": "section",
+  "data": {
+   "key": "fundamentals_report",
+   "title": "Fundamentals",
+   "agent": "Fundamentals Analyst",
+   "content": "## Snapshot\n\n| Measure | Trailing 12 months | A year earlier |\n| --- | ---: | ---: |\n| Revenue | 612 m | 651 m |\n| Revenue growth | -6.0% | 4.1% |\n| Plant utilisation | 61% | 74% |\n| Gross margin | 24.8% | 31.0% |\n| Free cash flow | -42 m | 12 m |\n| Net debt | 340 m | 281 m |\n| Net debt to EBITDA | 3.4x | 2.3x |\n\n## Reading the numbers\n\nFixed plant costs fall on fewer batches, so each point of lost utilisation costs roughly half a point of gross margin. Cash is leaving the business while the new line is unfinished.\n\n## Valuation\n\nAt 48.20 the shares trade at 0.9 times book value. That is cheap only if the assets earn their cost of capital again."
+  }
+ },
+ {
+  "seq": 70,
+  "ts": "2026-12-16T21:11:29Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Fundamentals Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 71,
+  "ts": "2026-12-16T21:11:31Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Market Analyst",
+   "content": "*Sample analysis. Helix Biologics is a fictional company and every figure in this memo is simulated.*\n\n## Price action\n\nHLX.DEMO closed at **48.20** on 2026-12-16, down 0.9% over the past five sessions and down 19.0% over three months. The stock trades below its 50-day average and below its 200-day average.\n\n| Indicator | Reading | What it says |\n| --- | ---: | --- |\n| Close | 48.20 | At the 52-week low of 48.20 |\n| 50-day average | 50.75 | Price is below it |\n| 200-day average | 62.34 | Price is below it |\n| RSI (14) | 41.9 | Neutral |\n| Average true range (14) | 0.52 | About 1.1% of price a day |\n\n## Trend\n\nThe primary trend is down: price is below the 50-day average, and the 50-day is below the 200-day. Rallies since the summer have stalled near the 50-day average, and the latest one lasted two sessions.\n\n## Read\n\nWeak. The burden of proof is on buyers: a close above 50.75 would be the first evidence that the selling is spent."
+  }
+ },
+ {
+  "seq": 72,
+  "ts": "2026-12-16T21:11:31Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 17,
+   "tool_calls": 13,
+   "tokens_in": 91106,
+   "tokens_out": 5940,
+   "est_cost_usd": 0,
+   "elapsed_s": 46.8
+  }
+ },
+ {
+  "seq": 73,
+  "ts": "2026-12-16T21:11:32Z",
+  "type": "section",
+  "data": {
+   "key": "market_report",
+   "title": "Market & Technicals",
+   "agent": "Market Analyst",
+   "content": "*Sample analysis. Helix Biologics is a fictional company and every figure in this memo is simulated.*\n\n## Price action\n\nHLX.DEMO closed at **48.20** on 2026-12-16, down 0.9% over the past five sessions and down 19.0% over three months. The stock trades below its 50-day average and below its 200-day average.\n\n| Indicator | Reading | What it says |\n| --- | ---: | --- |\n| Close | 48.20 | At the 52-week low of 48.20 |\n| 50-day average | 50.75 | Price is below it |\n| 200-day average | 62.34 | Price is below it |\n| RSI (14) | 41.9 | Neutral |\n| Average true range (14) | 0.52 | About 1.1% of price a day |\n\n## Trend\n\nThe primary trend is down: price is below the 50-day average, and the 50-day is below the 200-day. Rallies since the summer have stalled near the 50-day average, and the latest one lasted two sessions.\n\n## Read\n\nWeak. The burden of proof is on buyers: a close above 50.75 would be the first evidence that the selling is spent."
+  }
+ },
+ {
+  "seq": 74,
+  "ts": "2026-12-16T21:11:32Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Market Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 75,
+  "ts": "2026-12-16T21:11:33Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Bull Researcher",
+   "team": "Research Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 76,
+  "ts": "2026-12-16T21:11:33Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Bear Researcher",
+   "team": "Research Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 77,
+  "ts": "2026-12-16T21:11:47Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Bull Researcher",
+   "content": "The price already assumes a great deal goes wrong. At 0.9 times book the market values the plants at less than they cost to build. A cost programme worth 45 million a year is equal to more than half of last year's operating profit, the fill-finish line adds capacity that customers have asked for, and utilisation at 61% leaves room to recover without new investment. It does not take good news to lift a stock priced like this, only less bad news."
+  }
+ },
+ {
+  "seq": 78,
+  "ts": "2026-12-16T21:11:47Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 18,
+   "tool_calls": 13,
+   "tokens_in": 100628,
+   "tokens_out": 7006,
+   "est_cost_usd": 0,
+   "elapsed_s": 62.6
+  }
+ },
+ {
+  "seq": 79,
+  "ts": "2026-12-16T21:11:47Z",
+  "type": "section",
+  "data": {
+   "key": "bull_case",
+   "title": "Bull Case",
+   "agent": "Bull Researcher",
+   "content": "#### Round 1\n\nThe price already assumes a great deal goes wrong. At 0.9 times book the market values the plants at less than they cost to build. A cost programme worth 45 million a year is equal to more than half of last year's operating profit, the fill-finish line adds capacity that customers have asked for, and utilisation at 61% leaves room to recover without new investment. It does not take good news to lift a stock priced like this, only less bad news."
+  }
+ },
+ {
+  "seq": 80,
+  "ts": "2026-12-16T21:11:58Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Bear Researcher",
+   "content": "Cheap against book is no protection when earnings are falling toward a covenant. Net debt is 3.4 times earnings against a limit of 4.0, cash flow is negative and the line that was meant to help is two quarters late. A customer worth 9% of revenue has just shown that programmes can leave. The savings are a plan. The debt is a fact."
+  }
+ },
+ {
+  "seq": 81,
+  "ts": "2026-12-16T21:11:58Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 19,
+   "tool_calls": 13,
+   "tokens_in": 108672,
+   "tokens_out": 7997,
+   "est_cost_usd": 0,
+   "elapsed_s": 73.9
+  }
+ },
+ {
+  "seq": 82,
+  "ts": "2026-12-16T21:11:59Z",
+  "type": "section",
+  "data": {
+   "key": "bear_case",
+   "title": "Bear Case",
+   "agent": "Bear Researcher",
+   "content": "#### Round 1\n\nCheap against book is no protection when earnings are falling toward a covenant. Net debt is 3.4 times earnings against a limit of 4.0, cash flow is negative and the line that was meant to help is two quarters late. A customer worth 9% of revenue has just shown that programmes can leave. The savings are a plan. The debt is a fact."
+  }
+ },
+ {
+  "seq": 83,
+  "ts": "2026-12-16T21:11:59Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Bull Researcher",
+   "team": "Research Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 84,
+  "ts": "2026-12-16T21:11:59Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Bear Researcher",
+   "team": "Research Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 85,
+  "ts": "2026-12-16T21:11:59Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Research Manager",
+   "team": "Research Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 86,
+  "ts": "2026-12-16T21:12:12Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Research Manager",
+   "content": "**Recommendation**: Underweight\n\n**Rationale**: The bull is right that the price is low and wrong about why that matters. Value needs time, and the covenant test in the second quarter may not grant it. The bear's facts, leverage, cash burn and a departing customer, are on the balance sheet today. The savings and the new line are still promises.\n\n**Strategic Actions**: Hold less than a benchmark weight. Revisit after the covenant test or on evidence that utilisation has turned."
+  }
+ },
+ {
+  "seq": 87,
+  "ts": "2026-12-16T21:12:12Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 20,
+   "tool_calls": 13,
+   "tokens_in": 132473,
+   "tokens_out": 9433,
+   "est_cost_usd": 0,
+   "elapsed_s": 87.3
+  }
+ },
+ {
+  "seq": 88,
+  "ts": "2026-12-16T21:12:12Z",
+  "type": "section",
+  "data": {
+   "key": "research_decision",
+   "title": "Research Manager Verdict",
+   "agent": "Research Manager",
+   "content": "**Recommendation**: Underweight\n\n**Rationale**: The bull is right that the price is low and wrong about why that matters. Value needs time, and the covenant test in the second quarter may not grant it. The bear's facts, leverage, cash burn and a departing customer, are on the balance sheet today. The savings and the new line are still promises.\n\n**Strategic Actions**: Hold less than a benchmark weight. Revisit after the covenant test or on evidence that utilisation has turned."
+  }
+ },
+ {
+  "seq": 89,
+  "ts": "2026-12-16T21:12:12Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Research Manager",
+   "team": "Research Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 90,
+  "ts": "2026-12-16T21:12:12Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Trader",
+   "team": "Trading Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 91,
+  "ts": "2026-12-16T21:12:24Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Trader",
+   "content": "**Action**: Sell\n\n**Reasoning**: Reduce toward the research plan's underweight. The trend is down and rallies have stalled at the 50-day average, so strength near 50.75 is the place to sell.\n\n**Entry Price**: not provided\n\n**Stop Loss**: not provided\n\n**Position Sizing**: Reduce to half of benchmark weight\n\nFINAL TRANSACTION PROPOSAL: **SELL**"
+  }
+ },
+ {
+  "seq": 92,
+  "ts": "2026-12-16T21:12:24Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 21,
+   "tool_calls": 13,
+   "tokens_in": 141318,
+   "tokens_out": 10186,
+   "est_cost_usd": 0,
+   "elapsed_s": 99.2
+  }
+ },
+ {
+  "seq": 93,
+  "ts": "2026-12-16T21:12:24Z",
+  "type": "section",
+  "data": {
+   "key": "trader_plan",
+   "title": "Trader Plan",
+   "agent": "Trader",
+   "content": "**Action**: Sell\n\n**Reasoning**: Reduce toward the research plan's underweight. The trend is down and rallies have stalled at the 50-day average, so strength near 50.75 is the place to sell.\n\n**Entry Price**: not provided\n\n**Stop Loss**: not provided\n\n**Position Sizing**: Reduce to half of benchmark weight\n\nFINAL TRANSACTION PROPOSAL: **SELL**"
+  }
+ },
+ {
+  "seq": 94,
+  "ts": "2026-12-16T21:12:24Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Trader",
+   "team": "Trading Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 95,
+  "ts": "2026-12-16T21:12:24Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Aggressive Analyst",
+   "team": "Risk Management",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 96,
+  "ts": "2026-12-16T21:12:24Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Conservative Analyst",
+   "team": "Risk Management",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 97,
+  "ts": "2026-12-16T21:12:24Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Neutral Analyst",
+   "team": "Risk Management",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 98,
+  "ts": "2026-12-16T21:12:39Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Aggressive Analyst",
+   "content": "If the committee is negative it should say so with size. The covenant test is a dated event and the trend is down. Stand well below benchmark weight until the test has passed."
+  }
+ },
+ {
+  "seq": 99,
+  "ts": "2026-12-16T21:12:39Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 22,
+   "tool_calls": 13,
+   "tokens_in": 152619,
+   "tokens_out": 10936,
+   "est_cost_usd": 0,
+   "elapsed_s": 114.5
+  }
+ },
+ {
+  "seq": 100,
+  "ts": "2026-12-16T21:12:39Z",
+  "type": "section",
+  "data": {
+   "key": "risk_aggressive",
+   "title": "Risk Desk: Aggressive",
+   "agent": "Aggressive Analyst",
+   "content": "#### Round 1\n\nIf the committee is negative it should say so with size. The covenant test is a dated event and the trend is down. Stand well below benchmark weight until the test has passed."
+  }
+ },
+ {
+  "seq": 101,
+  "ts": "2026-12-16T21:12:49Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Conservative Analyst",
+   "content": "I agree on direction and would add one caution: a stock at 0.9 times book can jump on any refinancing headline. Keep whatever is held small enough that such a jump does not matter."
+  }
+ },
+ {
+  "seq": 102,
+  "ts": "2026-12-16T21:12:49Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 23,
+   "tool_calls": 13,
+   "tokens_in": 162005,
+   "tokens_out": 12072,
+   "est_cost_usd": 0,
+   "elapsed_s": 124.8
+  }
+ },
+ {
+  "seq": 103,
+  "ts": "2026-12-16T21:12:49Z",
+  "type": "section",
+  "data": {
+   "key": "risk_conservative",
+   "title": "Risk Desk: Conservative",
+   "agent": "Conservative Analyst",
+   "content": "#### Round 1\n\nI agree on direction and would add one caution: a stock at 0.9 times book can jump on any refinancing headline. Keep whatever is held small enough that such a jump does not matter."
+  }
+ },
+ {
+  "seq": 104,
+  "ts": "2026-12-16T21:13:02Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Neutral Analyst",
+   "content": "Hold less than the benchmark and review at the covenant test. Lifting the rating before that date needs evidence of utilisation above 65%, not a plan to reach it."
+  }
+ },
+ {
+  "seq": 105,
+  "ts": "2026-12-16T21:13:02Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 24,
+   "tool_calls": 13,
+   "tokens_in": 172231,
+   "tokens_out": 12886,
+   "est_cost_usd": 0,
+   "elapsed_s": 137.6
+  }
+ },
+ {
+  "seq": 106,
+  "ts": "2026-12-16T21:13:02Z",
+  "type": "section",
+  "data": {
+   "key": "risk_neutral",
+   "title": "Risk Desk: Neutral",
+   "agent": "Neutral Analyst",
+   "content": "#### Round 1\n\nHold less than the benchmark and review at the covenant test. Lifting the rating before that date needs evidence of utilisation above 65%, not a plan to reach it."
+  }
+ },
+ {
+  "seq": 107,
+  "ts": "2026-12-16T21:13:03Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Aggressive Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 108,
+  "ts": "2026-12-16T21:13:03Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Conservative Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 109,
+  "ts": "2026-12-16T21:13:03Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Neutral Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 110,
+  "ts": "2026-12-16T21:13:03Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Portfolio Manager",
+   "team": "Portfolio Management",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 111,
+  "ts": "2026-12-16T21:13:18Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Portfolio Manager",
+   "content": "**Rating**: Underweight\n\n**Executive Summary**: Hold half of a benchmark weight. Use rallies toward 50.75 to reduce. Revisit at the covenant test in the second quarter.\n\n**Investment Thesis**: Leverage of 3.4 times earnings against a 4.0 limit, negative free cash flow and a delayed plant leave little room for error. The low valuation is real but does not pay the interest. The cost programme could change the picture, and the committee will look again when there is evidence in the numbers.\n\n**Price Target**: 41.5\n\n**Time Horizon**: 3-6 months"
+  }
+ },
+ {
+  "seq": 112,
+  "ts": "2026-12-16T21:13:18Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 25,
+   "tool_calls": 13,
+   "tokens_in": 189970,
+   "tokens_out": 14278,
+   "est_cost_usd": 0,
+   "elapsed_s": 153.4
+  }
+ },
+ {
+  "seq": 113,
+  "ts": "2026-12-16T21:13:18Z",
+  "type": "section",
+  "data": {
+   "key": "final_decision",
+   "title": "Portfolio Manager Decision",
+   "agent": "Portfolio Manager",
+   "content": "**Rating**: Underweight\n\n**Executive Summary**: Hold half of a benchmark weight. Use rallies toward 50.75 to reduce. Revisit at the covenant test in the second quarter.\n\n**Investment Thesis**: Leverage of 3.4 times earnings against a 4.0 limit, negative free cash flow and a delayed plant leave little room for error. The low valuation is real but does not pay the interest. The cost programme could change the picture, and the committee will look again when there is evidence in the numbers.\n\n**Price Target**: 41.5\n\n**Time Horizon**: 3-6 months"
+  }
+ },
+ {
+  "seq": 114,
+  "ts": "2026-12-16T21:13:18Z",
+  "type": "decision",
+  "data": {
+   "rating": "UNDERWEIGHT"
+  }
+ },
+ {
+  "seq": 115,
+  "ts": "2026-12-16T21:13:18Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Portfolio Manager",
+   "team": "Portfolio Management",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 116,
+  "ts": "2026-12-16T21:13:19Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 25,
+   "tool_calls": 13,
+   "tokens_in": 189970,
+   "tokens_out": 14278,
+   "est_cost_usd": 0,
+   "elapsed_s": 154.3
+  }
+ },
+ {
+  "seq": 117,
+  "ts": "2026-12-16T21:13:19Z",
+  "type": "run.status",
+  "data": {
+   "status": "completed",
+   "error": null
+  }
+ },
+ {
+  "seq": 118,
+  "ts": "2026-12-16T21:13:19Z",
+  "type": "done",
+  "data": {
+   "status": "completed"
+  }
+ }
+]

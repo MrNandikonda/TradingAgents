@@ -1,0 +1,191 @@
+{
+ "id": "run_4b9d7a2e6c31",
+ "ticker": "NWR.DEMO",
+ "trade_date": "2026-11-10",
+ "status": "completed",
+ "source": "demo",
+ "is_demo": true,
+ "backdated": false,
+ "rating": "OVERWEIGHT",
+ "error_code": null,
+ "error": null,
+ "params": {
+  "analysts": [
+   "market",
+   "social",
+   "news",
+   "fundamentals"
+  ],
+  "depth": 1,
+  "provider": "openai",
+  "quick_model": "gpt-6-luna",
+  "deep_model": "gpt-6-sol",
+  "output_language": "English",
+  "demo": true,
+  "options": {}
+ },
+ "stats": {
+  "llm_calls": 27,
+  "tool_calls": 13,
+  "tokens_in": 216597,
+  "tokens_out": 18099,
+  "est_cost_usd": 0,
+  "elapsed_s": 263.8
+ },
+ "note": "",
+ "pinned": false,
+ "batch_id": null,
+ "schedule_id": null,
+ "created_at": "2026-11-10T21:19:48Z",
+ "started_at": "2026-11-10T21:19:49Z",
+ "finished_at": "2026-11-10T21:24:12Z",
+ "agents": [
+  {
+   "agent": "Market Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Sentiment Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  },
+  {
+   "agent": "News Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Fundamentals Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Bull Researcher",
+   "team": "Research Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Bear Researcher",
+   "team": "Research Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Research Manager",
+   "team": "Research Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Trader",
+   "team": "Trading Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Aggressive Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  },
+  {
+   "agent": "Conservative Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  },
+  {
+   "agent": "Neutral Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  },
+  {
+   "agent": "Portfolio Manager",
+   "team": "Portfolio Management",
+   "status": "completed"
+  }
+ ],
+ "sections": [
+  {
+   "key": "market_report",
+   "title": "Market & Technicals",
+   "agent": "Market Analyst",
+   "content": "*Sample analysis. Northwind Robotics is a fictional company and every figure in this memo is simulated.*\n\n## Price action\n\nNWR.DEMO closed at **172.18** on 2026-11-10, up 1.0% over the past five sessions and up 2.8% over three months. The stock trades above its 50-day average and above its 200-day average.\n\n| Indicator | Reading | What it says |\n| --- | ---: | --- |\n| Close | 172.18 | 1.6% below the 52-week high of 175.03 |\n| 50-day average | 169.60 | Price is above it |\n| 200-day average | 158.78 | Price is above it |\n| RSI (14) | 54.8 | Neutral |\n| Average true range (14) | 2.17 | About 1.3% of price a day |\n| 52-week range | 134.03 to 175.03 | Price sits in the upper third |\n\n## Trend and momentum\n\nThe primary trend is up: price is above the 50-day average, and the 50-day is above the 200-day. Volume on up days has run ahead of volume on down days since the third-quarter results, which is what accumulation looks like. The last two pushes toward the high were made on lighter volume than the one before.\n\n## Levels to watch\n\n- **Support:** 169.60 (the 50-day average), then 164.96 (the low of the past month).\n- **Resistance:** 175.03, the 52-week high.\n\n## Read\n\nConstructive, with momentum that is no longer accelerating. A daily close below 164.96 would undo the autumn breakout and is the point where this read is wrong.",
+   "updated_at": "2026-11-10T21:24:12Z"
+  },
+  {
+   "key": "sentiment_report",
+   "title": "Sentiment",
+   "agent": "Sentiment Analyst",
+   "content": "**Overall Sentiment:** **Mildly Bullish** (Score: 6.2/10)\n**Confidence:** Medium\n\n## Source by source\n\n- **News flow (41 articles, 30 days):** 23 positive, 12 neutral, 6 negative. The positive pieces cluster around the grocery contract. The negative ones are almost all about the gripper retrofit.\n- **Retail forums (sample feed, 318 posts):** a bullish-to-bearish ratio of 1.8 to 1, down from 2.6 to 1 a month ago. Enthusiasm is cooling as the price nears its high.\n- **Analyst commentary (sample feed):** two estimate increases and one downgrade on valuation since the results.\n\n## Where the sources disagree\n\nProfessional commentary is more cautious than the forums. The downgrade does not dispute the growth; it argues the price already pays for it. Forum posts barely mention the competitor's price cut, which the trade press treats as the main story of the month.\n\n## Themes\n\n1. The backlog and the grocery contract as proof that demand is broadening beyond parcel carriers.\n2. Whether recurring software revenue deserves a higher multiple than hardware.\n3. The retrofit, read by sceptics as a first sign of quality slipping under delivery pressure.\n\n| Signal | Direction | Source | Evidence |\n| --- | --- | --- | --- |\n| Contract coverage | Positive | News | 23 of 41 articles favourable |\n| Retail enthusiasm | Positive, fading | Forums | Ratio 1.8 to 1, was 2.6 to 1 |\n| Valuation worry | Negative | Analysts | One downgrade citing price |\n| Retrofit coverage | Negative | News | 5 of 6 negative articles |",
+   "updated_at": "2026-11-10T21:24:12Z"
+  },
+  {
+   "key": "news_report",
+   "title": "News & Macro",
+   "agent": "News Analyst",
+   "content": "## Company news\n\n- **2026-09-29: third-quarter results.** Revenue rose 18% year on year to 371 million. Recurring software and service revenue reached 31% of the total, up from 26%. Management raised the low end of its full-year range.\n- **2026-10-18: grocery contract.** Harbor & Vine Grocers (fictional) signed a five-year agreement to automate 14 distribution centres. The company put the value at more than 400 million over the life of the contract.\n- **2026-10-25: gripper retrofit.** A voluntary retrofit of an older picking-arm gripper after two reported jams. The cost is estimated at 18 million and is already provisioned.\n- **2026-11-01: finance chief to leave.** The chief financial officer will step down in March. A search is under way and the controller will act in the interim.\n- **2026-11-04: competitor pricing.** Tessellate Automation (fictional) cut list prices on its mid-range mobile robot by 8%.\n\n## Macro backdrop\n\nThe sample macro feed shows policy rates on hold for a third meeting, a manufacturing survey at 51.8 (expanding, but more slowly) and warehouse vacancy edging up from a low base. Capital spending intentions among logistics operators rose for the second quarter in a row.\n\n## What to watch next\n\n| Event | When | Why it matters |\n| --- | --- | --- |\n| Fourth-quarter results | Early February | First read on pricing after the competitor's cut |\n| Retrofit completion | End of January | Closes the quality question or widens it |\n| New finance chief named | Before March | Continuity of the margin targets |\n\nThe news is net positive on demand and net negative on pricing and execution. Nothing published so far settles either.",
+   "updated_at": "2026-11-10T21:24:12Z"
+  },
+  {
+   "key": "fundamentals_report",
+   "title": "Fundamentals",
+   "agent": "Fundamentals Analyst",
+   "content": "## Snapshot\n\n| Measure | Trailing 12 months | A year earlier |\n| --- | ---: | ---: |\n| Revenue | 1,420 m | 1,203 m |\n| Revenue growth | 18.0% | 14.2% |\n| Recurring share of revenue | 31% | 26% |\n| Gross margin | 41.2% | 39.5% |\n| Operating margin | 9.8% | 7.9% |\n| Free cash flow | 96 m | 61 m |\n| Net cash | 210 m | 164 m |\n| Order backlog | 1,900 m | 1,532 m |\n\n## Quality of the growth\n\nGrowth is led by orders already in the backlog, which covers about 16 months of revenue. Recurring software and service revenue grew 40% and carries a gross margin near 68%, against 29% for hardware. That shift in mix explains most of the margin gain.\n\n## Balance sheet and cash\n\nNo financial debt, 210 million of net cash and capital spending at 3.1% of revenue. Working capital absorbed 38 million as inventory was built ahead of the grocery roll-out.\n\n## Valuation\n\nAt 172.18 the shares trade on roughly 34 times forward earnings and 3.6 times enterprise value to sales, a premium of about 30% to the sample peer group.\n\n## Concerns\n\n- The three largest customers account for 46% of revenue.\n- Hardware gross margin fell 110 basis points in the latest quarter.\n- The sample insider feed shows two sales by directors after the results and no purchases.",
+   "updated_at": "2026-11-10T21:24:12Z"
+  },
+  {
+   "key": "bull_case",
+   "title": "Bull Case",
+   "agent": "Bull Researcher",
+   "content": "#### Round 1\n\nThe case rests on visibility. A backlog of 1.9 billion covers sixteen months of revenue, the grocery contract takes Northwind outside parcel carriers for the first time, and recurring revenue is growing at 40% with margins more than twice those of hardware. This is a business whose mix improves while it grows.\n\nThe chart agrees. The stock is above its 50-day average and buyers have defended every pullback since the results. I would rather own it here than wait for a discount the market has not offered in two months.",
+   "updated_at": "2026-11-10T21:24:12Z"
+  },
+  {
+   "key": "bear_case",
+   "title": "Bear Case",
+   "agent": "Bear Researcher",
+   "content": "#### Round 1\n\nVisibility is not the same as value. The backlog was just as visible three months ago, and the shares have moved up 2.8% since. At 34 times forward earnings the price already assumes the mix keeps shifting without interruption.\n\nMeanwhile 46% of revenue comes from three customers, a competitor has just cut prices by 8%, the company is retrofitting a product in the field and the finance chief is leaving. Any one of these is manageable. All four, at a 30% premium to peers, is a thin margin of safety.",
+   "updated_at": "2026-11-10T21:24:12Z"
+  },
+  {
+   "key": "research_decision",
+   "title": "Research Manager Verdict",
+   "agent": "Research Manager",
+   "content": "**Recommendation**: Overweight\n\n**Rationale**: Both sides agree on the facts and disagree on the price. The bull case is the better supported of the two: the backlog, the shift toward recurring revenue and the balance sheet are documented, while the bear's strongest points, pricing pressure and execution, are risks that have not yet shown in the numbers beyond one quarter of hardware margin. The bear is right that the valuation leaves little room for error and that momentum has stopped accelerating. That is why this is Overweight and not Buy.\n\n**Strategic Actions**: Build a position below a standard allocation, about two thirds of it, in two tranches. Add the remainder only if fourth-quarter hardware margin holds. Treat a close below 164.96 as the point to step aside.",
+   "updated_at": "2026-11-10T21:24:12Z"
+  },
+  {
+   "key": "trader_plan",
+   "title": "Trader Plan",
+   "agent": "Trader",
+   "content": "**Action**: Buy\n\n**Reasoning**: The research plan calls for a measured long. The stock is above both moving averages, with support defined by the 50-day average and last month's low, so risk can be set precisely. Entering in two tranches respects the fading momentum the bear identified.\n\n**Entry Price**: 171.8\n\n**Stop Loss**: 163.3\n\n**Position Sizing**: 3% of portfolio in two tranches of 1.5%\n\nFINAL TRANSACTION PROPOSAL: **BUY**",
+   "updated_at": "2026-11-10T21:24:12Z"
+  },
+  {
+   "key": "risk_aggressive",
+   "title": "Risk Desk: Aggressive",
+   "agent": "Aggressive Analyst",
+   "content": "#### Round 1\n\nTwo thirds of a standard position is timid for a company with sixteen months of revenue already ordered. The plan's own stop limits the loss to about 5%. With risk that well defined I would take the full allocation now and let the stop do its job.",
+   "updated_at": "2026-11-10T21:24:12Z"
+  },
+  {
+   "key": "risk_conservative",
+   "title": "Risk Desk: Conservative",
+   "agent": "Conservative Analyst",
+   "content": "#### Round 1\n\nThe premium to peers is 30% and insiders have been sellers. Half the proposed size, entered only on a pullback toward 169.60, keeps the idea alive without paying today's price for it. A stop 5% away is little comfort if the stock gaps through it on a margin miss.",
+   "updated_at": "2026-11-10T21:24:12Z"
+  },
+  {
+   "key": "risk_neutral",
+   "title": "Risk Desk: Neutral",
+   "agent": "Neutral Analyst",
+   "content": "#### Round 1\n\nBoth colleagues are describing the same trade with different tolerances. The plan as written, 3% in two tranches with a stop under last month's low, already sits between them. The open question is the timing of the second tranche.",
+   "updated_at": "2026-11-10T21:24:12Z"
+  },
+  {
+   "key": "final_decision",
+   "title": "Portfolio Manager Decision",
+   "agent": "Portfolio Manager",
+   "content": "**Rating**: Overweight\n\n**Executive Summary**: Own a position below standard size. Buy 1.5% now near 171.8 and a further 1.5% after fourth-quarter results if hardware gross margin is flat or better. Exit on a daily close below 163.3. Review in six to nine months or on the results, whichever comes first.\n\n**Investment Thesis**: The evidence for the business is stronger than the evidence against it: a backlog covering sixteen months of revenue, recurring revenue growing at 40% with roughly twice the margin of hardware, no debt and rising free cash flow. The evidence against the price is also real: 34 times forward earnings, three customers at 46% of revenue, one quarter of falling hardware margin, a competitor's price cut and director sales.\n\nThe debate did not resolve the pricing question and nothing published before February will. The risk desk's compromise turns that open question into a condition for the second tranche, which is the right way to hold a good company at a full price.\n\n**Price Target**: 191.1\n\n**Time Horizon**: 6-9 months",
+   "updated_at": "2026-11-10T21:24:12Z"
+  }
+ ],
+ "last_seq": 95
+}

@@ -1,0 +1,93 @@
+{
+ "defaults": {
+  "provider": "openai",
+  "quick_model": "gpt-6-luna",
+  "deep_model": "gpt-6-sol",
+  "depth": 1,
+  "analysts": [
+   "market",
+   "social",
+   "news",
+   "fundamentals"
+  ],
+  "output_language": "English",
+  "backend_url": null,
+  "options": {}
+ },
+ "budget": {
+  "max_cost_per_run_usd": null
+ },
+ "runtime": {
+  "max_concurrent_runs": 2,
+  "memory_log": true,
+  "sec_user_agent": null
+ },
+ "data_vendors": {
+  "core_stock_apis": "yfinance",
+  "technical_indicators": "yfinance",
+  "fundamental_data": "sec_edgar,yfinance",
+  "news_data": "yfinance",
+  "macro_data": "fred",
+  "prediction_markets": "polymarket"
+ },
+ "keys": [
+  {
+   "name": "openai",
+   "env": "OPENAI_API_KEY",
+   "configured": false,
+   "source": null,
+   "hint": null
+  },
+  {
+   "name": "anthropic",
+   "env": "ANTHROPIC_API_KEY",
+   "configured": false,
+   "source": null,
+   "hint": null
+  },
+  {
+   "name": "google",
+   "env": "GOOGLE_API_KEY",
+   "configured": false,
+   "source": null,
+   "hint": null
+  },
+  {
+   "name": "openrouter",
+   "env": "OPENROUTER_API_KEY",
+   "configured": false,
+   "source": null,
+   "hint": null
+  },
+  {
+   "name": "alpha_vantage",
+   "env": "ALPHA_VANTAGE_API_KEY",
+   "configured": false,
+   "source": null,
+   "hint": null
+  },
+  {
+   "name": "fred",
+   "env": "FRED_API_KEY",
+   "configured": false,
+   "source": null,
+   "hint": null
+  }
+ ],
+ "prices": [
+  {
+   "provider": "openai",
+   "model": "gpt-6-luna",
+   "input_per_mtok": 0.4,
+   "output_per_mtok": 1.6,
+   "source": "builtin"
+  },
+  {
+   "provider": "openai",
+   "model": "gpt-6-sol",
+   "input_per_mtok": 2.5,
+   "output_per_mtok": 10,
+   "source": "builtin"
+  }
+ ]
+}

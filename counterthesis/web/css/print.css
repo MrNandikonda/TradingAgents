@@ -1,0 +1,167 @@
+/* The memo on paper. Linked with media="print". The palette switches to ink
+   on white in tokens.css; here the desk furniture is put away so what prints
+   is a clean document: the head with the rating, the memo in full, and the
+   disclaimer. */
+
+@page {
+  margin: 18mm 16mm 20mm;
+}
+
+html {
+  font-size: 85%;
+  scroll-padding: 0;
+}
+
+body {
+  background: var(--surface);
+}
+
+.skip-link,
+.masthead,
+.demo-banner,
+.notices,
+.footer-version,
+.back-link,
+.run-actions,
+.filed-bar,
+.rail,
+.strip,
+.contents-fold,
+.note-fold,
+.tape,
+.spread-switch,
+.chart-readout,
+.chart-table,
+.chart-cursor,
+.chart-cursor-dot,
+.dialog,
+.menu-panel {
+  display: none !important;
+}
+
+.app {
+  display: block;
+  min-height: 0;
+}
+
+.main {
+  padding: 0;
+}
+
+.page {
+  max-width: none;
+  padding: 0;
+}
+
+.run,
+.run-body,
+.run-main {
+  display: block;
+}
+
+.run-head {
+  margin-bottom: var(--space-5);
+}
+
+.verdict-grid {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--space-5);
+}
+
+.chart-plot {
+  width: 100%;
+  height: auto;
+}
+
+.sheet {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+/* Every voice of a debate prints, whatever the reader was following. */
+.spread .is-off {
+  display: block !important;
+}
+
+.spread-head.is-off {
+  display: grid !important;
+}
+
+.memo.is-live .memo-section,
+.memo.is-live .turn {
+  animation: none;
+}
+
+.mark.is-in_progress .mark-box {
+  animation: none;
+}
+
+/* Where pages may break. */
+.memo-part-head,
+.memo-section-head,
+.memo-section-title,
+.spread-head,
+.round-mark,
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5,
+.prose h6 {
+  break-after: avoid;
+  break-inside: avoid;
+}
+
+.verdict-grid,
+.facts,
+.prose table,
+.prose pre,
+.prose blockquote,
+.prose li,
+.callout {
+  break-inside: avoid;
+}
+
+.prose p {
+  orphans: 3;
+  widows: 3;
+}
+
+/* A table too wide for the page is not clipped: it prints smaller. */
+.table-scroll {
+  overflow: visible;
+}
+
+.prose table {
+  font-size: var(--text-xs);
+}
+
+.prose td.num,
+.prose thead th {
+  white-space: normal;
+}
+
+/* Links carry their address on paper. */
+.prose a {
+  color: inherit;
+}
+
+.prose a[href^="http"]::after {
+  content: " (" attr(href) ")";
+  font-family: var(--font-ui);
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+}
+
+/* The disclaimer closes the document. */
+.footer {
+  position: static;
+  margin-top: var(--space-5);
+  border-top: var(--rule) solid var(--line-strong);
+  background: none;
+}
+
+.footer-inner {
+  padding-block: var(--space-2) 0;
+}

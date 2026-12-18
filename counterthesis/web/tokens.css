@@ -30,6 +30,7 @@
   --text-xl: 1.375rem;   /* 22 */
   --text-2xl: 1.75rem;   /* 28 */
   --text-3xl: 2.5rem;    /* 40 */
+  --text-4xl: 3.5rem;    /* 56: the rating at the head of a memo */
   --leading-tight: 1.2;
   --leading-body: 1.55;
   --measure: 68ch;
@@ -46,6 +47,48 @@
   --radius-control: 4px;
   --radius-panel: 8px;
   --rule: 1px;
+  --rule-strong: 2px;
+
+  /* App furniture (added for counterthesis/web; all theme-independent) */
+  --space-0: 2px;
+  --text-memo: 1.0625rem;  /* 17: memo body */
+  --leading-memo: 1.62;
+  --leading-tape: 1.5;
+  --tracking-label: 0.06em;
+  --measure-column: 46ch;  /* one voice of a spread */
+  --page-max: 1320px;
+  --rail-w: 272px;
+  --header-h: 56px;
+  --control-h: 36px;
+  --control-h-sm: 28px;
+  --target-min: 24px;      /* WCAG 2.2 minimum pointer target */
+  --icon: 16px;
+  --mark: 12px;            /* docket and rating marks */
+  --focus-ring: 2px;
+  --focus-offset: 2px;
+  --tape-h: min(20vh, calc(8 * var(--text-xs) * var(--leading-tape))); /* the tape, docked: eight lines */
+  --tape-h-filed: min(60vh, 30rem); /* the tape of a finished run */
+  --ruler-w: 32rem;        /* the rating ruler */
+  --scroll-h: 16rem;       /* a list that scrolls in place */
+  --chart-h: 196px;
+  --motion-fast: 120ms;
+  --motion-base: 240ms;
+  --motion-pulse: 2400ms;  /* agents in session */
+  --ease-settle: cubic-bezier(0.2, 0, 0, 1);
+  --z-sticky: 10;
+  --z-dock: 20;
+  --z-header: 30;
+  --z-toast: 40;
+  --leading-snug: 1.4;
+  --tracking-tight: -0.01em;
+  --measure-note: 60ch;    /* short explanatory text */
+  --form-w: 31rem;         /* the composer column */
+  --toast-w: 26rem;
+  --dialog-w: 30rem;
+  --login-w: 24rem;
+  --footer-h: 0px;         /* set by the shell when the footer is sticky */
+  --dock-h: 0px;           /* set by the tape while it is docked */
+  --page-pad: var(--space-5);
 
   /* Light palette: cool paper, ink, cobalt */
   --bg: #f1f3f7;
@@ -73,6 +116,14 @@
   --underweight: #b25a1f;
   --info: #2446c8;
   --shadow-panel: 0 1px 2px rgba(19, 25, 38, 0.06), 0 8px 24px rgba(19, 25, 38, 0.06);
+
+  /* Added for counterthesis/web. --control-border and --mark-idle clear 3:1
+     against --bg and --surface (WCAG 1.4.11); --chart-series is validated as
+     a single chart series on --bg and --surface. */
+  --control-border: #6f7a90;
+  --mark-idle: #6f7a90;
+  --chart-series: #2446c8;
+  --scrim: rgba(19, 25, 38, 0.5);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -101,6 +152,10 @@
     --underweight: #f29a5c;
     --info: #8aa4ff;
     --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+    --control-border: #7b8699;
+    --mark-idle: #7b8699;
+    --chart-series: #7b97f5;
+    --scrim: rgba(0, 0, 0, 0.62);
   }
 }
 
@@ -129,4 +184,45 @@
   --underweight: #f29a5c;
   --info: #8aa4ff;
   --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --control-border: #7b8699;
+  --mark-idle: #7b8699;
+  --chart-series: #7b97f5;
+  --scrim: rgba(0, 0, 0, 0.62);
+}
+
+/* Paper is always light: a memo printed from the dark theme uses the light
+   palette (ink on white), whatever the screen theme is. */
+@media print {
+  :root,
+  :root[data-theme="dark"],
+  :root:not([data-theme="light"]) {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f1f3f7;
+    --line: #c3c9d6;
+    --line-strong: #8d96aa;
+    --ink: #131926;
+    --ink-2: #4c566b;
+    --ink-3: #6f7a90;
+    --accent: #2446c8;
+    --accent-hover: #1b37a3;
+    --accent-ink: #ffffff;
+    --accent-soft: #e2e8fb;
+    --focus: #2446c8;
+    --bull: #0b7a4b;
+    --bull-soft: #dcf2e7;
+    --bear: #bd3328;
+    --bear-soft: #fbe3e0;
+    --hold: #7d5f0a;
+    --hold-soft: #f5ebc9;
+    --overweight: #2c8a63;
+    --underweight: #b25a1f;
+    --info: #2446c8;
+    --control-border: #6f7a90;
+    --mark-idle: #6f7a90;
+    --chart-series: #2446c8;
+    --scrim: transparent;
+    --shadow-panel: none;
+  }
 }

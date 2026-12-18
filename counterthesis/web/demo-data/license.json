@@ -1,0 +1,16 @@
+{
+ "tier": "trial",
+ "status": "trial",
+ "trial_days_left": 14,
+ "holder": "",
+ "expires_at": null,
+ "features": {
+  "watchlists": true,
+  "schedules": true,
+  "scorecard": true,
+  "batch": true,
+  "export_html": true,
+  "api_tokens": true,
+  "webhooks": true
+ }
+}

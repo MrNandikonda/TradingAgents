@@ -1,0 +1,1305 @@
+[
+ {
+  "seq": 1,
+  "ts": "2026-12-15T20:48:19Z",
+  "type": "run.status",
+  "data": {
+   "status": "queued",
+   "error": null
+  }
+ },
+ {
+  "seq": 2,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "run.status",
+  "data": {
+   "status": "running",
+   "error": null
+  }
+ },
+ {
+  "seq": 3,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "message",
+  "data": {
+   "kind": "system",
+   "agent": null,
+   "content": "Sample run for ORB.DEMO, analysis date 2026-12-15. This is a recorded analysis of a fictional company: no model or market-data calls are made."
+  }
+ },
+ {
+  "seq": 4,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Market Analyst",
+   "team": "Analyst Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 5,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Sentiment Analyst",
+   "team": "Analyst Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 6,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "News Analyst",
+   "team": "Analyst Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 7,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Fundamentals Analyst",
+   "team": "Analyst Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 8,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Bull Researcher",
+   "team": "Research Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 9,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Bear Researcher",
+   "team": "Research Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 10,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Research Manager",
+   "team": "Research Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 11,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Trader",
+   "team": "Trading Team",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 12,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Aggressive Analyst",
+   "team": "Risk Management",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 13,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Conservative Analyst",
+   "team": "Risk Management",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 14,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Neutral Analyst",
+   "team": "Risk Management",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 15,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Portfolio Manager",
+   "team": "Portfolio Management",
+   "status": "pending"
+  }
+ },
+ {
+  "seq": 16,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Market Analyst",
+   "team": "Analyst Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 17,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Sentiment Analyst",
+   "team": "Analyst Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 18,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "News Analyst",
+   "team": "Analyst Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 19,
+  "ts": "2026-12-15T20:48:20Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Fundamentals Analyst",
+   "team": "Analyst Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 20,
+  "ts": "2026-12-15T20:48:23Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_news",
+   "args": {
+    "ticker": "ORB.DEMO",
+    "start_date": "2026-11-15",
+    "end_date": "2026-12-15"
+   }
+  }
+ },
+ {
+  "seq": 21,
+  "ts": "2026-12-15T20:48:23Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 1,
+   "tool_calls": 1,
+   "tokens_in": 5856,
+   "tokens_out": 167,
+   "est_cost_usd": 0,
+   "elapsed_s": 3.3
+  }
+ },
+ {
+  "seq": 22,
+  "ts": "2026-12-15T20:48:24Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_news",
+   "args": {
+    "ticker": "ORB.DEMO",
+    "start_date": "2026-12-08",
+    "end_date": "2026-12-15"
+   }
+  }
+ },
+ {
+  "seq": 23,
+  "ts": "2026-12-15T20:48:24Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 2,
+   "tool_calls": 2,
+   "tokens_in": 8974,
+   "tokens_out": 236,
+   "est_cost_usd": 0,
+   "elapsed_s": 4.4
+  }
+ },
+ {
+  "seq": 24,
+  "ts": "2026-12-15T20:48:25Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Sentiment Analyst",
+   "content": "Sample news feed for ORB.DEMO, 2026-11-15 to 2026-12-15. Articles are invented for the sample workspace."
+  }
+ },
+ {
+  "seq": 25,
+  "ts": "2026-12-15T20:48:25Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "News Analyst",
+   "content": "Sample news feed for ORB.DEMO, 2026-12-08 to 2026-12-15. Articles are invented for the sample workspace."
+  }
+ },
+ {
+  "seq": 26,
+  "ts": "2026-12-15T20:48:25Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_stock_data",
+   "args": {
+    "symbol": "ORB.DEMO",
+    "start_date": "2026-09-16",
+    "end_date": "2026-12-15"
+   }
+  }
+ },
+ {
+  "seq": 27,
+  "ts": "2026-12-15T20:48:25Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 3,
+   "tool_calls": 3,
+   "tokens_in": 14037,
+   "tokens_out": 317,
+   "est_cost_usd": 0,
+   "elapsed_s": 5.7
+  }
+ },
+ {
+  "seq": 28,
+  "ts": "2026-12-15T20:48:26Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Market Analyst",
+   "content": "Date,Open,High,Low,Close,Volume\n2026-12-11,96.99,98.26,96.41,97.48,1299668\n2026-12-14,96.67,97.94,96.09,97.16,1298356\n2026-12-15,96.04,97.29,95.46,96.52,1295732\n(62 rows, simulated)"
+  }
+ },
+ {
+  "seq": 29,
+  "ts": "2026-12-15T20:48:27Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_fundamentals",
+   "args": {
+    "ticker": "ORB.DEMO",
+    "curr_date": "2026-12-15"
+   }
+  }
+ },
+ {
+  "seq": 30,
+  "ts": "2026-12-15T20:48:27Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 4,
+   "tool_calls": 4,
+   "tokens_in": 19191,
+   "tokens_out": 466,
+   "est_cost_usd": 0,
+   "elapsed_s": 7.5
+  }
+ },
+ {
+  "seq": 31,
+  "ts": "2026-12-15T20:48:28Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Fundamentals Analyst",
+   "content": "Sample fundamentals for ORB.DEMO as of 2026-12-15: trailing revenue, margins, cash flow and leverage (simulated)."
+  }
+ },
+ {
+  "seq": 32,
+  "ts": "2026-12-15T20:48:30Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_global_news",
+   "args": {
+    "curr_date": "2026-12-15",
+    "look_back_days": 7,
+    "limit": 10
+   }
+  }
+ },
+ {
+  "seq": 33,
+  "ts": "2026-12-15T20:48:30Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 5,
+   "tool_calls": 5,
+   "tokens_in": 23432,
+   "tokens_out": 568,
+   "est_cost_usd": 0,
+   "elapsed_s": 10.2
+  }
+ },
+ {
+  "seq": 34,
+  "ts": "2026-12-15T20:48:31Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_indicators",
+   "args": {
+    "symbol": "ORB.DEMO",
+    "indicator": "close_50_sma",
+    "curr_date": "2026-12-15",
+    "look_back_days": 30
+   }
+  }
+ },
+ {
+  "seq": 35,
+  "ts": "2026-12-15T20:48:31Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 6,
+   "tool_calls": 6,
+   "tokens_in": 27685,
+   "tokens_out": 648,
+   "est_cost_usd": 0,
+   "elapsed_s": 11.8
+  }
+ },
+ {
+  "seq": 36,
+  "ts": "2026-12-15T20:48:31Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "News Analyst",
+   "content": "Sample macro headlines for the week to 2026-12-15: policy rates on hold; manufacturing survey 51.8; freight tonnage down 1.2% on the year."
+  }
+ },
+ {
+  "seq": 37,
+  "ts": "2026-12-15T20:48:32Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Market Analyst",
+   "content": "close_50_sma for ORB.DEMO on 2026-12-15: 96.50 (simulated)"
+  }
+ },
+ {
+  "seq": 38,
+  "ts": "2026-12-15T20:48:35Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_income_statement",
+   "args": {
+    "ticker": "ORB.DEMO",
+    "freq": "quarterly",
+    "curr_date": "2026-12-15"
+   }
+  }
+ },
+ {
+  "seq": 39,
+  "ts": "2026-12-15T20:48:35Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 7,
+   "tool_calls": 7,
+   "tokens_in": 30815,
+   "tokens_out": 744,
+   "est_cost_usd": 0,
+   "elapsed_s": 15.1
+  }
+ },
+ {
+  "seq": 40,
+  "ts": "2026-12-15T20:48:35Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Fundamentals Analyst",
+   "content": "Sample income statement for ORB.DEMO: 4 quarters (simulated)."
+  }
+ },
+ {
+  "seq": 41,
+  "ts": "2026-12-15T20:48:38Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_indicators",
+   "args": {
+    "symbol": "ORB.DEMO",
+    "indicator": "close_200_sma",
+    "curr_date": "2026-12-15",
+    "look_back_days": 30
+   }
+  }
+ },
+ {
+  "seq": 42,
+  "ts": "2026-12-15T20:48:38Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 8,
+   "tool_calls": 8,
+   "tokens_in": 35029,
+   "tokens_out": 900,
+   "est_cost_usd": 0,
+   "elapsed_s": 18.1
+  }
+ },
+ {
+  "seq": 43,
+  "ts": "2026-12-15T20:48:38Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Sentiment Analyst",
+   "content": "**Overall Sentiment:** **Neutral** (Score: 5.1/10)\n**Confidence:** High\n\n## Source by source\n\n- **News flow (33 articles, 30 days):** 11 positive, 14 neutral, 8 negative, mostly routine coverage of the wage agreement and the terminal programme.\n- **Retail forums (sample feed, 142 posts):** income investors discussing the dividend. Little disagreement and little excitement.\n- **Analyst commentary (sample feed):** no rating changes.\n\n| Signal | Direction | Source | Evidence |\n| --- | --- | --- | --- |\n| Wage agreement | Mixed | News | Removes strike risk, adds cost |\n| Dividend interest | Positive | Forums | 2.6% yield widely cited |\n| Estimate revisions | Neutral | Analysts | No changes in 30 days |"
+  }
+ },
+ {
+  "seq": 44,
+  "ts": "2026-12-15T20:48:38Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 9,
+   "tool_calls": 8,
+   "tokens_in": 43178,
+   "tokens_out": 1776,
+   "est_cost_usd": 0,
+   "elapsed_s": 18.4
+  }
+ },
+ {
+  "seq": 45,
+  "ts": "2026-12-15T20:48:38Z",
+  "type": "section",
+  "data": {
+   "key": "sentiment_report",
+   "title": "Sentiment",
+   "agent": "Sentiment Analyst",
+   "content": "**Overall Sentiment:** **Neutral** (Score: 5.1/10)\n**Confidence:** High\n\n## Source by source\n\n- **News flow (33 articles, 30 days):** 11 positive, 14 neutral, 8 negative, mostly routine coverage of the wage agreement and the terminal programme.\n- **Retail forums (sample feed, 142 posts):** income investors discussing the dividend. Little disagreement and little excitement.\n- **Analyst commentary (sample feed):** no rating changes.\n\n| Signal | Direction | Source | Evidence |\n| --- | --- | --- | --- |\n| Wage agreement | Mixed | News | Removes strike risk, adds cost |\n| Dividend interest | Positive | Forums | 2.6% yield widely cited |\n| Estimate revisions | Neutral | Analysts | No changes in 30 days |"
+  }
+ },
+ {
+  "seq": 46,
+  "ts": "2026-12-15T20:48:38Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Sentiment Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 47,
+  "ts": "2026-12-15T20:48:39Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Market Analyst",
+   "content": "close_200_sma for ORB.DEMO on 2026-12-15: 97.06 (simulated)"
+  }
+ },
+ {
+  "seq": 48,
+  "ts": "2026-12-15T20:48:39Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_balance_sheet",
+   "args": {
+    "ticker": "ORB.DEMO",
+    "freq": "quarterly",
+    "curr_date": "2026-12-15"
+   }
+  }
+ },
+ {
+  "seq": 49,
+  "ts": "2026-12-15T20:48:39Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 10,
+   "tool_calls": 9,
+   "tokens_in": 47150,
+   "tokens_out": 1940,
+   "est_cost_usd": 0,
+   "elapsed_s": 19.8
+  }
+ },
+ {
+  "seq": 50,
+  "ts": "2026-12-15T20:48:40Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Fundamentals Analyst",
+   "content": "Sample balance sheet for ORB.DEMO: 4 quarters (simulated)."
+  }
+ },
+ {
+  "seq": 51,
+  "ts": "2026-12-15T20:48:41Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "News Analyst",
+   "content": "## Company news\n\n- **2026-11-14: wage agreement.** Drivers ratified a three-year agreement with rises of 4% a year. It removes the risk of a strike and adds about 30 million of annual cost.\n- **2026-11-27: terminal programme.** Two new terminals opened on schedule. Management expects better trailer loading on the lanes they serve.\n- **2026-12-08: fuel surcharge.** The surcharge table was updated, as it is every quarter.\n\n## Macro backdrop\n\nThe sample macro feed shows industrial production flat and freight tonnage down 1.2% on the year. Pricing across the sector has held up better than volume.\n\n## What to watch next\n\n| Event | When | Why it matters |\n| --- | --- | --- |\n| Contract renewals | First quarter | Whether prices cover the wage rises |\n| Tonnage report | Monthly | Volume is the weak part of the story |"
+  }
+ },
+ {
+  "seq": 52,
+  "ts": "2026-12-15T20:48:41Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 11,
+   "tool_calls": 9,
+   "tokens_in": 58015,
+   "tokens_out": 2511,
+   "est_cost_usd": 0,
+   "elapsed_s": 21.1
+  }
+ },
+ {
+  "seq": 53,
+  "ts": "2026-12-15T20:48:41Z",
+  "type": "section",
+  "data": {
+   "key": "news_report",
+   "title": "News & Macro",
+   "agent": "News Analyst",
+   "content": "## Company news\n\n- **2026-11-14: wage agreement.** Drivers ratified a three-year agreement with rises of 4% a year. It removes the risk of a strike and adds about 30 million of annual cost.\n- **2026-11-27: terminal programme.** Two new terminals opened on schedule. Management expects better trailer loading on the lanes they serve.\n- **2026-12-08: fuel surcharge.** The surcharge table was updated, as it is every quarter.\n\n## Macro backdrop\n\nThe sample macro feed shows industrial production flat and freight tonnage down 1.2% on the year. Pricing across the sector has held up better than volume.\n\n## What to watch next\n\n| Event | When | Why it matters |\n| --- | --- | --- |\n| Contract renewals | First quarter | Whether prices cover the wage rises |\n| Tonnage report | Monthly | Volume is the weak part of the story |"
+  }
+ },
+ {
+  "seq": 54,
+  "ts": "2026-12-15T20:48:41Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "News Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 55,
+  "ts": "2026-12-15T20:48:45Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_indicators",
+   "args": {
+    "symbol": "ORB.DEMO",
+    "indicator": "rsi",
+    "curr_date": "2026-12-15",
+    "look_back_days": 30
+   }
+  }
+ },
+ {
+  "seq": 56,
+  "ts": "2026-12-15T20:48:45Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 12,
+   "tool_calls": 10,
+   "tokens_in": 62240,
+   "tokens_out": 2602,
+   "est_cost_usd": 0,
+   "elapsed_s": 25.8
+  }
+ },
+ {
+  "seq": 57,
+  "ts": "2026-12-15T20:48:46Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_cashflow",
+   "args": {
+    "ticker": "ORB.DEMO",
+    "freq": "quarterly",
+    "curr_date": "2026-12-15"
+   }
+  }
+ },
+ {
+  "seq": 58,
+  "ts": "2026-12-15T20:48:46Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 13,
+   "tool_calls": 11,
+   "tokens_in": 65630,
+   "tokens_out": 2702,
+   "est_cost_usd": 0,
+   "elapsed_s": 27
+  }
+ },
+ {
+  "seq": 59,
+  "ts": "2026-12-15T20:48:47Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Market Analyst",
+   "content": "rsi for ORB.DEMO on 2026-12-15: 32.2 (simulated)"
+  }
+ },
+ {
+  "seq": 60,
+  "ts": "2026-12-15T20:48:47Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Fundamentals Analyst",
+   "content": "Sample cash flow statement for ORB.DEMO: 4 quarters (simulated)."
+  }
+ },
+ {
+  "seq": 61,
+  "ts": "2026-12-15T20:48:50Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_insider_transactions",
+   "args": {
+    "ticker": "ORB.DEMO"
+   }
+  }
+ },
+ {
+  "seq": 62,
+  "ts": "2026-12-15T20:48:50Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 14,
+   "tool_calls": 12,
+   "tokens_in": 70260,
+   "tokens_out": 2857,
+   "est_cost_usd": 0,
+   "elapsed_s": 31
+  }
+ },
+ {
+  "seq": 63,
+  "ts": "2026-12-15T20:48:52Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Fundamentals Analyst",
+   "content": "Sample insider transactions for ORB.DEMO: 2 sales, 0 purchases in 90 days (simulated)."
+  }
+ },
+ {
+  "seq": 64,
+  "ts": "2026-12-15T20:48:53Z",
+  "type": "tool.call",
+  "data": {
+   "name": "get_indicators",
+   "args": {
+    "symbol": "ORB.DEMO",
+    "indicator": "atr",
+    "curr_date": "2026-12-15",
+    "look_back_days": 30
+   }
+  }
+ },
+ {
+  "seq": 65,
+  "ts": "2026-12-15T20:48:53Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 15,
+   "tool_calls": 13,
+   "tokens_in": 73873,
+   "tokens_out": 2928,
+   "est_cost_usd": 0,
+   "elapsed_s": 33.1
+  }
+ },
+ {
+  "seq": 66,
+  "ts": "2026-12-15T20:48:54Z",
+  "type": "message",
+  "data": {
+   "kind": "tool_result",
+   "agent": "Market Analyst",
+   "content": "atr for ORB.DEMO on 2026-12-15: 0.55 (simulated)"
+  }
+ },
+ {
+  "seq": 67,
+  "ts": "2026-12-15T20:49:02Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Fundamentals Analyst",
+   "content": "## Snapshot\n\n| Measure | Trailing 12 months | A year earlier |\n| --- | ---: | ---: |\n| Revenue | 2,050 m | 1,990 m |\n| Revenue growth | 3.0% | 5.4% |\n| Operating ratio | 91.4% | 90.8% |\n| Free cash flow | 88 m | 104 m |\n| Net debt to EBITDA | 1.2x | 1.1x |\n| Dividend yield | 2.6% | 2.4% |\n\n## Reading the numbers\n\nThe operating ratio, costs as a share of revenue, moved the wrong way by 60 basis points as volume softened. Prices rose 4.1%, enough to cover wages this year. The balance sheet is sound and the dividend is covered twice by free cash flow.\n\n## Valuation\n\nAt 96.52 the shares trade on about 15 times earnings, in line with their five-year average."
+  }
+ },
+ {
+  "seq": 68,
+  "ts": "2026-12-15T20:49:02Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 16,
+   "tool_calls": 13,
+   "tokens_in": 86189,
+   "tokens_out": 3845,
+   "est_cost_usd": 0,
+   "elapsed_s": 42.8
+  }
+ },
+ {
+  "seq": 69,
+  "ts": "2026-12-15T20:49:02Z",
+  "type": "section",
+  "data": {
+   "key": "fundamentals_report",
+   "title": "Fundamentals",
+   "agent": "Fundamentals Analyst",
+   "content": "## Snapshot\n\n| Measure | Trailing 12 months | A year earlier |\n| --- | ---: | ---: |\n| Revenue | 2,050 m | 1,990 m |\n| Revenue growth | 3.0% | 5.4% |\n| Operating ratio | 91.4% | 90.8% |\n| Free cash flow | 88 m | 104 m |\n| Net debt to EBITDA | 1.2x | 1.1x |\n| Dividend yield | 2.6% | 2.4% |\n\n## Reading the numbers\n\nThe operating ratio, costs as a share of revenue, moved the wrong way by 60 basis points as volume softened. Prices rose 4.1%, enough to cover wages this year. The balance sheet is sound and the dividend is covered twice by free cash flow.\n\n## Valuation\n\nAt 96.52 the shares trade on about 15 times earnings, in line with their five-year average."
+  }
+ },
+ {
+  "seq": 70,
+  "ts": "2026-12-15T20:49:03Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Fundamentals Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 71,
+  "ts": "2026-12-15T20:49:07Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Market Analyst",
+   "content": "*Sample analysis. Orbis Freight is a fictional company and every figure in this memo is simulated.*\n\n## Price action\n\nORB.DEMO closed at **96.52** on 2026-12-15, down 0.1% over the past five sessions and down 0.6% over three months. The stock trades above its 50-day average and below its 200-day average.\n\n| Indicator | Reading | What it says |\n| --- | ---: | --- |\n| Close | 96.52 | Inside the 52-week range of 92.69 to 103.65 |\n| 50-day average | 96.50 | Price is above it |\n| 200-day average | 97.06 | Price is below it |\n| RSI (14) | 32.2 | Weak, not oversold |\n| Average true range (14) | 0.55 | About 0.6% of price a day |\n\n## Trend\n\nThe 50-day average (96.50) and the 200-day average (97.06) are close together and the stock has crossed both several times this quarter. That is a range, not a trend.\n\n## Read\n\nNeutral. A range rewards patience more than conviction. The edges, 92.69 and 103.65, are where the next information will come from."
+  }
+ },
+ {
+  "seq": 72,
+  "ts": "2026-12-15T20:49:07Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 17,
+   "tool_calls": 13,
+   "tokens_in": 97492,
+   "tokens_out": 5082,
+   "est_cost_usd": 0,
+   "elapsed_s": 47.8
+  }
+ },
+ {
+  "seq": 73,
+  "ts": "2026-12-15T20:49:07Z",
+  "type": "section",
+  "data": {
+   "key": "market_report",
+   "title": "Market & Technicals",
+   "agent": "Market Analyst",
+   "content": "*Sample analysis. Orbis Freight is a fictional company and every figure in this memo is simulated.*\n\n## Price action\n\nORB.DEMO closed at **96.52** on 2026-12-15, down 0.1% over the past five sessions and down 0.6% over three months. The stock trades above its 50-day average and below its 200-day average.\n\n| Indicator | Reading | What it says |\n| --- | ---: | --- |\n| Close | 96.52 | Inside the 52-week range of 92.69 to 103.65 |\n| 50-day average | 96.50 | Price is above it |\n| 200-day average | 97.06 | Price is below it |\n| RSI (14) | 32.2 | Weak, not oversold |\n| Average true range (14) | 0.55 | About 0.6% of price a day |\n\n## Trend\n\nThe 50-day average (96.50) and the 200-day average (97.06) are close together and the stock has crossed both several times this quarter. That is a range, not a trend.\n\n## Read\n\nNeutral. A range rewards patience more than conviction. The edges, 92.69 and 103.65, are where the next information will come from."
+  }
+ },
+ {
+  "seq": 74,
+  "ts": "2026-12-15T20:49:08Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Market Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 75,
+  "ts": "2026-12-15T20:49:09Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Bull Researcher",
+   "team": "Research Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 76,
+  "ts": "2026-12-15T20:49:09Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Bear Researcher",
+   "team": "Research Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 77,
+  "ts": "2026-12-15T20:49:24Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Bull Researcher",
+   "content": "Orbis has held prices through a soft patch, which is the hard part of this business. The new terminals improve trailer loading on its densest lanes, the wage agreement removes strike risk for three years and the dividend is covered twice. When volume turns, the operating ratio improves quickly because the network is already paid for."
+  }
+ },
+ {
+  "seq": 78,
+  "ts": "2026-12-15T20:49:24Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 18,
+   "tool_calls": 13,
+   "tokens_in": 107541,
+   "tokens_out": 5640,
+   "est_cost_usd": 0,
+   "elapsed_s": 64.2
+  }
+ },
+ {
+  "seq": 79,
+  "ts": "2026-12-15T20:49:24Z",
+  "type": "section",
+  "data": {
+   "key": "bull_case",
+   "title": "Bull Case",
+   "agent": "Bull Researcher",
+   "content": "#### Round 1\n\nOrbis has held prices through a soft patch, which is the hard part of this business. The new terminals improve trailer loading on its densest lanes, the wage agreement removes strike risk for three years and the dividend is covered twice. When volume turns, the operating ratio improves quickly because the network is already paid for."
+  }
+ },
+ {
+  "seq": 80,
+  "ts": "2026-12-15T20:49:33Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Bear Researcher",
+   "content": "Nothing here is broken and nothing is improving. Tonnage is falling, the wage agreement adds 30 million of cost a year, and the operating ratio has worsened for three quarters. At 15 times earnings the shares are priced for the recovery the bull describes and offer no discount for waiting. There are better uses of the same capital until volume turns."
+  }
+ },
+ {
+  "seq": 81,
+  "ts": "2026-12-15T20:49:33Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 19,
+   "tool_calls": 13,
+   "tokens_in": 115516,
+   "tokens_out": 6772,
+   "est_cost_usd": 0,
+   "elapsed_s": 73.4
+  }
+ },
+ {
+  "seq": 82,
+  "ts": "2026-12-15T20:49:33Z",
+  "type": "section",
+  "data": {
+   "key": "bear_case",
+   "title": "Bear Case",
+   "agent": "Bear Researcher",
+   "content": "#### Round 1\n\nNothing here is broken and nothing is improving. Tonnage is falling, the wage agreement adds 30 million of cost a year, and the operating ratio has worsened for three quarters. At 15 times earnings the shares are priced for the recovery the bull describes and offer no discount for waiting. There are better uses of the same capital until volume turns."
+  }
+ },
+ {
+  "seq": 83,
+  "ts": "2026-12-15T20:49:33Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Bull Researcher",
+   "team": "Research Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 84,
+  "ts": "2026-12-15T20:49:33Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Bear Researcher",
+   "team": "Research Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 85,
+  "ts": "2026-12-15T20:49:34Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Research Manager",
+   "team": "Research Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 86,
+  "ts": "2026-12-15T20:49:50Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Research Manager",
+   "content": "**Recommendation**: Hold\n\n**Rationale**: The two cases are evenly matched and both analysts know it. Pricing discipline and a sound balance sheet on one side, falling volume and rising wages on the other. The evidence is balanced after weighing, which is the one situation in which Hold is the right call.\n\n**Strategic Actions**: Keep the existing weight. Set alerts at 92.69 and 103.65."
+  }
+ },
+ {
+  "seq": 87,
+  "ts": "2026-12-15T20:49:50Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 20,
+   "tool_calls": 13,
+   "tokens_in": 135790,
+   "tokens_out": 7495,
+   "est_cost_usd": 0,
+   "elapsed_s": 90.3
+  }
+ },
+ {
+  "seq": 88,
+  "ts": "2026-12-15T20:49:50Z",
+  "type": "section",
+  "data": {
+   "key": "research_decision",
+   "title": "Research Manager Verdict",
+   "agent": "Research Manager",
+   "content": "**Recommendation**: Hold\n\n**Rationale**: The two cases are evenly matched and both analysts know it. Pricing discipline and a sound balance sheet on one side, falling volume and rising wages on the other. The evidence is balanced after weighing, which is the one situation in which Hold is the right call.\n\n**Strategic Actions**: Keep the existing weight. Set alerts at 92.69 and 103.65."
+  }
+ },
+ {
+  "seq": 89,
+  "ts": "2026-12-15T20:49:50Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Research Manager",
+   "team": "Research Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 90,
+  "ts": "2026-12-15T20:49:50Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Trader",
+   "team": "Trading Team",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 91,
+  "ts": "2026-12-15T20:50:05Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Trader",
+   "content": "**Action**: Hold\n\n**Reasoning**: No transaction is proposed. The stock sits in the middle of a range and the research plan sees no edge in either direction.\n\n**Entry Price**: not provided\n\n**Stop Loss**: not provided\n\n**Position Sizing**: Unchanged\n\nFINAL TRANSACTION PROPOSAL: **HOLD**"
+  }
+ },
+ {
+  "seq": 92,
+  "ts": "2026-12-15T20:50:05Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 21,
+   "tool_calls": 13,
+   "tokens_in": 142514,
+   "tokens_out": 8617,
+   "est_cost_usd": 0,
+   "elapsed_s": 105.4
+  }
+ },
+ {
+  "seq": 93,
+  "ts": "2026-12-15T20:50:05Z",
+  "type": "section",
+  "data": {
+   "key": "trader_plan",
+   "title": "Trader Plan",
+   "agent": "Trader",
+   "content": "**Action**: Hold\n\n**Reasoning**: No transaction is proposed. The stock sits in the middle of a range and the research plan sees no edge in either direction.\n\n**Entry Price**: not provided\n\n**Stop Loss**: not provided\n\n**Position Sizing**: Unchanged\n\nFINAL TRANSACTION PROPOSAL: **HOLD**"
+  }
+ },
+ {
+  "seq": 94,
+  "ts": "2026-12-15T20:50:05Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Trader",
+   "team": "Trading Team",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 95,
+  "ts": "2026-12-15T20:50:05Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Aggressive Analyst",
+   "team": "Risk Management",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 96,
+  "ts": "2026-12-15T20:50:05Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Conservative Analyst",
+   "team": "Risk Management",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 97,
+  "ts": "2026-12-15T20:50:05Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Neutral Analyst",
+   "team": "Risk Management",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 98,
+  "ts": "2026-12-15T20:50:20Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Aggressive Analyst",
+   "content": "A range-bound stock with a covered dividend is a reasonable place to wait, but waiting is all it is. I would hold the existing weight and not add until tonnage turns positive."
+  }
+ },
+ {
+  "seq": 99,
+  "ts": "2026-12-15T20:50:20Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 22,
+   "tool_calls": 13,
+   "tokens_in": 152107,
+   "tokens_out": 9322,
+   "est_cost_usd": 0,
+   "elapsed_s": 120.3
+  }
+ },
+ {
+  "seq": 100,
+  "ts": "2026-12-15T20:50:20Z",
+  "type": "section",
+  "data": {
+   "key": "risk_aggressive",
+   "title": "Risk Desk: Aggressive",
+   "agent": "Aggressive Analyst",
+   "content": "#### Round 1\n\nA range-bound stock with a covered dividend is a reasonable place to wait, but waiting is all it is. I would hold the existing weight and not add until tonnage turns positive."
+  }
+ },
+ {
+  "seq": 101,
+  "ts": "2026-12-15T20:50:34Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Conservative Analyst",
+   "content": "Agreed on holding. The balance sheet gives no cause to sell and the wage agreement gives no cause to buy."
+  }
+ },
+ {
+  "seq": 102,
+  "ts": "2026-12-15T20:50:34Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 23,
+   "tool_calls": 13,
+   "tokens_in": 162804,
+   "tokens_out": 9846,
+   "est_cost_usd": 0,
+   "elapsed_s": 134.6
+  }
+ },
+ {
+  "seq": 103,
+  "ts": "2026-12-15T20:50:34Z",
+  "type": "section",
+  "data": {
+   "key": "risk_conservative",
+   "title": "Risk Desk: Conservative",
+   "agent": "Conservative Analyst",
+   "content": "#### Round 1\n\nAgreed on holding. The balance sheet gives no cause to sell and the wage agreement gives no cause to buy."
+  }
+ },
+ {
+  "seq": 104,
+  "ts": "2026-12-15T20:50:46Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Neutral Analyst",
+   "content": "Hold at benchmark weight. Add above 103.65 on rising volume. Reduce if the operating ratio passes 92%."
+  }
+ },
+ {
+  "seq": 105,
+  "ts": "2026-12-15T20:50:46Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 24,
+   "tool_calls": 13,
+   "tokens_in": 174250,
+   "tokens_out": 10325,
+   "est_cost_usd": 0,
+   "elapsed_s": 146.6
+  }
+ },
+ {
+  "seq": 106,
+  "ts": "2026-12-15T20:50:46Z",
+  "type": "section",
+  "data": {
+   "key": "risk_neutral",
+   "title": "Risk Desk: Neutral",
+   "agent": "Neutral Analyst",
+   "content": "#### Round 1\n\nHold at benchmark weight. Add above 103.65 on rising volume. Reduce if the operating ratio passes 92%."
+  }
+ },
+ {
+  "seq": 107,
+  "ts": "2026-12-15T20:50:46Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Aggressive Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 108,
+  "ts": "2026-12-15T20:50:46Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Conservative Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 109,
+  "ts": "2026-12-15T20:50:46Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Neutral Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 110,
+  "ts": "2026-12-15T20:50:47Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Portfolio Manager",
+   "team": "Portfolio Management",
+   "status": "in_progress"
+  }
+ },
+ {
+  "seq": 111,
+  "ts": "2026-12-15T20:51:03Z",
+  "type": "message",
+  "data": {
+   "kind": "agent",
+   "agent": "Portfolio Manager",
+   "content": "**Rating**: Hold\n\n**Executive Summary**: Keep the current weight and collect the dividend. Look again when tonnage turns, or if the price leaves the range between 92.69 and 103.65.\n\n**Investment Thesis**: Prices are holding and the balance sheet is sound, but volume is falling and wages are rising. With the shares at their average valuation, neither side of the debate has the stronger evidence.\n\n**Price Target**: not provided\n\n**Time Horizon**: 6-12 months"
+  }
+ },
+ {
+  "seq": 112,
+  "ts": "2026-12-15T20:51:03Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 25,
+   "tool_calls": 13,
+   "tokens_in": 194230,
+   "tokens_out": 11574,
+   "est_cost_usd": 0,
+   "elapsed_s": 163.7
+  }
+ },
+ {
+  "seq": 113,
+  "ts": "2026-12-15T20:51:03Z",
+  "type": "section",
+  "data": {
+   "key": "final_decision",
+   "title": "Portfolio Manager Decision",
+   "agent": "Portfolio Manager",
+   "content": "**Rating**: Hold\n\n**Executive Summary**: Keep the current weight and collect the dividend. Look again when tonnage turns, or if the price leaves the range between 92.69 and 103.65.\n\n**Investment Thesis**: Prices are holding and the balance sheet is sound, but volume is falling and wages are rising. With the shares at their average valuation, neither side of the debate has the stronger evidence.\n\n**Price Target**: not provided\n\n**Time Horizon**: 6-12 months"
+  }
+ },
+ {
+  "seq": 114,
+  "ts": "2026-12-15T20:51:03Z",
+  "type": "decision",
+  "data": {
+   "rating": "HOLD"
+  }
+ },
+ {
+  "seq": 115,
+  "ts": "2026-12-15T20:51:04Z",
+  "type": "agent.status",
+  "data": {
+   "agent": "Portfolio Manager",
+   "team": "Portfolio Management",
+   "status": "completed"
+  }
+ },
+ {
+  "seq": 116,
+  "ts": "2026-12-15T20:51:04Z",
+  "type": "stats",
+  "data": {
+   "llm_calls": 25,
+   "tool_calls": 13,
+   "tokens_in": 194230,
+   "tokens_out": 11574,
+   "est_cost_usd": 0,
+   "elapsed_s": 164.6
+  }
+ },
+ {
+  "seq": 117,
+  "ts": "2026-12-15T20:51:04Z",
+  "type": "run.status",
+  "data": {
+   "status": "completed",
+   "error": null
+  }
+ },
+ {
+  "seq": 118,
+  "ts": "2026-12-15T20:51:04Z",
+  "type": "done",
+  "data": {
+   "status": "completed"
+  }
+ }
+]

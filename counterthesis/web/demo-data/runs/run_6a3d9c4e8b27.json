@@ -1,0 +1,191 @@
+{
+ "id": "run_6a3d9c4e8b27",
+ "ticker": "ORB.DEMO",
+ "trade_date": "2026-10-14",
+ "status": "completed",
+ "source": "demo",
+ "is_demo": true,
+ "backdated": false,
+ "rating": "HOLD",
+ "error_code": null,
+ "error": null,
+ "params": {
+  "analysts": [
+   "market",
+   "social",
+   "news",
+   "fundamentals"
+  ],
+  "depth": 1,
+  "provider": "openai",
+  "quick_model": "gpt-6-luna",
+  "deep_model": "gpt-6-sol",
+  "output_language": "English",
+  "demo": true,
+  "options": {}
+ },
+ "stats": {
+  "llm_calls": 27,
+  "tool_calls": 13,
+  "tokens_in": 208197,
+  "tokens_out": 16113,
+  "est_cost_usd": 0,
+  "elapsed_s": 257.4
+ },
+ "note": "",
+ "pinned": false,
+ "batch_id": null,
+ "schedule_id": null,
+ "created_at": "2026-10-14T20:52:16Z",
+ "started_at": "2026-10-14T20:52:17Z",
+ "finished_at": "2026-10-14T20:56:34Z",
+ "agents": [
+  {
+   "agent": "Market Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Sentiment Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  },
+  {
+   "agent": "News Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Fundamentals Analyst",
+   "team": "Analyst Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Bull Researcher",
+   "team": "Research Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Bear Researcher",
+   "team": "Research Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Research Manager",
+   "team": "Research Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Trader",
+   "team": "Trading Team",
+   "status": "completed"
+  },
+  {
+   "agent": "Aggressive Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  },
+  {
+   "agent": "Conservative Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  },
+  {
+   "agent": "Neutral Analyst",
+   "team": "Risk Management",
+   "status": "completed"
+  },
+  {
+   "agent": "Portfolio Manager",
+   "team": "Portfolio Management",
+   "status": "completed"
+  }
+ ],
+ "sections": [
+  {
+   "key": "market_report",
+   "title": "Market & Technicals",
+   "agent": "Market Analyst",
+   "content": "*Sample analysis. Orbis Freight is a fictional company and every figure in this memo is simulated.*\n\n## Price action\n\nORB.DEMO closed at **97.46** on 2026-10-14, up 1.9% over the past five sessions and down 3.5% over three months. The stock trades below its 50-day average and above its 200-day average.\n\n| Indicator | Reading | What it says |\n| --- | ---: | --- |\n| Close | 97.46 | Inside the 52-week range of 92.69 to 103.65 |\n| 50-day average | 97.50 | Price is below it |\n| 200-day average | 97.43 | Price is above it |\n| RSI (14) | 64.7 | Firm, not overbought |\n| Average true range (14) | 0.79 | About 0.8% of price a day |\n\n## Trend\n\nThe 50-day average (97.50) and the 200-day average (97.43) are close together and the stock has crossed both several times this quarter. That is a range, not a trend.\n\n## Read\n\nNeutral. A range rewards patience more than conviction. The edges, 92.69 and 103.65, are where the next information will come from.",
+   "updated_at": "2026-10-14T20:56:34Z"
+  },
+  {
+   "key": "sentiment_report",
+   "title": "Sentiment",
+   "agent": "Sentiment Analyst",
+   "content": "**Overall Sentiment:** **Neutral** (Score: 5.1/10)\n**Confidence:** High\n\n## Source by source\n\n- **News flow (33 articles, 30 days):** 11 positive, 14 neutral, 8 negative, mostly routine coverage of the wage agreement and the terminal programme.\n- **Retail forums (sample feed, 142 posts):** income investors discussing the dividend. Little disagreement and little excitement.\n- **Analyst commentary (sample feed):** no rating changes.\n\n| Signal | Direction | Source | Evidence |\n| --- | --- | --- | --- |\n| Wage agreement | Mixed | News | Removes strike risk, adds cost |\n| Dividend interest | Positive | Forums | 2.6% yield widely cited |\n| Estimate revisions | Neutral | Analysts | No changes in 30 days |",
+   "updated_at": "2026-10-14T20:56:34Z"
+  },
+  {
+   "key": "news_report",
+   "title": "News & Macro",
+   "agent": "News Analyst",
+   "content": "## Company news\n\n- **2026-09-13: wage agreement.** Drivers ratified a three-year agreement with rises of 4% a year. It removes the risk of a strike and adds about 30 million of annual cost.\n- **2026-09-26: terminal programme.** Two new terminals opened on schedule. Management expects better trailer loading on the lanes they serve.\n- **2026-10-07: fuel surcharge.** The surcharge table was updated, as it is every quarter.\n\n## Macro backdrop\n\nThe sample macro feed shows industrial production flat and freight tonnage down 1.2% on the year. Pricing across the sector has held up better than volume.\n\n## What to watch next\n\n| Event | When | Why it matters |\n| --- | --- | --- |\n| Contract renewals | First quarter | Whether prices cover the wage rises |\n| Tonnage report | Monthly | Volume is the weak part of the story |",
+   "updated_at": "2026-10-14T20:56:34Z"
+  },
+  {
+   "key": "fundamentals_report",
+   "title": "Fundamentals",
+   "agent": "Fundamentals Analyst",
+   "content": "## Snapshot\n\n| Measure | Trailing 12 months | A year earlier |\n| --- | ---: | ---: |\n| Revenue | 2,050 m | 1,990 m |\n| Revenue growth | 3.0% | 5.4% |\n| Operating ratio | 91.4% | 90.8% |\n| Free cash flow | 88 m | 104 m |\n| Net debt to EBITDA | 1.2x | 1.1x |\n| Dividend yield | 2.6% | 2.4% |\n\n## Reading the numbers\n\nThe operating ratio, costs as a share of revenue, moved the wrong way by 60 basis points as volume softened. Prices rose 4.1%, enough to cover wages this year. The balance sheet is sound and the dividend is covered twice by free cash flow.\n\n## Valuation\n\nAt 97.46 the shares trade on about 15 times earnings, in line with their five-year average.",
+   "updated_at": "2026-10-14T20:56:34Z"
+  },
+  {
+   "key": "bull_case",
+   "title": "Bull Case",
+   "agent": "Bull Researcher",
+   "content": "#### Round 1\n\nOrbis has held prices through a soft patch, which is the hard part of this business. The new terminals improve trailer loading on its densest lanes, the wage agreement removes strike risk for three years and the dividend is covered twice. When volume turns, the operating ratio improves quickly because the network is already paid for.",
+   "updated_at": "2026-10-14T20:56:34Z"
+  },
+  {
+   "key": "bear_case",
+   "title": "Bear Case",
+   "agent": "Bear Researcher",
+   "content": "#### Round 1\n\nNothing here is broken and nothing is improving. Tonnage is falling, the wage agreement adds 30 million of cost a year, and the operating ratio has worsened for three quarters. At 15 times earnings the shares are priced for the recovery the bull describes and offer no discount for waiting. There are better uses of the same capital until volume turns.",
+   "updated_at": "2026-10-14T20:56:34Z"
+  },
+  {
+   "key": "research_decision",
+   "title": "Research Manager Verdict",
+   "agent": "Research Manager",
+   "content": "**Recommendation**: Hold\n\n**Rationale**: The two cases are evenly matched and both analysts know it. Pricing discipline and a sound balance sheet on one side, falling volume and rising wages on the other. The evidence is balanced after weighing, which is the one situation in which Hold is the right call.\n\n**Strategic Actions**: Keep the existing weight. Set alerts at 92.69 and 103.65.",
+   "updated_at": "2026-10-14T20:56:34Z"
+  },
+  {
+   "key": "trader_plan",
+   "title": "Trader Plan",
+   "agent": "Trader",
+   "content": "**Action**: Hold\n\n**Reasoning**: No transaction is proposed. The stock sits in the middle of a range and the research plan sees no edge in either direction.\n\n**Entry Price**: not provided\n\n**Stop Loss**: not provided\n\n**Position Sizing**: Unchanged\n\nFINAL TRANSACTION PROPOSAL: **HOLD**",
+   "updated_at": "2026-10-14T20:56:34Z"
+  },
+  {
+   "key": "risk_aggressive",
+   "title": "Risk Desk: Aggressive",
+   "agent": "Aggressive Analyst",
+   "content": "#### Round 1\n\nA range-bound stock with a covered dividend is a reasonable place to wait, but waiting is all it is. I would hold the existing weight and not add until tonnage turns positive.",
+   "updated_at": "2026-10-14T20:56:34Z"
+  },
+  {
+   "key": "risk_conservative",
+   "title": "Risk Desk: Conservative",
+   "agent": "Conservative Analyst",
+   "content": "#### Round 1\n\nAgreed on holding. The balance sheet gives no cause to sell and the wage agreement gives no cause to buy.",
+   "updated_at": "2026-10-14T20:56:34Z"
+  },
+  {
+   "key": "risk_neutral",
+   "title": "Risk Desk: Neutral",
+   "agent": "Neutral Analyst",
+   "content": "#### Round 1\n\nHold at benchmark weight. Add above 103.65 on rising volume. Reduce if the operating ratio passes 92%.",
+   "updated_at": "2026-10-14T20:56:34Z"
+  },
+  {
+   "key": "final_decision",
+   "title": "Portfolio Manager Decision",
+   "agent": "Portfolio Manager",
+   "content": "**Rating**: Hold\n\n**Executive Summary**: Keep the current weight and collect the dividend. Look again when tonnage turns, or if the price leaves the range between 92.69 and 103.65.\n\n**Investment Thesis**: Prices are holding and the balance sheet is sound, but volume is falling and wages are rising. With the shares at their average valuation, neither side of the debate has the stronger evidence.\n\n**Price Target**: not provided\n\n**Time Horizon**: 6-12 months",
+   "updated_at": "2026-10-14T20:56:34Z"
+  }
+ ],
+ "last_seq": 97
+}
