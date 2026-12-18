@@ -1,0 +1,19 @@
+{
+  "_comment": "Seller configuration. Public values only: never put a private key or an API secret in this file. See docs/SELLING.md.",
+  "pricing_url": null,
+  "support_url": null,
+  "checkout": {
+    "pro_url": null,
+    "team_url": null
+  },
+  "license": {
+    "trial_days": 14,
+    "signed": {
+      "public_keys": []
+    },
+    "gumroad": {
+      "pro_product_ids": [],
+      "team_product_ids": []
+    }
+  }
+}
