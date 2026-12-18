@@ -14,7 +14,7 @@ import stat
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, TextIO, Tuple
+from typing import Any, TextIO
 
 from cryptography.fernet import Fernet, InvalidToken
 
@@ -30,7 +30,7 @@ _LABELS = {OK: "[ ok ]", WARN: "[warn]", FAIL: "[FAIL]"}
 _MIN_PYTHON = (3, 11)
 _MAX_REASON_CHARS = 300
 
-Secrets = Dict[str, bytes]
+Secrets = dict[str, bytes]
 
 
 @dataclass(frozen=True)
@@ -39,7 +39,7 @@ class Finding:
     text: str
 
 
-def run_doctor(config: Config, out: Optional[TextIO] = None) -> int:
+def run_doctor(config: Config, out: TextIO | None = None) -> int:
     """Print the findings; the exit code is 1 when something must be fixed."""
     out = out or sys.stdout
     findings = diagnose(config)
@@ -48,15 +48,19 @@ def run_doctor(config: Config, out: Optional[TextIO] = None) -> int:
     failures = sum(1 for finding in findings if finding.level == FAIL)
     warnings = sum(1 for finding in findings if finding.level == WARN)
     if failures:
-        print(f"\n{failures} problem(s) to fix; see the [FAIL] lines above.", file=out)
+        print(f"\n{_count(failures, 'problem')} to fix, marked [FAIL] above.", file=out)
     elif warnings:
-        print(f"\nNo problems that stop the server. {warnings} thing(s) worth a look are marked [warn].", file=out)
+        print(f"\nNo problems that stop the server. Worth a look: {_count(warnings, 'line')} marked [warn].", file=out)
     else:
         print("\nEverything looks fine.", file=out)
     return 1 if failures else 0
 
 
-def diagnose(config: Config) -> List[Finding]:
+def _count(number: int, noun: str) -> str:
+    return f"{number} {noun}" if number == 1 else f"{number} {noun}s"
+
+
+def diagnose(config: Config) -> list[Finding]:
     findings = [Finding(OK, f"{BRAND_NAME} {__version__}"), check_python()]
     findings += check_data_dir(config.data_dir)
     secrets, database_findings = check_database(config.db_path)
@@ -79,7 +83,7 @@ def check_python() -> Finding:
     return Finding(OK, f"Python {version}")
 
 
-def check_data_dir(path: Path) -> List[Finding]:
+def check_data_dir(path: Path) -> list[Finding]:
     if path.is_dir():
         if not os.access(path, os.R_OK | os.W_OK | os.X_OK):
             return [Finding(FAIL, f"The data directory {path} is not writable by this user.")]
@@ -95,12 +99,12 @@ def check_data_dir(path: Path) -> List[Finding]:
     return [Finding(FAIL, f"The data directory {path} cannot be created: {parent} is not writable.")]
 
 
-def check_database(path: Path) -> Tuple[Secrets, List[Finding]]:
+def check_database(path: Path) -> tuple[Secrets, list[Finding]]:
     """Read the schema version and the stored (still encrypted) secrets."""
     if not path.exists():
         return {}, [Finding(OK, "No database yet; the first start creates it.")]
     try:
-        connection = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)
+        connection = sqlite3.connect(_read_only_uri(path), uri=True)
         try:
             version = connection.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()
             secrets = {str(name): bytes(blob) for name, blob in connection.execute("SELECT name, ciphertext FROM secrets")}
@@ -118,12 +122,12 @@ def check_database(path: Path) -> Tuple[Secrets, List[Finding]]:
     return secrets, [Finding(OK, f"Database {path} (schema {stored_version}).")]
 
 
-def check_secret_key(path: Path, secrets: Secrets) -> Tuple[Optional[Fernet], List[Finding]]:
+def check_secret_key(path: Path, secrets: Secrets) -> tuple[Fernet | None, list[Finding]]:
     if not path.exists():
         if secrets:
             return None, [Finding(
                 FAIL,
-                f"The encryption key {path} is missing, so the {len(secrets)} stored key(s) cannot be read. "
+                f"The encryption key {path} is missing, so the {_count(len(secrets), 'stored key')} cannot be read. "
                 "Restore the file from a backup, or enter the keys again in Settings.",
             )]
         return None, [Finding(OK, "No encryption key yet; the first start creates one.")]
@@ -141,7 +145,7 @@ def check_secret_key(path: Path, secrets: Secrets) -> Tuple[Optional[Fernet], Li
     return fernet, findings
 
 
-def check_engine() -> Tuple[Optional[List[Dict[str, Any]]], Finding]:
+def check_engine() -> tuple[list[dict[str, Any]] | None, Finding]:
     """Import the engine and list its providers (``None`` when it cannot be loaded)."""
     try:
         engine = importlib.import_module(ENGINE_MODULE)
@@ -159,9 +163,9 @@ def check_engine() -> Tuple[Optional[List[Dict[str, Any]]], Finding]:
     )
 
 
-def check_keys(providers: Optional[List[Dict[str, Any]]], secrets: Secrets, fernet: Optional[Fernet]) -> List[Finding]:
+def check_keys(providers: list[dict[str, Any]] | None, secrets: Secrets, fernet: Fernet | None) -> list[Finding]:
     """Which provider keys are configured, and whether the stored ones can be decrypted."""
-    findings: List[Finding] = []
+    findings: list[Finding] = []
     if fernet is not None:
         for name in sorted(secrets):
             try:
@@ -174,7 +178,7 @@ def check_keys(providers: Optional[List[Dict[str, Any]]], secrets: Secrets, fern
                 ))
     if providers is None:
         return findings
-    configured: List[str] = []
+    configured: list[str] = []
     for provider in providers:
         env = provider.get("key_env")
         if not env:
@@ -227,6 +231,15 @@ def check_port(config: Config) -> Finding:
             f"while {BRAND_NAME} is running; otherwise choose another port with --port or CT_PORT.",
         )
     return Finding(OK, f"Can listen on {describe_address(config)}.")
+
+
+def _read_only_uri(path: Path) -> str:
+    uri = f"{path.resolve().as_uri()}?mode=ro"
+    # With no write-ahead log beside it the file is complete on its own. Reading it as
+    # immutable keeps SQLite from creating the log's side files just to look.
+    if not path.with_name(f"{path.name}-wal").exists():
+        uri += "&immutable=1"
+    return uri
 
 
 def _open_to_others(path: Path) -> bool:

@@ -7,7 +7,8 @@ into ``{"error": {"code", "message", "field"}}`` with the matching status.
 
 from __future__ import annotations
 
-from typing import Any, Dict, Mapping, Optional
+from collections.abc import Mapping
+from typing import Any
 
 
 class ApiError(Exception):
@@ -19,19 +20,19 @@ class ApiError(Exception):
         code: str,
         message: str,
         *,
-        field: Optional[str] = None,
-        extra: Optional[Mapping[str, Any]] = None,
-        headers: Optional[Mapping[str, str]] = None,
+        field: str | None = None,
+        extra: Mapping[str, Any] | None = None,
+        headers: Mapping[str, str] | None = None,
     ) -> None:
         super().__init__(message)
         self.status = status
         self.code = code
         self.message = message
         self.field = field
-        self.extra: Dict[str, Any] = dict(extra or {})
-        self.headers: Dict[str, str] = dict(headers or {})
+        self.extra: dict[str, Any] = dict(extra or {})
+        self.headers: dict[str, str] = dict(headers or {})
 
-    def body(self) -> Dict[str, Any]:
+    def body(self) -> dict[str, Any]:
         return error_body(self.code, self.message, field=self.field, extra=self.extra)
 
 
@@ -39,25 +40,25 @@ def error_body(
     code: str,
     message: str,
     *,
-    field: Optional[str] = None,
-    extra: Optional[Mapping[str, Any]] = None,
-) -> Dict[str, Any]:
+    field: str | None = None,
+    extra: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
     """The error envelope. ``field`` is present only when the input is known.
 
     ``extra`` entries (``feature`` on ``pro_required``) are written both inside
     ``error`` and beside it, so a client finds them in either place.
     """
-    error: Dict[str, Any] = {"code": code, "message": message}
+    error: dict[str, Any] = {"code": code, "message": message}
     if field is not None:
         error["field"] = field
-    body: Dict[str, Any] = {"error": error}
+    body: dict[str, Any] = {"error": error}
     for key, value in (extra or {}).items():
         error.setdefault(key, value)
         body.setdefault(key, value)
     return body
 
 
-def validation_error(message: str, field: Optional[str] = None, *, code: str = "validation_error") -> ApiError:
+def validation_error(message: str, field: str | None = None, *, code: str = "validation_error") -> ApiError:
     return ApiError(400, code, message, field=field)
 
 
@@ -86,7 +87,7 @@ def conflict(message: str) -> ApiError:
     return ApiError(409, "conflict", message)
 
 
-def rate_limited(message: str, retry_after: Optional[int] = None) -> ApiError:
+def rate_limited(message: str, retry_after: int | None = None) -> ApiError:
     headers = {"Retry-After": str(retry_after)} if retry_after else None
     return ApiError(429, "rate_limited", message, headers=headers)
 

@@ -7,9 +7,12 @@
  "is_demo": true,
  "backdated": false,
  "rating": "UNDERWEIGHT",
+ "rating_label": "Lean bear",
  "error_code": null,
  "error": null,
  "params": {
+  "ticker": "HLX.DEMO",
+  "trade_date": "2026-12-16",
   "analysts": [
    "market",
    "social",
@@ -20,9 +23,11 @@
   "provider": "openai",
   "quick_model": "gpt-6-luna",
   "deep_model": "gpt-6-sol",
+  "backend_url": null,
   "output_language": "English",
+  "options": {},
   "demo": true,
-  "options": {}
+  "data_sources": []
  },
  "stats": {
   "llm_calls": 25,
@@ -187,5 +192,15 @@
    "updated_at": "2026-12-16T21:13:19Z"
   }
  ],
- "last_seq": 118
+ "last_seq": 118,
+ "ai": {
+  "ai_generated": true,
+  "generator": {
+   "name": "Counterthesis",
+   "version": "0.1.0",
+   "engine": "TradingAgents 0.7.1"
+  },
+  "generated_at": "2026-12-16T21:13:19Z"
+ },
+ "disclaimer": "Important: AI-generated research, not investment advice. This report was generated automatically on 2026-12-16 21:13 UTC by the AI models configured in this install, AI models that you selected and ran on your own system with your own API keys, using market data from simulated sample data that may be delayed, incomplete or wrong. No person at the Counterthesis project wrote, reviewed or approved it. The verdict shown is the outcome of a simulated debate between AI agents about this ticker in general, on the engine's five-step scale from Sell to Buy. It is a model opinion. It is not a recommendation, offer or solicitation to buy, sell or hold any security, and it does not take account of your objectives, financial situation, existing holdings, tax position or risk tolerance. AI models can state false information with confidence, and running the same analysis again may give a different result. Check every fact against original sources before relying on it. The Counterthesis project is not a registered investment adviser, broker-dealer or research analyst in any jurisdiction and owes you no fiduciary duty. Past or simulated performance does not guarantee future results. Investing involves risk, including the loss of your entire investment. Consider consulting a licensed professional before making any financial decision."
 }

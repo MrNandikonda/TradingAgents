@@ -9,7 +9,8 @@ and numbers are coerced.
 from __future__ import annotations
 
 import math
-from typing import Any, Callable, Dict, Mapping, Optional
+from collections.abc import Callable, Mapping
+from typing import Any
 
 from counterthesis.contracts import (
     AGENT_STATUSES,
@@ -29,10 +30,10 @@ from counterthesis.contracts import (
 MESSAGE_KINDS = ("agent", "tool_result", "system")
 STAT_COUNTERS = ("llm_calls", "tool_calls", "tokens_in", "tokens_out")
 
-Payload = Dict[str, Any]
+Payload = dict[str, Any]
 
 
-def clean_event(event_type: str, data: Any) -> Optional[Payload]:
+def clean_event(event_type: str, data: Any) -> Payload | None:
     """Return the contract-shaped payload, or ``None`` for an event to drop."""
     cleaner = _CLEANERS.get(event_type)
     if cleaner is None or not isinstance(data, Mapping):
@@ -53,21 +54,21 @@ def agent_payload(agent: str, status: str) -> Payload:
     return {"agent": agent, "team": AGENT_TEAM[agent], "status": status}
 
 
-def _agent_status(data: Mapping[str, Any]) -> Optional[Payload]:
+def _agent_status(data: Mapping[str, Any]) -> Payload | None:
     agent, status = data.get("agent"), data.get("status")
     if not isinstance(agent, str) or agent not in AGENT_TEAM or status not in AGENT_STATUSES:
         return None
     return agent_payload(agent, status)
 
 
-def _section(data: Mapping[str, Any]) -> Optional[Payload]:
+def _section(data: Mapping[str, Any]) -> Payload | None:
     key, content = data.get("key"), data.get("content")
     if not isinstance(key, str) or key not in SECTION_BY_KEY or not isinstance(content, str):
         return None
     return section_payload(key, content)
 
 
-def _message(data: Mapping[str, Any]) -> Optional[Payload]:
+def _message(data: Mapping[str, Any]) -> Payload | None:
     content = data.get("content")
     if not isinstance(content, str):
         return None
@@ -77,7 +78,7 @@ def _message(data: Mapping[str, Any]) -> Optional[Payload]:
     return {"kind": kind, "agent": agent if isinstance(agent, str) else None, "content": content[:limit]}
 
 
-def _tool_call(data: Mapping[str, Any]) -> Optional[Payload]:
+def _tool_call(data: Mapping[str, Any]) -> Payload | None:
     name = data.get("name")
     if not isinstance(name, str):
         return None
@@ -99,7 +100,7 @@ def _decision(data: Mapping[str, Any]) -> Payload:
     return {"rating": normalize_rating(rating) if isinstance(rating, str) else None}
 
 
-def _finite(value: Any) -> Optional[float]:
+def _finite(value: Any) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
         return None
     return float(value)
@@ -110,7 +111,7 @@ def _count(value: Any) -> int:
     return max(0, int(number)) if number is not None else 0
 
 
-_CLEANERS: Dict[str, Callable[[Mapping[str, Any]], Optional[Payload]]] = {
+_CLEANERS: dict[str, Callable[[Mapping[str, Any]], Payload | None]] = {
     EV_AGENT_STATUS: _agent_status,
     EV_SECTION: _section,
     EV_MESSAGE: _message,

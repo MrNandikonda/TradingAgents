@@ -6,22 +6,25 @@
   "calls": 9,
   "scored": 7,
   "pending": 2,
-  "hit_rate": 0.8,
-  "hit_rate_ci95": [
-   0.3755,
-   0.9638
-  ],
+  "hit_rate": null,
+  "hit_rate_ci95": null,
   "avg_return": 0.0054,
   "avg_excess_return": 0.0072,
   "directional_calls": 5,
-  "small_sample": true
+  "small_sample": true,
+  "hit_rate_withheld": true,
+  "min_calls_for_rate": 10,
+  "baseline": {
+   "rate": 0.5,
+   "verdict": null
+  }
  },
  "by_rating": [
   {
    "rating": "BUY",
    "calls": 2,
    "scored": 2,
-   "hit_rate": 1,
+   "hit_rate": null,
    "avg_return": 0.0042,
    "avg_excess_return": 0.0103
   },
@@ -29,7 +32,7 @@
    "rating": "OVERWEIGHT",
    "calls": 2,
    "scored": 1,
-   "hit_rate": 1,
+   "hit_rate": null,
    "avg_return": 0.0112,
    "avg_excess_return": 0.0175
   },
@@ -45,7 +48,7 @@
    "rating": "UNDERWEIGHT",
    "calls": 2,
    "scored": 1,
-   "hit_rate": 1,
+   "hit_rate": null,
    "avg_return": -0.0092,
    "avg_excess_return": -0.0151
   },
@@ -53,7 +56,7 @@
    "rating": "SELL",
    "calls": 1,
    "scored": 1,
-   "hit_rate": 0,
+   "hit_rate": null,
    "avg_return": 0.0025,
    "avg_excess_return": 0.0106
   }
@@ -213,5 +216,12 @@
    "outcome": "hit"
   }
  ],
- "method": "Each call is entered at the first close after its analysis date and measured at the close N trading sessions later, where N is the horizon. The benchmark is valued over the same dates. Buy and Overweight count as a hit when the stock beat its benchmark; Sell and Underweight when it lagged. Hold is neutral and is left out of the hit rate, runs with no rating are left out entirely, and a call whose window has not fully traded is pending. Backdated runs are excluded. The interval is a 95% Wilson interval. Sample tickers are scored against MKT.DEMO."
+ "backdated": {
+  "calls": 0,
+  "scored": 0,
+  "hit_rate": null,
+  "note": "Back-dated runs measure what the model already knew, not foresight, so they are counted apart and never given a hit rate."
+ },
+ "method": "Each call is entered at the first close after its analysis date and measured at the close N trading sessions later, where N is the horizon. The benchmark is valued over the same dates. Buy and Overweight count as a hit when the stock beat its benchmark; Sell and Underweight when it lagged. Hold is neutral and is left out of the hit rate, runs with no rating are left out entirely, and a call whose window has not fully traded is pending. Backdated runs are excluded. The interval is a 95% Wilson interval. Sample tickers are scored against MKT.DEMO.",
+ "notice": "Hypothetical results. This scorecard compares past model verdicts with later market prices. No trades were actually made. Hypothetical results have inherent limitations: they are prepared with the benefit of hindsight, ignore commissions, slippage, taxes and liquidity, and here rest on 7 calls between 2026-10-01 and 2026-12-15. No representation is made that any account will or is likely to achieve profits or losses similar to those shown. Past results do not predict future results."
 }

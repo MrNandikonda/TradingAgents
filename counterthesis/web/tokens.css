@@ -61,6 +61,8 @@
   --header-h: 56px;
   --control-h: 36px;
   --control-h-sm: 28px;
+  --control-h-touch: 44px;    /* the same controls under a finger (pointer: coarse) */
+  --control-h-sm-touch: 36px;
   --target-min: 24px;      /* WCAG 2.2 minimum pointer target */
   --icon: 16px;
   --mark: 12px;            /* docket and rating marks */
@@ -84,6 +86,7 @@
   --measure-note: 60ch;    /* short explanatory text */
   --form-w: 31rem;         /* the composer column */
   --toast-w: 26rem;
+  --dialog-w-wide: 40rem;  /* a dialog that holds text to read */
   --dialog-w: 30rem;
   --login-w: 24rem;
   --footer-h: 0px;         /* set by the shell when the footer is sticky */

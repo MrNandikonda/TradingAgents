@@ -6,11 +6,13 @@ import logging
 import sys
 import threading
 import types
-from datetime import date, datetime, timedelta, timezone
+from collections.abc import Callable, Iterator
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
+from typing import Any
 
 import pytest
+from conftest import FakeEnginePort
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -19,13 +21,11 @@ from counterthesis.db import Database
 from counterthesis.demo_seed import seed_run_id
 from counterthesis.quotes import QuoteNotFound, QuoteService, yfinance_closes
 
-from conftest import FakeEnginePort
-
-NOW = datetime(2026, 12, 18, 15, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 12, 18, 15, 0, tzinfo=UTC)
 TODAY = NOW.date()
 
 
-def _error(response: Any) -> Dict[str, Any]:
+def _error(response: Any) -> dict[str, Any]:
     return response.json()["error"]
 
 
@@ -56,7 +56,7 @@ def test_seeding_inserts_the_sample_history_once(client: TestClient, fake_engine
 
 
 def test_a_seeded_run_reads_like_any_finished_run(
-    client: TestClient, read_events: Callable[..., List[Dict[str, Any]]]
+    client: TestClient, read_events: Callable[..., list[dict[str, Any]]]
 ) -> None:
     client.post("/api/demo/seed")
     run = client.get(f"/api/runs/{seed_run_id(0)}").json()
@@ -68,7 +68,7 @@ def test_a_seeded_run_reads_like_any_finished_run(
     assert [(event["seq"], event["type"]) for event in events] == [
         (1, "stats"), (2, "decision"), (3, "run.status"), (4, "done"),
     ]
-    assert run["last_seq"] == 4 and events[1]["data"] == {"rating": "BUY"}
+    assert run["last_seq"] == 4 and events[1]["data"] == {"rating": "BUY", "rating_label": "Strong bull"}
     assert "Sample 0." in client.get(f"/api/runs/{run['id']}/export").text
 
 
@@ -90,7 +90,7 @@ def test_a_broken_sample_entry_is_skipped(
 
 
 def test_deleting_the_sample_workspace_is_idempotent_and_leaves_real_runs(
-    app: FastAPI, keyed_client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., Dict[str, Any]],
+    app: FastAPI, keyed_client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., dict[str, Any]],
     wait_until: Callable[..., None],
 ) -> None:
     client = keyed_client
@@ -140,12 +140,12 @@ class Vendor:
     """A price source that records what it was asked and can fail or come back empty."""
 
     def __init__(self) -> None:
-        self.calls: List[Tuple[str, date, date]] = []
-        self.error: Optional[Exception] = None
+        self.calls: list[tuple[str, date, date]] = []
+        self.error: Exception | None = None
         self.empty = False
         self.base = 100.0
 
-    def __call__(self, ticker: str, start: date, end: date) -> List[Tuple[Any, Any]]:
+    def __call__(self, ticker: str, start: date, end: date) -> list[tuple[Any, Any]]:
         self.calls.append((ticker, start, end))
         if self.error is not None:
             raise self.error
@@ -225,9 +225,11 @@ def test_asking_for_older_history_widens_the_cached_span(quotes: QuoteService, v
 
 def test_a_vendor_failure_is_not_remembered(quotes: QuoteService, vendor: Vendor, caplog: pytest.LogCaptureFixture) -> None:
     vendor.error = ConnectionError("https://vendor.example/v8?crumb=secret-crumb refused")
-    with caplog.at_level(logging.WARNING, logger="counterthesis.quotes"):
-        with pytest.raises(QuoteNotFound) as failure:
-            quotes.get_closes("NVDA", "2026-12-01", "2026-12-18")
+    with (
+        caplog.at_level(logging.WARNING, logger="counterthesis.quotes"),
+        pytest.raises(QuoteNotFound) as failure,
+    ):
+        quotes.get_closes("NVDA", "2026-12-01", "2026-12-18")
     assert (failure.value.status, failure.value.code) == (404, "not_found")
     assert failure.value.message == "No price data is available for NVDA."
     assert "ConnectionError" in caplog.text and "secret-crumb" not in caplog.text
@@ -259,7 +261,7 @@ def test_an_unknown_ticker_is_remembered_for_a_while(quotes: QuoteService, vendo
 
 
 def test_unusable_closes_are_dropped(database: Database, fake_engine: FakeEnginePort, clock: Clock) -> None:
-    def messy(ticker: str, start: date, end: date) -> List[Tuple[Any, Any]]:
+    def messy(ticker: str, start: date, end: date) -> list[tuple[Any, Any]]:
         return [
             ("2026-12-03", 103), (date(2026, 12, 1), "101.5"), ("2026-12-02 00:00:00-05:00", 102.0),
             ("2026-12-04", float("nan")), ("2026-12-07", 0.0), ("2026-12-08", -4.0), ("2026-12-09", float("inf")),
@@ -292,7 +294,7 @@ def test_sample_tickers_use_the_engine_series_and_no_vendor(
 
 def test_simultaneous_requests_for_one_ticker_fetch_once(quotes: QuoteService, vendor: Vendor) -> None:
     barrier = threading.Barrier(6)
-    results: List[int] = []
+    results: list[int] = []
 
     def ask() -> None:
         barrier.wait(5)
@@ -308,13 +310,13 @@ def test_simultaneous_requests_for_one_ticker_fetch_once(quotes: QuoteService, v
 
 
 def test_the_yahoo_adapter_asks_for_adjusted_daily_closes(monkeypatch: pytest.MonkeyPatch) -> None:
-    asked: Dict[str, Any] = {}
+    asked: dict[str, Any] = {}
 
     class Closes:
-        def __init__(self, values: Dict[datetime, Optional[float]]) -> None:
+        def __init__(self, values: dict[datetime, float | None]) -> None:
             self._values = values
 
-        def dropna(self) -> "Closes":
+        def dropna(self) -> Closes:
             return Closes({stamp: close for stamp, close in self._values.items() if close is not None})
 
         def items(self) -> Any:
@@ -398,7 +400,7 @@ def test_real_quotes_come_from_the_price_source(app: FastAPI, client: TestClient
         ("NVDA;DROP", {}, "ticker"),
     ],
 )
-def test_bad_quote_requests_name_the_field(client: TestClient, ticker: str, query: Dict[str, str], field: str) -> None:
+def test_bad_quote_requests_name_the_field(client: TestClient, ticker: str, query: dict[str, str], field: str) -> None:
     response = client.get(f"/api/quotes/{ticker}", params=query)
     assert response.status_code == 400
     assert (_error(response)["code"], _error(response)["field"]) == ("validation_error", field)

@@ -29,6 +29,7 @@ from typing import Any, Callable, ContextManager, Dict, List, Mapping, Optional,
 from counterthesis.contracts import (
     EV_DECISION,
     EV_MESSAGE,
+    SECTIONS,
     CancelCheck,
     Emitter,
     EngineContext,
@@ -41,7 +42,13 @@ from counterthesis.contracts import (
 from counterthesis.engine import runconfig
 from counterthesis.engine.catalog import ENGINE_NAME, analysts_for, asset_type_of, provider_label
 from counterthesis.engine.envscope import BUILD_LOCK, env_overlay
-from counterthesis.engine.errors import no_data_message, scrub, to_engine_error
+from counterthesis.engine.errors import (
+    data_source_message,
+    is_data_failure,
+    no_data_message,
+    scrub,
+    to_engine_error,
+)
 from counterthesis.engine.translate import StreamTranslator
 from counterthesis.engine.usage import StatsReporter, UsageMeter, make_callback_handler
 
@@ -50,7 +57,14 @@ logger = logging.getLogger(__name__)
 # Calendar days of prices asked for before a run starts, to catch a symbol no
 # vendor knows before any model call is paid for.
 PRICE_CHECK_WINDOW_DAYS = 14
+# A symbol every price vendor of the engine knows. Yahoo fails a request for a
+# symbol it has never heard of the same way as a request it is throttling, so
+# when the run's symbol fails, this one tells the two apart.
+PRICE_CHECK_REFERENCE = "SPY"
+# How the engine's data router starts the text it returns instead of prices.
 _NO_DATA_SENTINEL = "NO_DATA_AVAILABLE"
+_VENDOR_FAILED_SENTINEL = "DATA_UNAVAILABLE"
+_PRICED, _NO_DATA, _VENDOR_FAILED, _UNCHECKED = "priced", "no_data", "vendor_failed", "unchecked"
 _REVIEW = "REVIEW"
 
 
@@ -102,11 +116,13 @@ class LiveEngine:
                 models=(req.quick_model, req.deep_model),
                 secrets=secrets,
             )
-            logger.error(
-                "Run on %s failed (%s): %s: %s\n%s",
-                req.ticker, error.code, type(exc).__name__, scrub(str(exc), secrets),
-                "".join(traceback.format_tb(exc.__traceback__)),
-            )
+            detail = f"{type(exc).__name__}: {scrub(str(exc), secrets)}"
+            if error.code == "engine_failure":
+                # Unexpected: keep where it happened (frames only, no values).
+                logger.error("Run on %s failed (%s): %s\n%s", req.ticker, error.code, detail,
+                             "".join(traceback.format_tb(exc.__traceback__)))
+            else:
+                logger.warning("Run on %s failed (%s): %s", req.ticker, error.code, detail)
             # The original error is left out of the chain on purpose: its text
             # can carry an endpoint URL or a key, and callers log what they catch.
             raise error from None
@@ -141,7 +157,7 @@ class LiveEngine:
         with ExitStack() as scope:
             scope.enter_context(env_overlay(run_env))
             scope.enter_context(harness.running() if harness is not None else nullcontext())
-            _check_price_data(config, req.ticker, req.trade_date)
+            _check_price_data(config, req.ticker, runconfig.trade_day(req))
             if should_cancel():
                 raise RunCancelled()
             graph = _build_graph(config, analysts, handler, key_env, harness)
@@ -156,9 +172,10 @@ class LiveEngine:
             _record(graph, req, final_state, emit)
 
         totals = stats.final()
+        written = translator.sections
         return RunResult(
             rating=rating,
-            sections=dict(translator.sections),
+            sections={s.key: written[s.key] for s in SECTIONS if s.key in written},
             stats={**totals, "by_model": meter.by_model()},
         )
 
@@ -247,26 +264,49 @@ def _tool_agents() -> Dict[str, str]:
     }
 
 
-def _check_price_data(config: Dict[str, Any], ticker: str, trade_date: str) -> None:
-    """Stop before any model call when no price vendor knows the symbol.
+def _check_price_data(config: Dict[str, Any], ticker: str, trade_date: date) -> None:
+    """Stop before any model call when the run's price vendors cannot price the symbol.
 
-    Asks the engine's own data layer, with the run's vendors, for the last
-    two weeks of prices. Only a definite "no data" ends the run; a vendor that
-    is down or throttled is left for the run itself to report.
+    Asks the engine's own data layer, with the run's vendors, for the last two
+    weeks of prices. A run ends here when the vendors have no rows for the
+    symbol, and when they fail the request: a symbol every vendor knows is
+    then asked for, to say whether the symbol or the data source is the
+    problem. A failure of the check itself is left for the run to report.
     """
+    window = ((trade_date - timedelta(days=PRICE_CHECK_WINDOW_DAYS)).isoformat(), trade_date.isoformat())
+    answer = _price_answer(config, ticker, window)
+    if answer in (_PRICED, _UNCHECKED):
+        return
+    if answer == _VENDOR_FAILED:
+        if ticker.upper() == PRICE_CHECK_REFERENCE or _price_answer(
+            config, PRICE_CHECK_REFERENCE, window
+        ) in (_VENDOR_FAILED, _UNCHECKED):
+            raise EngineError("data_unavailable", data_source_message(ticker))
+        # The data source works: a second try rules out a passing hiccup.
+        if _price_answer(config, ticker, window) in (_PRICED, _UNCHECKED):
+            return
+    raise EngineError("data_unavailable", no_data_message(ticker, trade_date.isoformat()))
+
+
+def _price_answer(config: Dict[str, Any], symbol: str, window: Tuple[str, str]) -> str:
+    """How the run's price vendors answer a request for ``symbol`` over ``window``."""
     from tradingagents.dataflows.config import run_config
+    from tradingagents.dataflows.errors import NoMarketDataError
     from tradingagents.dataflows.router import route_to_vendor
 
-    end = date.fromisoformat(trade_date)
-    start = end - timedelta(days=PRICE_CHECK_WINDOW_DAYS)
     try:
         with run_config(config):
-            answer = route_to_vendor("get_stock_data", ticker, start.isoformat(), end.isoformat())
-    except Exception as exc:  # noqa: BLE001 - not proof that the symbol is wrong
-        logger.info("Price check for %s skipped: %s", ticker, type(exc).__name__)
-        return
-    if isinstance(answer, str) and answer.startswith(_NO_DATA_SENTINEL):
-        raise EngineError("data_unavailable", no_data_message(ticker, trade_date))
+            answer = str(route_to_vendor("get_stock_data", symbol, *window))
+    except NoMarketDataError:
+        return _NO_DATA
+    except Exception as exc:  # noqa: BLE001 - classified, or left for the run to report
+        if is_data_failure(exc):
+            return _VENDOR_FAILED
+        logger.info("Price check for %s skipped: %s", symbol, type(exc).__name__)
+        return _UNCHECKED
+    if answer.startswith(_NO_DATA_SENTINEL):
+        return _NO_DATA
+    return _VENDOR_FAILED if answer.startswith(_VENDOR_FAILED_SENTINEL) else _PRICED
 
 
 def _rating_of(final_state: Mapping[str, Any]) -> Optional[str]:

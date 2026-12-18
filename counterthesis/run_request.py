@@ -7,8 +7,9 @@ callers (batches, schedules) can pass their own keys alongside run parameters.
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from datetime import date
-from typing import Any, Dict, Mapping, Optional
+from typing import Any
 
 from counterthesis.contracts import (
     RunRequest,
@@ -16,13 +17,13 @@ from counterthesis.contracts import (
     is_demo_ticker,
     normalize_analysts,
     normalize_depth,
-    normalize_ticker,
     validate_trade_date,
 )
 from counterthesis.engine_port import EnginePort
 from counterthesis.errors import ApiError, validation_error
 from counterthesis.provider_catalog import ProviderCatalog, clean_backend_url
 from counterthesis.settings_store import SettingsStore, clean_language
+from counterthesis.symbols import SymbolRules
 
 BUDGET_OPTION = "max_cost_usd"
 
@@ -31,8 +32,9 @@ def build_run_request(
     payload: Any,
     settings: SettingsStore,
     engine: EnginePort,
+    symbols: SymbolRules,
     *,
-    today: Optional[date] = None,
+    today: date | None = None,
     require_key: bool = True,
 ) -> RunRequest:
     """Validate ``payload`` and fill it in from the saved defaults.
@@ -42,7 +44,7 @@ def build_run_request(
     """
     if not isinstance(payload, Mapping):
         raise validation_error("Send the analysis to run as a JSON object.")
-    ticker = normalize_ticker(_text(payload.get("ticker"), "ticker"))
+    ticker = symbols.clean(payload.get("ticker"))
     demo = _flag(payload.get("demo"), "demo") or is_demo_ticker(ticker)
     trade_date = validate_trade_date(_optional_text(payload.get("trade_date"), "trade_date"), today)
     defaults = settings.defaults()
@@ -103,26 +105,37 @@ def build_run_request(
         options=_options(payload.get("options"), provider, defaults if is_default else None, settings, catalog),
         demo=False,
     )
-    if require_key and provider.get("needs_key") and not settings.key_status(provider["id"])["configured"]:
-        raise ApiError(
-            400,
-            "missing_api_key",
-            f"No API key is configured for {label}. Add one in Settings, or run a sample ticker "
-            f"({_sample_hint(engine)}) to see the product without a key.",
-            field="provider",
-        )
+    if require_key:
+        require_api_key(request, settings, engine)
     return request
+
+
+def require_api_key(request: RunRequest, settings: SettingsStore, engine: EnginePort) -> None:
+    """Raise ``missing_api_key`` when the provider of a live request needs a key and has none."""
+    if request.demo:
+        return
+    catalog = settings.catalog()
+    provider = catalog.find(request.provider)
+    if provider is None or not provider.get("needs_key") or settings.key_status(provider["id"])["configured"]:
+        return
+    raise ApiError(
+        400,
+        "missing_api_key",
+        f"No API key is configured for {catalog.label(provider)}. Add one in Settings, or run a sample ticker "
+        f"({_sample_hint(engine)}) to see the product without a key.",
+        field="provider",
+    )
 
 
 def _options(
     raw: Any,
     provider: Mapping[str, Any],
-    defaults: Optional[Mapping[str, Any]],
+    defaults: Mapping[str, Any] | None,
     settings: SettingsStore,
     catalog: ProviderCatalog,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Provider options plus the spending cap the engine enforces."""
-    requested_cap: Optional[float] = None
+    requested_cap: float | None = None
     if raw is None:
         options = catalog.clean_options(provider, defaults["options"] if defaults else {}, "options", strict=False)
     else:
@@ -137,7 +150,7 @@ def _options(
     return options
 
 
-def _cap(value: Any) -> Optional[float]:
+def _cap(value: Any) -> float | None:
     if value is None:
         return None
     if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value <= 0:
@@ -166,7 +179,7 @@ def _text(value: Any, field: str) -> str:
     return value
 
 
-def _optional_text(value: Any, field: str) -> Optional[str]:
+def _optional_text(value: Any, field: str) -> str | None:
     return None if value is None else _text(value, field)
 
 
@@ -178,7 +191,7 @@ def _flag(value: Any, field: str) -> bool:
     return value
 
 
-def _analysts(value: Any) -> Optional[list]:
+def _analysts(value: Any) -> list[str] | None:
     if value is None:
         return None
     if not isinstance(value, (list, tuple)) or not all(isinstance(item, str) for item in value):

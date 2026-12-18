@@ -3,13 +3,11 @@
 from __future__ import annotations
 
 from datetime import date, timedelta
-from typing import Optional
 
 from fastapi import APIRouter, Depends
 
-from counterthesis.api.deps import JsonObject, get_ctx, require_auth
-from counterthesis.app_context import AppContext
-from counterthesis.contracts import ValidationError, normalize_ticker, utc_today
+from counterthesis.api.deps import Ctx, JsonObject, require_auth
+from counterthesis.contracts import ValidationError, utc_today
 
 router = APIRouter(dependencies=[Depends(require_auth)])
 
@@ -18,13 +16,8 @@ MAX_RANGE_DAYS = 3660
 
 
 @router.get("/quotes/{ticker}", response_model=None)
-def get_quotes(
-    ticker: str,
-    start: Optional[str] = None,
-    end: Optional[str] = None,
-    ctx: AppContext = Depends(get_ctx),
-) -> JsonObject:
-    symbol = normalize_ticker(ticker)
+def get_quotes(ticker: str, ctx: Ctx, start: str | None = None, end: str | None = None) -> JsonObject:
+    symbol = ctx.symbols.clean(ticker)
     last = _day(end, "end") or utc_today()
     first = _day(start, "start") or last - timedelta(days=DEFAULT_RANGE_DAYS)
     if first > last:
@@ -39,7 +32,7 @@ def get_quotes(
     }
 
 
-def _day(value: Optional[str], field: str) -> Optional[date]:
+def _day(value: str | None, field: str) -> date | None:
     if value is None or value.strip() == "":
         return None
     try:

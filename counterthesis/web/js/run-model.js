@@ -10,8 +10,9 @@
 // Nothing here touches the DOM or the network, so the same code runs in the
 // browser, in the static-mode replay and under Node in the tests. Event types
 // and payloads are defined in counterthesis/contracts.py.
-import { RATING_LABEL, SECTIONS, TEAMS, isTerminal } from "./contracts.js";
+import { SECTIONS, TEAMS, isTerminal } from "./contracts.js";
 import { AGENT_STATUS_LABEL, STATUS_LABEL, int } from "./format.js";
+import { noRatingWord, ratingNoun, ratingWord } from "./rating-words.js";
 
 const ZERO_STATS = {
   llm_calls: 0,
@@ -58,6 +59,10 @@ export function fromDetail(detail) {
     agents: (detail.agents || []).map((agent) => ({ ...agent })),
     sections,
     lastSeq: Number(detail.last_seq) || 0,
+    // What the run says about itself (API.md, "AI-generated marker and
+    // disclaimer on output"): the marker and the report disclaimer.
+    ai: detail.ai && typeof detail.ai === "object" ? { ...detail.ai } : null,
+    disclaimer: typeof detail.disclaimer === "string" ? detail.disclaimer : "",
   };
 }
 
@@ -135,7 +140,9 @@ export function applyEvent(model, ev) {
 
 /** The API's run-detail shape. */
 export function toDetail(model) {
-  return {
+  // "rating is null while a run is unfinished" (API.md)
+  const rating = model.status === "completed" ? model.rating : null;
+  const detail = {
     id: model.id,
     ticker: model.ticker,
     trade_date: model.trade_date,
@@ -143,8 +150,8 @@ export function toDetail(model) {
     source: model.source,
     is_demo: model.is_demo,
     backdated: model.backdated,
-    // "rating is null while a run is unfinished" (API.md)
-    rating: model.status === "completed" ? model.rating : null,
+    rating,
+    rating_label: ratingWord(rating) || noRatingWord(),
     error_code: model.error_code,
     error: model.error,
     params: { ...model.params },
@@ -160,11 +167,14 @@ export function toDetail(model) {
     sections: sectionList(model),
     last_seq: model.lastSeq,
   };
+  if (model.ai) detail.ai = { ...model.ai };
+  if (model.disclaimer) detail.disclaimer = model.disclaimer;
+  return detail;
 }
 
 /** The API's run-summary shape (list rows). */
 export function toSummary(model) {
-  const { agents, sections, last_seq, ...summary } = toDetail(model);
+  const { agents, sections, last_seq, ai, disclaimer, ...summary } = toDetail(model);
   return summary;
 }
 
@@ -384,6 +394,14 @@ function argText(args) {
     .join(" ");
 }
 
+// "CALL  Lean bull  Bull case leads": the committee's call, in the words of
+// this install's rating vocabulary.
+function decisionLine(base, data) {
+  const word = ratingWord(data.rating);
+  const long = ratingWord(data.rating, "long");
+  return { ...base, tag: "CALL", subject: word || noRatingWord(), text: long && long !== word ? long : "" };
+}
+
 /** One tape line for a stream event, or null for events the tape does not
  *  print (stats feed the running totals instead). */
 export function tapeEntry(ev) {
@@ -399,13 +417,15 @@ export function tapeEntry(ev) {
       return { ...base, tag: "AGENT", subject: data.agent || "", text: plainLine(data.content) };
     }
     case "agent.status":
+      // Every agent starts as pending and the docket shows it; the tape prints the moves.
+      if (data.status === "pending") return null;
       return { ...base, tag: "STATUS", subject: data.agent || "", text: AGENT_STATUS_LABEL[data.status] || String(data.status || "") };
     case "section":
       return { ...base, tag: "FILED", subject: data.title || data.key || "", text: `${data.agent || ""} \u00b7 ${int(String(data.content || "").length)} characters` };
     case "run.status":
       return { ...base, tag: "RUN", subject: (STATUS_LABEL[data.status] || String(data.status || "")).toLowerCase(), text: oneLine(data.error || "") };
     case "decision":
-      return { ...base, tag: "RATING", subject: RATING_LABEL[data.rating] || "No rating", text: "" };
+      return decisionLine(base, data);
     case "done":
       return { ...base, tag: "RUN", subject: "stream closed", text: "" };
     default:
@@ -425,7 +445,7 @@ export function announcement(prev, next, ev) {
     case "section":
       return prev.sections[data.key] ? null : `${data.title || "A section"} filed by ${data.agent || "an agent"}.`;
     case "decision":
-      return RATING_LABEL[data.rating] ? `The rating is ${RATING_LABEL[data.rating]}.` : "The Portfolio Manager gave no rating.";
+      return ratingWord(data.rating) ? `The ${ratingNoun()} is ${ratingWord(data.rating)}.` : `The Portfolio Manager gave no ${ratingNoun()}.`;
     case "done":
       if (next.status === "completed") return "The analysis is complete.";
       if (next.status === "failed") return "The analysis failed.";

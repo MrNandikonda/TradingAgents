@@ -7,7 +7,8 @@ against that description here, so both give the same answers.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from collections.abc import Mapping, Sequence
+from typing import Any
 from urllib.parse import urlsplit
 
 from counterthesis.contracts import ValidationError
@@ -19,15 +20,15 @@ TIERS = ("quick", "deep")
 
 class ProviderCatalog:
     def __init__(self, providers: Sequence[Mapping[str, Any]]) -> None:
-        self._providers: Dict[str, Dict[str, Any]] = {str(p["id"]): dict(p) for p in providers}
+        self._providers: dict[str, dict[str, Any]] = {str(p["id"]): dict(p) for p in providers}
 
-    def all(self) -> List[Dict[str, Any]]:
+    def all(self) -> list[dict[str, Any]]:
         return list(self._providers.values())
 
-    def find(self, provider_id: Any) -> Optional[Dict[str, Any]]:
+    def find(self, provider_id: Any) -> dict[str, Any] | None:
         return self._providers.get(provider_id.strip()) if isinstance(provider_id, str) else None
 
-    def require(self, provider_id: Any, field: str = "provider") -> Dict[str, Any]:
+    def require(self, provider_id: Any, field: str = "provider") -> dict[str, Any]:
         provider = self.find(provider_id)
         if provider is None:
             raise ValidationError(field, "Choose one of the model providers listed in Settings.")
@@ -58,7 +59,7 @@ class ProviderCatalog:
 
     def clean_options(
         self, provider: Mapping[str, Any], options: Any, field: str, *, strict: bool
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """Keep the options this provider understands.
 
         ``strict`` rejects anything else (input the user just typed); when it
@@ -69,7 +70,7 @@ class ProviderCatalog:
         if not isinstance(options, Mapping):
             raise ValidationError(field, "Options must be an object of option names and values.")
         allowed = {str(option["key"]): list(option.get("values") or []) for option in provider.get("options") or []}
-        cleaned: Dict[str, Any] = {}
+        cleaned: dict[str, Any] = {}
         for key, value in options.items():
             if key not in allowed:
                 if strict:
@@ -86,7 +87,7 @@ class ProviderCatalog:
         return cleaned
 
 
-def clean_backend_url(value: Any, field: str) -> Optional[str]:
+def clean_backend_url(value: Any, field: str) -> str | None:
     """Return a trimmed http(s) endpoint URL, ``None`` for blank input."""
     if value is None or (isinstance(value, str) and not value.strip()):
         return None

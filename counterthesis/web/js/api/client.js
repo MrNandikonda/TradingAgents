@@ -49,6 +49,8 @@ export const api = {
   // Meta and auth
   getHealth: () => call("GET", "/health"),
   getMeta: () => call("GET", "/meta"),
+  /** Record that this install accepts the notices of `version`. */
+  acknowledge: (version) => call("POST", "/acknowledgement", { body: { version, accepted: true } }),
   login: (password) => call("POST", "/auth/login", { body: { password }, expect401: true }),
   logout: () => call("POST", "/auth/logout"),
 

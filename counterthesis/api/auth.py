@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import Any
 
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import Headers
@@ -39,7 +39,7 @@ class Caller:
     caller who has not signed in.
     """
 
-    kind: Optional[str] = None
+    kind: str | None = None
 
     @property
     def authenticated(self) -> bool:
@@ -70,7 +70,7 @@ class Authenticator:
             return Caller(SESSION)
         return ANONYMOUS
 
-    def login(self, client: str, password: Any) -> Optional[str]:
+    def login(self, client: str, password: Any) -> str | None:
         """Check the password; return a new session token (``None`` when no sign-in is needed).
 
         ``client`` identifies the caller for rate limiting: five wrong
@@ -95,24 +95,24 @@ class Authenticator:
         self._limiter.reset(client)
         return self._sessions.issue()
 
-    def logout(self, token: Optional[str]) -> None:
+    def logout(self, token: str | None) -> None:
         """End the session ``token`` belongs to, on every device that holds it."""
         if self._sessions is not None:
             self._sessions.revoke(token)
 
 
-def session_cookie(headers: Headers) -> Optional[str]:
+def session_cookie(headers: Headers) -> str | None:
     raw = headers.get("cookie")
     return cookie_parser(raw).get(SESSION_COOKIE) if raw else None
 
 
-def _api_token(authorization: Optional[str]) -> Optional[str]:
+def _api_token(authorization: str | None) -> str | None:
     """The Counterthesis token of an ``Authorization`` header, if it carries one.
 
     Other schemes and foreign bearer tokens (a proxy's own sign-in, say) are
     not ours to judge and are ignored.
     """
-    if not authorization or not authorization[: len(BEARER_PREFIX)].lower() == BEARER_PREFIX:
+    if not authorization or authorization[: len(BEARER_PREFIX)].lower() != BEARER_PREFIX:
         return None
     token = authorization[len(BEARER_PREFIX) :].strip()
     return token if token.startswith(TOKEN_PREFIX) else None

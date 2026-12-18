@@ -1599,7 +1599,8 @@
   "ts": "2026-12-17T21:35:20Z",
   "type": "decision",
   "data": {
-   "rating": "OVERWEIGHT"
+   "rating": "OVERWEIGHT",
+   "rating_label": "Lean bull"
   }
  },
  {

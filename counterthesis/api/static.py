@@ -16,7 +16,8 @@ from starlette.responses import HTMLResponse, Response
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
-from counterthesis import BRAND_NAME, DISCLAIMER_SHORT
+from counterthesis import BRAND_NAME
+from counterthesis.notices import DISCLAIMER_SHORT
 
 WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 INDEX_FILE = "index.html"

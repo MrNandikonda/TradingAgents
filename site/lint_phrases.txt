@@ -1,0 +1,95 @@
+# Wording that must not appear on any page of the site.
+# scripts/build_site.py reads this file and fails when a page contains a match.
+#
+# One entry per line:
+#   a phrase      matched whole-word and case-insensitively; a hyphen and a
+#                 space between words are the same ("risk-free" = "risk free")
+#   /a regex/     a Python regular expression, case-insensitive
+# A line may end with two spaces, a hash and the reason:   phrase  # reason
+# Lines that start with # are comments.
+#
+# What is read: the page's text, its title and description, alt text and
+# labels, and its structured data. Code in <script> and <style> is not.
+#
+# Two ways to permit a use:
+#   lint_allow: [phrase or the exact words found]   in a page's front matter,
+#       for a page that has to use the words (a denial, a quotation, a policy)
+#   allow: <one exact sentence>   below, for a sentence that may appear on
+#       every page. Keep this list short: each line is a hole in the net.
+
+# The footer disclaimer denies these claims in one sentence. That sentence, and
+# only that sentence, may contain them.
+allow: We do not claim that {{ product.name }} will make you money, beat the market or improve your returns.
+
+# ---- Rule 1: no returns, profit, win rates, accuracy or "it works" claims ----
+/\bbeat(s|ing|en)? the market\b/  # rule 1: no claim to beat the market
+market-beating  # rule 1: no claim to beat the market
+/\boutperform\w*/  # rule 1: no outperformance claims; say "did better than the benchmark" when describing the method
+/\balpha\b(?! vantage)/  # rule 1: no alpha claims (the data vendor Alpha Vantage is fine)
+guaranteed  # rule 1: nothing here is guaranteed
+/\bguarantees? (a |you |your )?(profit|return|gain|income|result)s?\b/  # rule 1: no guaranteed outcomes
+win rate  # rule 1: no win rates; the app's own term is "hit rate", described as a method
+/\b\d+(\.\d+)?\s?% (accura\w+|win|hit|success|correct|of the time)/  # rule 1: no accuracy or hit-rate percentages
+/\b(accuracy|hit rate|success rate) of \d/  # rule 1: no accuracy or hit-rate figures
+/\b\d+(\.\d+)?\s?% (returns?|gains?|profits?|annuali[sz]ed|a year|per year|cagr)\b/  # rule 1: no performance numbers
+/\b(sharpe|sortino) ratio\b/  # rules 1 and 4: no performance figures, ours or the paper's
+/\b(cumulative|annuali[sz]ed) returns?\b/  # rules 1 and 4: no performance figures, ours or the paper's
+risk-free  # rule 1: investing involves risk
+/\bmakes? (you )?money\b/  # rule 1: no claim that it makes money
+/\b(profitable|winning) (trades?|strateg\w+|picks?|calls?|system)\b/  # rule 1: no profit claims
+/\bproven (strategy|system|method|track record|results|returns)\b/  # rule 1: nothing is proven
+/\b(improve|boost|increase|maximi[sz]e|grow)s? your (returns?|profits?|gains?|portfolio|wealth)\b/  # rule 1: no claim that it improves results
+/\b(better|smarter) (investment |investing |trading )?decisions\b/  # rule 1: no claim that it improves decisions
+/\b(trading|investing|investment|unfair|your) edge\b/  # rule 1: no edge claims
+passive income  # rule 1: no income claims
+get rich  # rule 1: no income claims
+
+# ---- Rule 2: it is research software; the output is a model opinion ----
+signals  # rule 2: the app does not produce signals
+/\b(buy|sell|trade|trading|entry|exit|stock) signals?\b/  # rule 2: the app does not produce signals
+/\b(stock|ai|top|best|our|daily|weekly) picks?\b/  # rule 2: no picks
+/\b(stock|trading|hot) tips?\b/  # rule 2: no tips
+/\b(buy|sell|trade|trading|price) alerts?\b/  # rule 2: no alerts to act on
+/\bwhat to (buy|sell)\b/  # rule 2: it does not tell anyone what to buy
+/\bwhich stocks? to (buy|sell)\b/  # rule 2: it does not tell anyone what to buy
+/\b(our|ai|stock|trade|trading) recommendations?\b/  # rule 2: the output is not a recommendation
+hedge fund  # rule 2: not an "AI hedge fund"
+/\binstitutional[\s-](grade|quality|level|strength)\b/  # rule 2: banned phrase
+/\bwall street[\s-](grade|quality|level|analysts?)\b/  # rule 2: banned phrase
+/\bno look[\s-]?ahead\b/  # rule 2: models may already know what happened next
+deterministic  # rule 2: two runs on the same ticker can disagree
+/\bofficial(ly)?\b/  # rule 2 and rule 5: an independent project; nothing about it is official
+/\brevolution(ary|i[sz]\w+)\b/  # rule 2: no hype
+/\bgame[\s-]chang\w+/  # rule 2: no hype
+/\b(cutting[\s-]edge|state[\s-]of[\s-]the[\s-]art|world[\s-]class|best[\s-]in[\s-]class|next[\s-]generation|groundbreaking)\b/  # rule 2: no hype
+
+# ---- Rule 3: no invented proof, no fake urgency, no "was" prices, no "lifetime" ----
+/\blife[\s-]?time\b/  # rule 3: say "perpetual licence with 12 months of updates"
+trusted by  # rule 3: no invented customers
+loved by  # rule 3: no invented customers
+/\bused by (\d|hundreds|thousands|millions|leading|top|teams)/  # rule 3: no invented user numbers
+/\b(hundreds|thousands|millions) of (users|investors|traders|customers|developers)\b/  # rule 3: no invented user numbers
+/\b\d[\d,.]*\+? (users|customers|investors|traders|subscribers|downloads)\b/  # rule 3: no invented user numbers
+/\btestimonials?\b/  # rule 3: no testimonials
+/\b(as seen|featured) (in|on)\b/  # rule 3: no invented press
+award-winning  # rule 3: no invented awards
+/\blimited[\s-](time|spots?|seats?|offer|availability|supply)\b/  # rule 3: no urgency unless a real limit is stated exactly
+/\bonly \d+ (left|spots?|seats?|licen[cs]es|copies)\b/  # rule 3: no urgency unless a real limit is stated exactly
+/\b(hurry|act now|last chance|countdown|offer ends|sale ends|ends (soon|tonight|today))\b/  # rule 3: no fake urgency
+/\b(was|were|normally|regularly|usually) \$\s?\d/  # rule 3: no "was" prices
+/\b\d+\s?% off\b/  # rule 3: no "was" prices
+/\bsave \$\s?\d/  # rule 3: no "was" prices
+
+# ---- Rule 6: privacy claims are exact ----
+/\bnothing (ever )?leaves your (machine|computer|device|laptop)\b/  # rule 6: the app contacts the services listed under Data sources
+/\b(100%|fully|completely|entirely) (private|offline|local)\b/  # rule 6: the app contacts the services listed under Data sources
+
+# ---- Rule 9: voice ----
+/\bunlock\w*/  # rule 9: say what the thing does
+/\bsupercharg\w*/  # rule 9: say what the thing does
+/\bseamless\w*/  # rule 9: say what the thing does
+/\beffortless\w*/  # rule 9: say what the thing does
+/\bleverag\w+/  # rule 9: say "use"
+
+# ---- Rule 10: no email address on a public page ----
+/[\w.+-]+@[\w-]+\.[\w.-]+/  # rule 10: contact goes through vendor.contact_url in site.json

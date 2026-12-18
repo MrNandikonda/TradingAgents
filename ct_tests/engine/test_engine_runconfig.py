@@ -30,11 +30,10 @@ def provider(provider_id: str) -> dict:
 
 
 def test_the_step_limit_leaves_room_for_the_deepest_run():
-    assert runconfig.main_graph_steps(1) == 9
-    assert runconfig.main_graph_steps(MAX_DEPTH) == 29
-    assert runconfig.analyst_graph_steps() == 42
-    assert runconfig.main_graph_steps(MAX_DEPTH) < runconfig.RECURSION_LIMIT
-    assert runconfig.analyst_graph_steps() < runconfig.RECURSION_LIMIT
+    main_graph = 5 * MAX_DEPTH + 4                      # five steps per debate round, plus four
+    analyst_graph = 2 * runconfig.MAX_TOOL_ROUNDS + 2   # two per tool round, a first turn and a wrap-up
+    assert (main_graph, analyst_graph) == (29, 42)
+    assert max(main_graph, analyst_graph) < runconfig.RECURSION_LIMIT
 
 
 # -- validation --------------------------------------------------------------
@@ -60,6 +59,13 @@ def test_a_good_request_returns_its_provider_entry():
         ({"provider": "azure", "backend_url": "https://x.openai.azure.com"}, "OPENAI_API_VERSION"),
         ({"options": {"openai_reasoning_effort": "extreme"}}, "Reasoning effort must be one of: low, medium, high."),
         ({"provider": "google", "options": {"google_thinking_level": "low"}}, "Thinking must be one of"),
+        ({"trade_date": "17/12/2026"}, "The analysis date must be a date in the form YYYY-MM-DD."),
+        ({"trade_date": "2026-12-32"}, "YYYY-MM-DD"),
+        ({"trade_date": "2026-12-7"}, "YYYY-MM-DD"),
+        ({"trade_date": "20261217"}, "YYYY-MM-DD"),
+        ({"trade_date": "2026-W51-4"}, "YYYY-MM-DD"),
+        ({"trade_date": ""}, "YYYY-MM-DD"),
+        ({"trade_date": None}, "YYYY-MM-DD"),
     ],
 )
 def test_requests_the_engine_cannot_run_are_refused_with_a_reason(changes, fragment):
@@ -67,6 +73,21 @@ def test_requests_the_engine_cannot_run_are_refused_with_a_reason(changes, fragm
         runconfig.validate_request(request(**changes))
     assert caught.value.code == "invalid_request"
     assert fragment in caught.value.message
+
+
+def test_the_analysis_date_is_read_strictly():
+    from datetime import date
+
+    assert runconfig.trade_day(request(trade_date="2024-02-29")) == date(2024, 2, 29)
+
+
+def test_a_live_request_is_refused_when_the_engine_cannot_be_loaded(monkeypatch):
+    monkeypatch.setattr(runconfig, "list_providers", lambda: [])
+    with pytest.raises(EngineError) as caught:
+        runconfig.validate_request(request())
+    assert caught.value.code == "engine_failure"
+    assert "could not be loaded on this server" in caught.value.message
+    assert "Sample analyses still work" in caught.value.message
 
 
 def test_azure_runs_once_its_endpoint_and_version_are_known(monkeypatch):

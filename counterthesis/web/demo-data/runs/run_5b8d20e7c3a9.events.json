@@ -1259,7 +1259,8 @@
   "ts": "2026-12-15T20:51:03Z",
   "type": "decision",
   "data": {
-   "rating": "HOLD"
+   "rating": "HOLD",
+   "rating_label": "Even"
   }
  },
  {

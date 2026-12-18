@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import ipaddress
 import logging
-from typing import Optional, Tuple
 from urllib.parse import urlsplit
 
 from starlette.datastructures import Headers, MutableHeaders
@@ -104,7 +103,7 @@ class SecurityMiddleware:
         if api and not caller.authenticated and scope["path"] not in PUBLIC_API_PATHS:
             raise auth_required()
 
-    def _check_host(self, host_header: Optional[str]) -> None:
+    def _check_host(self, host_header: str | None) -> None:
         """Refuse a ``Host`` this server was not told about.
 
         Without sign-in this is what stops DNS rebinding: a hostile page can
@@ -150,13 +149,13 @@ class SecurityMiddleware:
             raise forbidden(CROSS_SITE_MESSAGE)
 
 
-def _known_hosts(config: Config) -> Tuple[str, ...]:
+def _known_hosts(config: Config) -> tuple[str, ...]:
     """The names this server answers to besides loopback ones: ``CT_ALLOWED_HOSTS`` and the host of ``CT_BASE_URL``."""
     base_host = urlsplit(config.base_url).hostname if config.base_url else None
     return (*config.allowed_hosts, *([base_host.lower()] if base_host else []))
 
 
-def _check_declared_size(content_length: Optional[str]) -> None:
+def _check_declared_size(content_length: str | None) -> None:
     if content_length is None:
         return
     try:
@@ -189,7 +188,7 @@ def _has_body(headers: Headers) -> bool:
     return "transfer-encoding" in headers or headers.get("content-length", "0").strip() not in ("", "0")
 
 
-def _media_type(content_type: Optional[str]) -> str:
+def _media_type(content_type: str | None) -> str:
     return (content_type or "").split(";", 1)[0].strip().lower()
 
 

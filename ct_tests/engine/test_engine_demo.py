@@ -378,6 +378,7 @@ def test_the_ticker_is_read_leniently(ctx, events):
         ({"ticker": "NVDA", "demo": True}, "data_unavailable", "NVDA is not a sample ticker"),
         ({"ticker": ""}, "data_unavailable", "This ticker is not a sample ticker"),
         ({"trade_date": "yesterday"}, "invalid_request", "YYYY-MM-DD"),
+        ({"trade_date": "20261217"}, "invalid_request", "YYYY-MM-DD"),
         ({"trade_date": "1998-06-01"}, "data_unavailable", "prices from 1999 to 2199"),
         ({"trade_date": "2200-01-03"}, "data_unavailable", "prices from 1999 to 2199"),
         ({"analysts": ()}, "invalid_request", "Choose at least one analyst."),

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import copy
 import os
+from datetime import date
 from pathlib import Path
 from typing import Any, Dict, Optional
 
@@ -31,6 +32,12 @@ AZURE_ENDPOINT_ENV = "AZURE_OPENAI_ENDPOINT"
 AZURE_API_VERSION_ENV = "OPENAI_API_VERSION"
 
 INVALID_REQUEST = "invalid_request"
+_DATE_FORMAT = "The analysis date must be a date in the form YYYY-MM-DD."
+_ENGINE_MISSING = (
+    "The analysis engine (TradingAgents) could not be loaded on this server, so live analyses "
+    "cannot run. Sample analyses still work. Check the server log for the import error and "
+    "reinstall Counterthesis if needed."
+)
 
 
 def engine_dir(ctx: EngineContext) -> Path:
@@ -42,18 +49,22 @@ def memory_log_path(ctx: EngineContext) -> Path:
     return engine_dir(ctx) / "memory" / "trading_memory.md"
 
 
-def main_graph_steps(depth: int) -> int:
-    """Steps of the main graph: analysts, both debates, manager, trader, final decision."""
-    return 5 * depth + 4
-
-
-def analyst_graph_steps() -> int:
-    """Steps an analyst's own graph may need: two per tool round, a first turn and a wrap-up."""
-    return 2 * MAX_TOOL_ROUNDS + 2
+def trade_day(req: RunRequest) -> date:
+    """The analysis date of ``req``. Only the form YYYY-MM-DD is accepted, as the engine expects."""
+    try:
+        day = date.fromisoformat(req.trade_date)
+    except (TypeError, ValueError):
+        raise EngineError(INVALID_REQUEST, _DATE_FORMAT) from None
+    if day.isoformat() != req.trade_date:
+        raise EngineError(INVALID_REQUEST, _DATE_FORMAT)
+    return day
 
 
 def validate_request(req: RunRequest) -> Dict[str, Any]:
     """Check what only the engine can check; returns the provider's catalog entry."""
+    if not list_providers():
+        raise EngineError("engine_failure", _ENGINE_MISSING)
+    trade_day(req)
     if not is_supported_provider(req.provider):
         raise EngineError(
             INVALID_REQUEST,

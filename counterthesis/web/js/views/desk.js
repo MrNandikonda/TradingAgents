@@ -1,12 +1,13 @@
 // The Desk: start an analysis, and see the most recent calls.
 import { api } from "../api/client.js";
 import { isAbort } from "../api/errors.js";
-import { isTerminal } from "../contracts.js";
+import { ANALYSTS, isTerminal } from "../contracts.js";
 import { int, plural } from "../format.js";
 import { Icon } from "../icons.js";
 import { html, useCallback, useEffect, useRef, useState } from "../html.js";
-import { demoTickers, loadMeta, needsKey, useMeta } from "../meta.js";
+import { demoTickers, loadMeta, needsKey, providerOf, useMeta } from "../meta.js";
 import { usePageTitle } from "../page.js";
+import { ratingNoun } from "../rating-words.js";
 import { href, navigate } from "../router.js";
 import { notify, notifyError } from "../store.js";
 import { RunsTable } from "../ui/runs-table.js";
@@ -145,7 +146,9 @@ export function Desk({ route }) {
           ticker: run.ticker,
           ...(Array.isArray(params.analysts) && params.analysts.length ? { analysts: params.analysts } : {}),
           ...(params.depth ? { depth: Number(params.depth) } : {}),
-          ...(params.provider && !params.demo ? { provider: params.provider, quick_model: params.quick_model || "", deep_model: params.deep_model || "" } : {}),
+          ...(params.provider && !params.demo
+            ? { provider: params.provider, quick_model: params.quick_model || "", deep_model: params.deep_model || "", backend_url: params.backend_url || "" }
+            : {}),
           ...(params.output_language ? { output_language: params.output_language } : {}),
         });
       })
@@ -168,7 +171,8 @@ export function Desk({ route }) {
     if (!samples.length || sampleBusy) return;
     setSampleBusy(true);
     try {
-      navigate(`/runs/${(await api.createRun({ ticker: samples[0].ticker })).id}`);
+      // The whole committee, sentiment included: a sample reads no outside data.
+      navigate(`/runs/${(await api.createRun({ ticker: samples[0].ticker, analysts: [...ANALYSTS] })).id}`);
     } catch (err) {
       notifyError(err, "The sample analysis did not start. Try again.");
     } finally {
@@ -199,13 +203,19 @@ export function Desk({ route }) {
       </button>
     `;
 
+  // The first-run state: no key anywhere, and the saved default provider is
+  // not one that runs without a key (a local model server needs none).
+  const savedProvider = providerOf(meta, settings.data && settings.data.defaults && settings.data.defaults.provider);
+  const keyless = Boolean(savedProvider && savedProvider.needs_key === false);
+  const firstRun = api.readOnly || (settings.phase !== "loading" && needsKey(meta) && !keyless);
+
   const list = recent.state;
   return html`
     <div class="page desk">
       <h1 class="visually-hidden">Desk</h1>
 
       <div class="desk-compose">
-        ${(needsKey(meta) || api.readOnly) && html`<${FirstRun} meta=${meta} onSample=${watchSample} busy=${sampleBusy} />`}
+        ${firstRun && html`<${FirstRun} meta=${meta} onSample=${watchSample} busy=${sampleBusy} />`}
         <section aria-labelledby="compose-title">
           <div class="region-head">
             <h2 class="region-title" id="compose-title">New analysis</h2>
@@ -228,7 +238,7 @@ export function Desk({ route }) {
         (list.items.length === 0
           ? html`
               <div class="state-block">
-                <p>No calls yet. A call is the rating the committee files at the end of an analysis; each one is kept here with its memo.</p>
+                <p>No calls yet. A call is the ${ratingNoun()} the committee files at the end of an analysis; each one is kept here with its memo.</p>
                 ${samples.length > 0 && html`<p>To look around first, load the sample workspace: finished sample runs about fictional companies, each marked Sample.</p>`}
                 ${seedButton}
               </div>

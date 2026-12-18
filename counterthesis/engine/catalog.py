@@ -62,7 +62,6 @@ PROVIDER_OPTIONS: Dict[str, Dict[str, Any]] = {
     "google": {"key": "google_thinking_level", "label": "Thinking",
                "values": ["minimal", "high"]},
 }
-OPTION_KEYS: Tuple[str, ...] = tuple(option["key"] for option in PROVIDER_OPTIONS.values())
 
 # Providers that need an endpoint address from the user. Azure's client also
 # accepts AZURE_OPENAI_ENDPOINT from the environment.
@@ -88,16 +87,6 @@ def engine_info() -> Dict[str, Optional[str]]:
     return {"name": ENGINE_NAME, "version": version, "license": ENGINE_LICENSE}
 
 
-def provider_key_env(provider: str) -> Optional[str]:
-    """The environment variable the engine reads ``provider``'s key from, if any.
-
-    Raises ``KeyError`` for a provider the engine does not know.
-    """
-    from tradingagents.llm_clients.api_key_env import PROVIDER_API_KEY_ENV
-
-    return PROVIDER_API_KEY_ENV[provider]
-
-
 def is_supported_provider(provider: str) -> bool:
     """Whether ``provider`` is one Counterthesis can run (see ``list_providers``)."""
     return any(entry["id"] == provider for entry in _providers())
@@ -118,7 +107,7 @@ def _providers() -> List[Dict[str, Any]]:
         from tradingagents.llm_clients.model_catalog import MODEL_OPTIONS
         from tradingagents.llm_clients.openai_client import OPENAI_COMPATIBLE_PROVIDERS
     except Exception as exc:  # noqa: BLE001 - sample mode must survive a broken engine install
-        logger.warning("The engine's provider catalog could not be loaded: %s", type(exc).__name__)
+        logger.warning("The engine's provider catalog could not be loaded: %s: %s", type(exc).__name__, exc)
         return []
 
     known = [p for p in PROVIDER_API_KEY_ENV if p not in UNSUPPORTED_PROVIDERS]

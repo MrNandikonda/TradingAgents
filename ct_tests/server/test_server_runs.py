@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from datetime import timedelta
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any
 
 import pytest
+from conftest import FINAL_DECISION, MARKET_REPORT, FakeEnginePort
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -20,16 +22,16 @@ from counterthesis.contracts import (
     utc_today,
 )
 
-from conftest import FINAL_DECISION, MARKET_REPORT, FakeEnginePort
+DEFAULT_ANALYSTS = ["market", "news", "fundamentals"]
+# The sentiment analyst is opt-in, so a run on the built-in defaults has no such agent.
+DEFAULT_AGENTS = [agent for agent in AGENTS if agent != "Sentiment Analyst"]
 
-ALL_ANALYSTS = ["market", "social", "news", "fundamentals"]
 
-
-def _error(response: Any) -> Dict[str, Any]:
+def _error(response: Any) -> dict[str, Any]:
     return response.json()["error"]
 
 
-def _types(events: List[Dict[str, Any]]) -> List[str]:
+def _types(events: list[dict[str, Any]]) -> list[str]:
     return [event["type"] for event in events]
 
 
@@ -40,8 +42,8 @@ def test_a_run_goes_from_queued_to_completed_with_everything_mirrored(
     keyed_client: TestClient,
     fake_engine: FakeEnginePort,
     wait_until: Callable[..., None],
-    wait_for_run: Callable[..., Dict[str, Any]],
-    read_events: Callable[..., List[Dict[str, Any]]],
+    wait_for_run: Callable[..., dict[str, Any]],
+    read_events: Callable[..., list[dict[str, Any]]],
 ) -> None:
     fake_engine.gate.clear()
     response = keyed_client.post("/api/runs", json={"ticker": "nvda", "depth": "standard"})
@@ -53,14 +55,14 @@ def test_a_run_goes_from_queued_to_completed_with_everything_mirrored(
     assert created["status"] in ("queued", "running")
     assert (created["source"], created["is_demo"], created["backdated"]) == ("manual", False, False)
     assert created["rating"] is None and created["error"] is None and created["error_code"] is None
-    assert created["params"]["analysts"] == ALL_ANALYSTS
+    assert created["params"]["analysts"] == DEFAULT_ANALYSTS
     assert created["params"]["depth"] == 3
     assert (created["params"]["provider"], created["params"]["quick_model"], created["params"]["deep_model"]) == (
         "openai", "gpt-quick", "gpt-deep",
     )
     assert created["note"] == "" and created["pinned"] is False
     assert created["batch_id"] is None and created["schedule_id"] is None
-    assert [agent["agent"] for agent in created["agents"]] == list(AGENTS)
+    assert [agent["agent"] for agent in created["agents"]] == DEFAULT_AGENTS
 
     wait_until(lambda: fake_engine.waiting == 1, "the engine to reach its checkpoint")
     midway = keyed_client.get(f"/api/runs/{run_id}").json()
@@ -102,27 +104,28 @@ def test_a_run_goes_from_queued_to_completed_with_everything_mirrored(
     assert _types(events)[-2:] == ["run.status", "done"]
     assert events[-2]["data"] == {"status": "completed", "error": None}
     assert events[-1]["data"] == {"status": "completed"}
-    assert {"type": "decision", "data": {"rating": "BUY"}}.items() <= events[_types(events).index("decision")].items()
+    decision = events[_types(events).index("decision")]
+    assert decision["data"] == {"rating": "BUY", "rating_label": "Strong bull"}
     assert all(event["ts"].endswith("Z") for event in events)
 
 
 def test_a_completed_run_may_have_no_rating(
     keyed_client: TestClient,
     fake_engine: FakeEnginePort,
-    wait_for_run: Callable[..., Dict[str, Any]],
-    read_events: Callable[..., List[Dict[str, Any]]],
+    wait_for_run: Callable[..., dict[str, Any]],
+    read_events: Callable[..., list[dict[str, Any]]],
 ) -> None:
     fake_engine.rating = None
     run_id = keyed_client.post("/api/runs", json={"ticker": "NVDA"}).json()["id"]
     done = wait_for_run(keyed_client, run_id)
     assert done["status"] == "completed" and done["rating"] is None and done["error"] is None
     decisions = [event["data"] for event in read_events(keyed_client, run_id) if event["type"] == "decision"]
-    assert decisions == [{"rating": None}]
+    assert decisions == [{"rating": None, "rating_label": "No verdict"}]
     assert keyed_client.get("/api/runs", params={"rating": "none"}).json()["total"] == 1
 
 
 def test_only_the_chosen_analysts_take_part(
-    keyed_client: TestClient, wait_for_run: Callable[..., Dict[str, Any]]
+    keyed_client: TestClient, wait_for_run: Callable[..., dict[str, Any]]
 ) -> None:
     created = keyed_client.post("/api/runs", json={"ticker": "NVDA", "analysts": ["news", "market"]}).json()
     assert created["params"]["analysts"] == ["market", "news"]
@@ -141,15 +144,15 @@ def test_an_empty_analyst_list_means_the_saved_defaults(client: TestClient) -> N
 def test_crypto_pairs_drop_the_fundamentals_analyst(keyed_client: TestClient) -> None:
     created = keyed_client.post("/api/runs", json={"ticker": "btc-usd"}).json()
     assert created["ticker"] == "BTC-USD"
-    assert created["params"]["analysts"] == ["market", "social", "news"]
+    assert created["params"]["analysts"] == ["market", "news"]
     assert "Fundamentals Analyst" not in [agent["agent"] for agent in created["agents"]]
 
 
 def test_what_the_engine_only_returns_is_stored_as_events_too(
     keyed_client: TestClient,
     fake_engine: FakeEnginePort,
-    wait_for_run: Callable[..., Dict[str, Any]],
-    read_events: Callable[..., List[Dict[str, Any]]],
+    wait_for_run: Callable[..., dict[str, Any]],
+    read_events: Callable[..., list[dict[str, Any]]],
 ) -> None:
     def quiet_engine(port: FakeEnginePort, req: RunRequest, emit: Any, should_cancel: Any) -> RunResult:
         emit("section", {"key": "trader_plan", "content": "Draft plan."})
@@ -175,9 +178,9 @@ def test_what_the_engine_only_returns_is_stored_as_events_too(
     assert "unknown.event" not in _types(events)
     assert [e["data"]["content"] for e in events if e["type"] == "section"] == ["Draft plan.", "Final plan.", "Sell."]
     assert [len(e["data"]["content"]) for e in events if e["type"] == "message"] == [2000]
-    assert [e["data"] for e in events if e["type"] == "decision"] == [{"rating": None}]
+    assert [e["data"] for e in events if e["type"] == "decision"] == [{"rating": None, "rating_label": "No verdict"}]
     completed = {e["data"]["agent"] for e in events if e["type"] == "agent.status" and e["data"]["status"] == "completed"}
-    assert completed == set(AGENTS)
+    assert completed == set(DEFAULT_AGENTS)
     assert _types(events)[-1] == "done"
 
 
@@ -193,7 +196,7 @@ def test_trade_dates_well_in_the_past_are_marked_backdated(keyed_client: TestCli
 
 
 def test_the_engine_gets_keys_prices_and_settings(
-    keyed_client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., Dict[str, Any]], data_dir: Any
+    keyed_client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., dict[str, Any]], data_dir: Any
 ) -> None:
     keyed_client.put("/api/settings", json={
         "budget": {"max_cost_per_run_usd": 1.5},
@@ -223,7 +226,7 @@ def test_the_engine_gets_keys_prices_and_settings(
 
 
 def test_a_lower_cap_sent_with_the_run_wins_over_the_budget(
-    keyed_client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., Dict[str, Any]]
+    keyed_client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., dict[str, Any]]
 ) -> None:
     keyed_client.put("/api/settings", json={"budget": {"max_cost_per_run_usd": 2}})
     lower = keyed_client.post("/api/runs", json={"ticker": "NVDA", "options": {"max_cost_usd": 0.5}}).json()
@@ -235,7 +238,7 @@ def test_a_lower_cap_sent_with_the_run_wins_over_the_budget(
 
 
 def test_sample_runs_need_no_key_and_get_none(
-    client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., Dict[str, Any]],
+    client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., dict[str, Any]],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("OPENAI_API_KEY", "sk-env-should-not-reach-a-sample-run")
@@ -248,7 +251,7 @@ def test_sample_runs_need_no_key_and_get_none(
 
 
 def test_a_key_from_the_environment_is_enough(
-    client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., Dict[str, Any]],
+    client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., dict[str, Any]],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-ant-from-the-environment")
@@ -304,7 +307,7 @@ def test_a_provider_that_needs_no_key_is_accepted(client: TestClient) -> None:
         ({"ticker": "NVDA", "provider": "azure", "quick_model": "gpt", "deep_model": "gpt"}, "backend_url"),
     ],
 )
-def test_bad_input_names_the_field(keyed_client: TestClient, body: Dict[str, Any], field: str) -> None:
+def test_bad_input_names_the_field(keyed_client: TestClient, body: dict[str, Any], field: str) -> None:
     response = keyed_client.post("/api/runs", json=body)
     assert response.status_code == 400, response.text
     error = _error(response)
@@ -318,8 +321,8 @@ def test_bad_input_names_the_field(keyed_client: TestClient, body: Dict[str, Any
 def test_an_engine_error_becomes_a_failed_run_with_its_code_and_message(
     keyed_client: TestClient,
     fake_engine: FakeEnginePort,
-    wait_for_run: Callable[..., Dict[str, Any]],
-    read_events: Callable[..., List[Dict[str, Any]]],
+    wait_for_run: Callable[..., dict[str, Any]],
+    read_events: Callable[..., list[dict[str, Any]]],
 ) -> None:
     fake_engine.error = EngineError("provider_auth", "OpenAI rejected the API key. Check it in Settings.")
     run_id = keyed_client.post("/api/runs", json={"ticker": "NVDA"}).json()["id"]
@@ -336,8 +339,8 @@ def test_an_engine_error_becomes_a_failed_run_with_its_code_and_message(
 def test_an_unexpected_exception_is_logged_but_never_shown(
     keyed_client: TestClient,
     fake_engine: FakeEnginePort,
-    wait_for_run: Callable[..., Dict[str, Any]],
-    read_events: Callable[..., List[Dict[str, Any]]],
+    wait_for_run: Callable[..., dict[str, Any]],
+    read_events: Callable[..., list[dict[str, Any]]],
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     fake_engine.error = RuntimeError("database password is hunter2")
@@ -352,7 +355,7 @@ def test_an_unexpected_exception_is_logged_but_never_shown(
 
 
 def test_a_failed_run_keeps_no_rating(
-    keyed_client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., Dict[str, Any]]
+    keyed_client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., dict[str, Any]]
 ) -> None:
     def decide_then_crash(port: FakeEnginePort, req: RunRequest, emit: Any, should_cancel: Any) -> RunResult:
         emit("decision", {"rating": "BUY"})
@@ -365,7 +368,7 @@ def test_a_failed_run_keeps_no_rating(
 
 
 def test_an_engine_that_cannot_be_built_fails_the_run(
-    keyed_client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., Dict[str, Any]],
+    keyed_client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., dict[str, Any]],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     def broken(req: RunRequest, ctx: Any) -> Any:
@@ -384,8 +387,8 @@ def test_cancelling_a_running_run(
     keyed_client: TestClient,
     fake_engine: FakeEnginePort,
     wait_until: Callable[..., None],
-    wait_for_run: Callable[..., Dict[str, Any]],
-    read_events: Callable[..., List[Dict[str, Any]]],
+    wait_for_run: Callable[..., dict[str, Any]],
+    read_events: Callable[..., list[dict[str, Any]]],
 ) -> None:
     fake_engine.gate.clear()
     run_id = keyed_client.post("/api/runs", json={"ticker": "NVDA"}).json()["id"]
@@ -408,7 +411,7 @@ def test_cancelling_a_running_run(
 
 def test_cancelling_a_waiting_run_is_immediate(
     make_app: Callable[..., FastAPI], fake_engine: FakeEnginePort, wait_until: Callable[..., None],
-    wait_for_run: Callable[..., Dict[str, Any]],
+    wait_for_run: Callable[..., dict[str, Any]],
 ) -> None:
     fake_engine.gate.clear()
     with TestClient(make_app(max_concurrent_runs=1), base_url="http://localhost") as client:
@@ -441,7 +444,7 @@ def test_cancel_and_other_actions_on_an_unknown_run_are_404(client: TestClient) 
 
 def test_runs_beyond_the_concurrency_limit_wait_their_turn(
     client: TestClient, fake_engine: FakeEnginePort, wait_until: Callable[..., None],
-    wait_for_run: Callable[..., Dict[str, Any]],
+    wait_for_run: Callable[..., dict[str, Any]],
 ) -> None:
     fake_engine.gate.clear()
     ids = [client.post("/api/runs", json={"ticker": "NWR.DEMO"}).json()["id"] for _ in range(3)]
@@ -478,12 +481,12 @@ def test_a_full_queue_answers_429(
 
 
 def test_listeners_hear_the_lifecycle_and_cannot_break_it(
-    app: FastAPI, client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., Dict[str, Any]],
+    app: FastAPI, client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., dict[str, Any]],
     wait_until: Callable[..., None],
 ) -> None:
-    heard: List[Tuple[str, str, str]] = []
+    heard: list[tuple[str, str, str]] = []
 
-    def broken(event: str, run: Dict[str, Any]) -> None:
+    def broken(event: str, run: dict[str, Any]) -> None:
         raise RuntimeError("a listener bug")
 
     app.state.ctx.runs.add_listener(broken)
@@ -513,7 +516,7 @@ def test_listeners_hear_the_lifecycle_and_cannot_break_it(
 
 
 @pytest.fixture
-def history(client: TestClient, app: FastAPI, wait_for_run: Callable[..., Dict[str, Any]]) -> Dict[str, str]:
+def history(client: TestClient, app: FastAPI, wait_for_run: Callable[..., dict[str, Any]]) -> dict[str, str]:
     """Three seeded sample runs plus one pinned, one annotated and one batch run."""
     assert client.post("/api/demo/seed").json()["seeded"] == 3
     pinned = client.post("/api/runs", json={"ticker": "HLX.DEMO"}).json()["id"]
@@ -526,7 +529,7 @@ def history(client: TestClient, app: FastAPI, wait_for_run: Callable[..., Dict[s
     return {"pinned": pinned, "noted": noted, "batch": batch}
 
 
-def test_list_orders_pinned_first_then_newest(client: TestClient, history: Dict[str, str]) -> None:
+def test_list_orders_pinned_first_then_newest(client: TestClient, history: dict[str, str]) -> None:
     listing = client.get("/api/runs").json()
     assert listing["total"] == 6 and len(listing["items"]) == 6
     ids = [item["id"] for item in listing["items"]]
@@ -534,9 +537,9 @@ def test_list_orders_pinned_first_then_newest(client: TestClient, history: Dict[
     seeded_dates = [item["created_at"] for item in listing["items"][3:]]
     assert seeded_dates == sorted(seeded_dates, reverse=True)
     assert "agents" not in listing["items"][0] and "sections" not in listing["items"][0]
-    assert {"id", "ticker", "trade_date", "status", "source", "is_demo", "backdated", "rating", "error_code",
-            "error", "params", "stats", "note", "pinned", "batch_id", "schedule_id", "created_at", "started_at",
-            "finished_at"} == set(listing["items"][0])
+    assert {"id", "ticker", "trade_date", "status", "source", "is_demo", "backdated", "rating", "rating_label",
+            "error_code", "error", "params", "stats", "note", "pinned", "batch_id", "schedule_id", "created_at",
+            "started_at", "finished_at"} == set(listing["items"][0])
 
 
 @pytest.mark.parametrize(
@@ -562,12 +565,12 @@ def test_list_orders_pinned_first_then_newest(client: TestClient, history: Dict[
         ({"ticker": "", "status": "", "q": ""}, 6),
     ],
 )
-def test_list_filters(client: TestClient, history: Dict[str, str], query: Dict[str, str], total: int) -> None:
+def test_list_filters(client: TestClient, history: dict[str, str], query: dict[str, str], total: int) -> None:
     listing = client.get("/api/runs", params=query).json()
     assert listing["total"] == total and len(listing["items"]) == total
 
 
-def test_list_pagination(client: TestClient, history: Dict[str, str]) -> None:
+def test_list_pagination(client: TestClient, history: dict[str, str]) -> None:
     everything = [item["id"] for item in client.get("/api/runs").json()["items"]]
     pages = [client.get("/api/runs", params={"limit": 4, "offset": offset}).json() for offset in (0, 4, 8)]
     assert [page["total"] for page in pages] == [6, 6, 6]
@@ -583,7 +586,7 @@ def test_list_pagination(client: TestClient, history: Dict[str, str]) -> None:
         ({"is_demo": "perhaps"}, "is_demo"), ({"ticker": "no spaces allowed"}, "ticker"),
     ],
 )
-def test_list_rejects_bad_filters(client: TestClient, query: Dict[str, str], field: str) -> None:
+def test_list_rejects_bad_filters(client: TestClient, query: dict[str, str], field: str) -> None:
     response = client.get("/api/runs", params=query)
     assert response.status_code == 400
     assert _error(response)["code"] == "validation_error" and _error(response)["field"] == field
@@ -592,7 +595,7 @@ def test_list_rejects_bad_filters(client: TestClient, query: Dict[str, str], fie
 # -- editing and deleting -----------------------------------------------------
 
 
-def test_patch_changes_note_and_pin(client: TestClient, wait_for_run: Callable[..., Dict[str, Any]]) -> None:
+def test_patch_changes_note_and_pin(client: TestClient, wait_for_run: Callable[..., dict[str, Any]]) -> None:
     run_id = client.post("/api/runs", json={"ticker": "NWR.DEMO"}).json()["id"]
     wait_for_run(client, run_id)
     noted = client.patch(f"/api/runs/{run_id}", json={"note": "Re-check after earnings."})
@@ -614,7 +617,7 @@ def test_patch_changes_note_and_pin(client: TestClient, wait_for_run: Callable[.
     ],
 )
 def test_patch_rejects_anything_else(
-    client: TestClient, wait_for_run: Callable[..., Dict[str, Any]], body: Dict[str, Any], field: Any
+    client: TestClient, wait_for_run: Callable[..., dict[str, Any]], body: dict[str, Any], field: Any
 ) -> None:
     run_id = client.post("/api/runs", json={"ticker": "NWR.DEMO"}).json()["id"]
     before = wait_for_run(client, run_id)
@@ -628,7 +631,7 @@ def test_patch_rejects_anything_else(
 
 
 def test_delete_removes_the_run_and_everything_stored_for_it(
-    client: TestClient, app: FastAPI, wait_for_run: Callable[..., Dict[str, Any]]
+    client: TestClient, app: FastAPI, wait_for_run: Callable[..., dict[str, Any]]
 ) -> None:
     run_id = client.post("/api/runs", json={"ticker": "NWR.DEMO"}).json()["id"]
     wait_for_run(client, run_id)
@@ -644,7 +647,7 @@ def test_delete_removes_the_run_and_everything_stored_for_it(
 def test_deleting_an_active_run_cancels_it_first(
     client: TestClient, app: FastAPI, fake_engine: FakeEnginePort, wait_until: Callable[..., None]
 ) -> None:
-    stopped: List[bool] = []
+    stopped: list[bool] = []
 
     def tracked(port: FakeEnginePort, req: RunRequest, emit: Any, should_cancel: Any) -> RunResult:
         try:
@@ -695,7 +698,7 @@ def test_estimate_reports_unpriced_models_and_free_samples(client: TestClient) -
 
 
 def test_estimate_uses_the_history_of_runs_on_the_same_models(
-    keyed_client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., Dict[str, Any]]
+    keyed_client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., dict[str, Any]]
 ) -> None:
     for body in ({"ticker": "NVDA"}, {"ticker": "AMD", "analysts": ["market"]}, {"ticker": "MSFT", "quick_model": "gpt-mini"}):
         wait_for_run(keyed_client, keyed_client.post("/api/runs", json=body).json()["id"])
@@ -703,7 +706,7 @@ def test_estimate_uses_the_history_of_runs_on_the_same_models(
     estimate = keyed_client.post("/api/runs/estimate", json={"ticker": "NVDA"}).json()
     assert estimate["basis"] == "your last 2 runs with this model pair"
     history = fake_engine.estimates[-1][2]
-    assert [(run["ticker"], run["analysts"]) for run in history] == [("AMD", ["market"]), ("NVDA", ALL_ANALYSTS)]
+    assert [(run["ticker"], run["analysts"]) for run in history] == [("AMD", ["market"]), ("NVDA", DEFAULT_ANALYSTS)]
     assert all(
         (run["provider"], run["quick_model"], run["deep_model"], run["depth"]) == ("openai", "gpt-quick", "gpt-deep", 1)
         and run["est_cost_usd"] == 0.0123 and run["tokens_in"] == 1200

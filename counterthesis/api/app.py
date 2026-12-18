@@ -4,18 +4,20 @@ from __future__ import annotations
 
 import inspect
 import logging
+from collections.abc import AsyncIterator, Callable, Iterable
 from contextlib import asynccontextmanager
-from typing import Any, AsyncIterator, Callable, Dict, Iterable, Optional
+from typing import Any
 
 from fastapi import FastAPI
+from fastapi.telemetry import TelemetryConfig
 from starlette.concurrency import run_in_threadpool
 
 from counterthesis import BRAND_NAME, __version__
 from counterthesis.api import demo, license, meta, quotes, runs, settings
 from counterthesis.api.auth import Authenticator
 from counterthesis.api.errors import install_error_handlers
+from counterthesis.api.fallback import Fallback
 from counterthesis.api.middleware import SecurityMiddleware
-from counterthesis.api.static import WebApp
 from counterthesis.app_context import AppContext, Hook, create_context
 from counterthesis.config import Config
 from counterthesis.engine_port import EnginePort
@@ -27,7 +29,7 @@ API_PREFIX = "/api"
 
 # FastAPI can export OpenTelemetry data on its own. It stays off: nothing about
 # a request leaves this machine.
-TELEMETRY_OFF: Dict[str, Any] = {
+TELEMETRY_OFF: TelemetryConfig = {
     "tracing": False,
     "metrics": False,
     "logs": False,
@@ -36,7 +38,7 @@ TELEMETRY_OFF: Dict[str, Any] = {
 }
 
 
-def create_app(config: Optional[Config] = None, engine: Optional[EnginePort] = None) -> FastAPI:
+def create_app(config: Config | None = None, engine: EnginePort | None = None) -> FastAPI:
     """The Counterthesis server for ``config`` (read from ``CT_*`` when omitted).
 
     ``engine`` replaces the adapter to ``counterthesis.engine``; tests pass a
@@ -50,7 +52,7 @@ def create_app(config: Optional[Config] = None, engine: Optional[EnginePort] = N
         redoc_url=None,
         openapi_url=None,
         lifespan=_lifespan(ctx),
-        telemetry=TELEMETRY_OFF,  # type: ignore[arg-type]
+        telemetry=TELEMETRY_OFF,
     )
     authenticator = Authenticator(ctx)
     app.state.ctx = ctx
@@ -61,7 +63,7 @@ def create_app(config: Optional[Config] = None, engine: Optional[EnginePort] = N
     load_plugins(app, ctx)
     # The fallback of the router, not a mount: API routes always win, in
     # whatever order they were added.
-    app.router.default = WebApp()
+    app.router.default = Fallback(ctx)
     app.add_middleware(SecurityMiddleware, ctx=ctx, authenticator=authenticator)
     return app
 

@@ -5,20 +5,26 @@ from __future__ import annotations
 import logging
 import sys
 import types
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List
+from typing import Any
 
 import pytest
+from conftest import BASE_URL, SHIPPED_PLUGIN_MODULES, FakeEnginePort
 from fastapi import APIRouter, Depends, FastAPI
 from fastapi.testclient import TestClient
 
 from counterthesis import plugins
-from counterthesis.api.deps import get_ctx, require_auth, require_feature
+from counterthesis.api.deps import Ctx, require_auth, require_feature
 from counterthesis.app_context import AppContext
 from counterthesis.exports import Export
-from counterthesis.features import FEATURES, PRO_PACKAGE_NEEDED, CommunityGate
-
-from conftest import BASE_URL, SHIPPED_PLUGIN_MODULES, FakeEnginePort
+from counterthesis.features import (
+    FEATURE_PATHS,
+    FEATURES,
+    PRO_PACKAGE_NEEDED,
+    CommunityGate,
+    feature_of_path,
+)
 
 COMMUNITY_LICENSE = {
     "tier": "community", "status": "none", "trial_days_left": 0, "holder": "", "expires_at": None,
@@ -31,20 +37,20 @@ class ProGate:
     """What a commercial package installs: a gate that knows about a licence."""
 
     def __init__(self) -> None:
-        self.calls: List[Any] = []
+        self.calls: list[Any] = []
         self.licensed = True
 
-    def state(self) -> Dict[str, Any]:
+    def state(self) -> dict[str, Any]:
         return {
             "tier": "pro" if self.licensed else "community", "status": "active" if self.licensed else "none",
             "trial_days_left": 0, "holder": "Ada Lovelace", "expires_at": None,
-            "features": {feature: self.licensed for feature in FEATURES},
+            "features": dict.fromkeys(FEATURES, self.licensed),
         }
 
     def allows(self, feature: str) -> bool:
         return self.licensed and feature in FEATURES
 
-    def activate(self, key: str) -> Dict[str, Any]:
+    def activate(self, key: str) -> dict[str, Any]:
         self.calls.append(("activate", key))
         self.licensed = True
         return self.state()
@@ -73,7 +79,7 @@ def _scorecard_router() -> APIRouter:
     router = APIRouter(dependencies=[Depends(require_auth)])
 
     @router.get("/scorecard", dependencies=[Depends(require_feature("scorecard"))])
-    def scorecard(ctx: AppContext = Depends(get_ctx)) -> Dict[str, Any]:
+    def scorecard(ctx: Ctx) -> dict[str, Any]:
         return {"calls": 0, "tier": ctx.gate.state()["tier"]}
 
     return router
@@ -106,6 +112,58 @@ def test_sign_in_is_checked_before_the_licence(make_app: Callable[..., FastAPI])
         assert client.get("/api/scorecard").status_code == 402
 
 
+@pytest.mark.parametrize(
+    ("method", "path", "feature"),
+    [
+        ("GET", "/api/scorecard", "scorecard"),
+        ("GET", "/api/scorecard?format=csv", "scorecard"),
+        ("GET", "/api/watchlists", "watchlists"),
+        ("PUT", "/api/watchlists/wl_123", "watchlists"),
+        ("POST", "/api/schedules", "schedules"),
+        ("POST", "/api/schedules/sch_123/run-now", "schedules"),
+        ("POST", "/api/batches", "batch"),
+        ("GET", "/api/batches/batch_123", "batch"),
+        ("POST", "/api/tokens", "api_tokens"),
+        ("DELETE", "/api/tokens/tok_123", "api_tokens"),
+        ("GET", "/api/webhooks", "webhooks"),
+        ("POST", "/api/webhooks/wh_123/test", "webhooks"),
+    ],
+)
+def test_the_addresses_of_paid_features_answer_402_without_the_commercial_package(
+    client: TestClient, method: str, path: str, feature: str
+) -> None:
+    response = client.request(method, path, json={} if method in ("POST", "PUT") else None)
+    assert response.status_code == 402
+    assert response.json() == {
+        "error": {"code": "pro_required", "message": "This feature needs a Pro licence or an active trial.",
+                  "feature": feature},
+        "feature": feature,
+    }
+    assert response.headers["cache-control"] == "no-store"
+
+
+@pytest.mark.parametrize("path", ["/api/scorecards", "/api/batch", "/api/tokens-old", "/api/webhook", "/api/nothing"])
+def test_addresses_that_only_resemble_a_paid_feature_are_still_unknown(client: TestClient, path: str) -> None:
+    response = client.get(path)
+    assert (response.status_code, response.json()["error"]["code"]) == (404, "not_found")
+
+
+def test_a_licensed_feature_without_a_route_is_simply_not_found(app: FastAPI, client: TestClient) -> None:
+    assert feature_of_path("/api/watchlists/wl_1") == "watchlists" and feature_of_path("/api/runs") is None
+    assert set(FEATURE_PATHS.values()) == set(FEATURES) - {"export_html"}
+    app.state.ctx.gate = ProGate()
+    assert client.get("/api/watchlists").status_code == 404
+    app.state.ctx.gate.licensed = False
+    assert client.get("/api/watchlists").status_code == 402
+
+
+def test_a_visitor_learns_nothing_about_paid_features_before_signing_in(make_app: Callable[..., FastAPI]) -> None:
+    with TestClient(make_app(password="correct horse battery"), base_url=BASE_URL) as client:
+        assert client.get("/api/scorecard").status_code == 401
+        assert client.post("/api/auth/login", json={"password": "correct horse battery"}).status_code == 204
+        assert client.get("/api/scorecard").status_code == 402
+
+
 def test_the_community_gate_allows_nothing() -> None:
     gate = CommunityGate()
     assert gate.state() == COMMUNITY_LICENSE
@@ -132,7 +190,7 @@ def test_licence_routes_in_the_community_edition(client: TestClient) -> None:
 
 
 @pytest.mark.parametrize("body", [{}, {"key": ""}, {"key": "   "}, {"key": 12345}, {"key": None}, {"key": "k" * 4097}])
-def test_a_licence_key_must_be_text(client: TestClient, body: Dict[str, Any]) -> None:
+def test_a_licence_key_must_be_text(client: TestClient, body: dict[str, Any]) -> None:
     response = client.post("/api/license", json=body)
     assert response.status_code == 400
     assert (response.json()["error"]["code"], response.json()["error"]["field"]) == ("validation_error", "key")
@@ -175,17 +233,17 @@ def test_the_separately_installed_package_is_tried_before_the_bundled_one() -> N
 
 def test_a_commercial_package_extends_the_app(
     make_app: Callable[..., FastAPI], fake_engine: FakeEnginePort, monkeypatch: pytest.MonkeyPatch,
-    caplog: pytest.LogCaptureFixture, wait_for_run: Callable[..., Dict[str, Any]],
+    caplog: pytest.LogCaptureFixture, wait_for_run: Callable[..., dict[str, Any]],
 ) -> None:
-    order: List[str] = []
-    heard: List[str] = []
+    order: list[str] = []
+    heard: list[str] = []
     gate = ProGate()
 
     def register(app: FastAPI, ctx: AppContext) -> None:
         assert app.state.ctx is ctx and ctx.engine is fake_engine
         ctx.gate = gate
         ctx.token_verifier = lambda token: token == "ct_plugin_token"
-        ctx.exporters["html"] = lambda run: Export(b"<p>memo</p>", "text/html; charset=utf-8", "html")
+        ctx.exporters["html"] = lambda run, vocabulary: Export(b"<p>memo</p>", "text/html; charset=utf-8", "html")
         ctx.runs.add_listener(lambda event, run: heard.append(event))
 
         async def start_scheduler() -> None:
@@ -229,7 +287,7 @@ def test_a_package_that_fails_to_import_leaves_the_community_edition(
     make_app: Callable[..., FastAPI], monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog: pytest.LogCaptureFixture
 ) -> None:
     _package_on_disk(monkeypatch, tmp_path, "ct_broken_pro", "raise RuntimeError('licence table is corrupt')\n")
-    registered: List[str] = []
+    registered: list[str] = []
     _plugin(monkeypatch, "ct_fake_ee", lambda app, ctx: registered.append("ee"))
     monkeypatch.setattr(plugins, "PLUGIN_MODULES", ("ct_broken_pro", "ct_fake_ee"))
     with caplog.at_level(logging.INFO, logger="counterthesis.plugins"):
@@ -261,7 +319,7 @@ def test_an_empty_directory_does_not_count_as_a_package(
     (tmp_path / "site" / "ct_hollow_pro").mkdir(parents=True)
     monkeypatch.syspath_prepend(str(tmp_path / "site"))
     monkeypatch.delitem(sys.modules, "ct_hollow_pro", raising=False)
-    registered: List[str] = []
+    registered: list[str] = []
     _plugin(monkeypatch, "ct_fake_ee", lambda app, ctx: registered.append("ee"))
     monkeypatch.setattr(plugins, "PLUGIN_MODULES", ("ct_hollow_pro", "ct_fake_ee"))
     with caplog.at_level(logging.INFO, logger="counterthesis.plugins"):
@@ -275,7 +333,7 @@ def test_a_failed_registration_is_undone(
     def register(app: FastAPI, ctx: AppContext) -> None:
         ctx.gate = ProGate()
         ctx.token_verifier = lambda token: True
-        ctx.exporters["html"] = lambda run: Export(b"", "text/html", "html")
+        ctx.exporters["html"] = lambda run, vocabulary: Export(b"", "text/html", "html")
         ctx.exporters.pop("json")
         ctx.startup_hooks.append(lambda: None)
         ctx.shutdown_hooks.append(lambda: None)
@@ -296,17 +354,20 @@ def test_a_failed_registration_is_undone(
     assert ctx.startup_hooks == [] and ctx.shutdown_hooks == [] and ctx.runs.listeners == []
     assert KeyError not in app.exception_handlers
     with TestClient(app, base_url=BASE_URL) as client:
-        missing = client.get("/api/scorecard")
-        assert missing.status_code == 404 and missing.json()["error"]["code"] == "not_found"
+        assert client.get("/api/scorecard").status_code == 402
         assert client.get("/api/license").json() == COMMUNITY_LICENSE
         assert client.get("/api/runs", headers={"Authorization": "Bearer ct_anything"}).status_code == 401
+        # The route itself is gone: with a licence the address would be answered if it were still there.
+        ctx.gate = ProGate()
+        missing = client.get("/api/scorecard")
+        assert missing.status_code == 404 and missing.json()["error"]["code"] == "not_found"
 
 
 def test_a_failing_hook_does_not_stop_the_server(
     make_app: Callable[..., FastAPI], caplog: pytest.LogCaptureFixture
 ) -> None:
     app = make_app()
-    order: List[str] = []
+    order: list[str] = []
 
     def broken() -> None:
         raise RuntimeError("scheduler table missing")
@@ -316,8 +377,10 @@ def test_a_failing_hook_does_not_stop_the_server(
 
     app.state.ctx.startup_hooks.extend([broken, broken_async, lambda: order.append("started")])
     app.state.ctx.shutdown_hooks.extend([lambda: order.append("stopped"), broken])
-    with caplog.at_level(logging.ERROR, logger="counterthesis.api.app"):
-        with TestClient(app, base_url=BASE_URL) as client:
-            assert client.get("/api/health").status_code == 200
+    with (
+        caplog.at_level(logging.ERROR, logger="counterthesis.api.app"),
+        TestClient(app, base_url=BASE_URL) as client,
+    ):
+        assert client.get("/api/health").status_code == 200
     assert order == ["started", "stopped"]
     assert caplog.text.count("A startup hook failed") == 2 and caplog.text.count("A shutdown hook failed") == 1

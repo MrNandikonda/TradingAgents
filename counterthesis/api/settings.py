@@ -2,13 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Optional
-
-from fastapi import APIRouter, Body, Depends
+from fastapi import APIRouter, Depends
 from starlette.responses import Response
 
-from counterthesis.api.deps import JsonObject, get_ctx, require_auth
-from counterthesis.app_context import AppContext
+from counterthesis.api.deps import Ctx, JsonBody, JsonObject, require_auth
 from counterthesis.provider_catalog import clean_backend_url
 
 router = APIRouter(dependencies=[Depends(require_auth)])
@@ -18,30 +15,30 @@ NO_ANSWER = "The provider did not answer."
 
 
 @router.get("/settings", response_model=None)
-def get_settings(ctx: AppContext = Depends(get_ctx)) -> JsonObject:
+def get_settings(ctx: Ctx) -> JsonObject:
     return ctx.settings.get_all()
 
 
 @router.put("/settings", response_model=None)
-def update_settings(body: JsonObject = Body(...), ctx: AppContext = Depends(get_ctx)) -> JsonObject:
+def update_settings(body: JsonBody, ctx: Ctx) -> JsonObject:
     settings = ctx.settings.update(body)
     ctx.runs.kick()  # a higher concurrency limit applies to runs already waiting
     return settings
 
 
 @router.put("/settings/keys/{name}", response_model=None)
-def set_key(name: str, body: JsonObject = Body(...), ctx: AppContext = Depends(get_ctx)) -> JsonObject:
+def set_key(name: str, body: JsonBody, ctx: Ctx) -> JsonObject:
     return ctx.settings.set_key(name, body.get("value"))
 
 
 @router.delete("/settings/keys/{name}", status_code=204, response_model=None)
-def delete_key(name: str, ctx: AppContext = Depends(get_ctx)) -> Response:
+def delete_key(name: str, ctx: Ctx) -> Response:
     ctx.settings.delete_key(name)
     return Response(status_code=204)
 
 
 @router.post("/settings/test-provider", response_model=None)
-def test_provider(body: JsonObject = Body(...), ctx: AppContext = Depends(get_ctx)) -> JsonObject:
+def test_provider(body: JsonBody, ctx: Ctx) -> JsonObject:
     """Make one tiny model call with the saved key and report how it went."""
     catalog = ctx.settings.catalog()
     provider = catalog.require(body.get("provider"))
@@ -66,6 +63,6 @@ def test_provider(body: JsonObject = Body(...), ctx: AppContext = Depends(get_ct
     return {"ok": False, "error": _without_secret(str(result.get("error") or NO_ANSWER), key)}
 
 
-def _without_secret(text: str, secret: Optional[str]) -> str:
+def _without_secret(text: str, secret: str | None) -> str:
     """Provider errors sometimes quote the key they were sent."""
     return text.replace(secret, REDACTED) if secret else text

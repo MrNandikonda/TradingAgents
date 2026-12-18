@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import logging
 import threading
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict, List
+from typing import Any
 
 import pytest
+from conftest import BASE_URL, MARKET_REPORT, FakeEnginePort
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -16,8 +18,6 @@ from counterthesis.db import Database
 from counterthesis.errors import ApiError
 from counterthesis.run_store import RunStore
 from counterthesis.runs import INTERRUPTED_CODE
-
-from conftest import BASE_URL, MARKET_REPORT, FakeEnginePort
 
 REQUEST = RunRequest(
     ticker="NVDA", trade_date="2026-12-01", analysts=("market", "news"), depth=1,
@@ -49,26 +49,28 @@ def test_runs_left_unfinished_by_a_restart_are_marked_failed(
     data_dir: Path,
     make_app: Callable[..., FastAPI],
     fake_engine: FakeEnginePort,
-    read_events: Callable[..., List[Dict[str, Any]]],
+    read_events: Callable[..., list[dict[str, Any]]],
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     _leave_behind(data_dir)
-    with caplog.at_level(logging.WARNING, logger="counterthesis.runs"):
-        with TestClient(make_app(), base_url=BASE_URL) as client:
-            runs = {run_id: client.get(f"/api/runs/{run_id}").json() for run_id in ("run_waiting", "run_halfway", "run_finished")}
-            for run_id in ("run_waiting", "run_halfway"):
-                run = runs[run_id]
-                assert (run["status"], run["error_code"]) == ("failed", INTERRUPTED_CODE)
-                assert "server stopped" in run["error"] and run["finished_at"] and run["rating"] is None
-                events = read_events(client, run_id)
-                assert [event["seq"] for event in events] == list(range(1, len(events) + 1))
-                assert events[-2]["data"] == {"status": "failed", "error": run["error"]}
-                assert events[-1]["type"] == "done" and events[-1]["data"] == {"status": "failed"}
-            # What the half-done run had already written is kept.
-            assert [section["content"] for section in runs["run_halfway"]["sections"]] == [MARKET_REPORT]
-            assert runs["run_waiting"]["started_at"] is None and runs["run_halfway"]["started_at"]
-            assert (runs["run_finished"]["status"], runs["run_finished"]["rating"]) == ("completed", "BUY")
-            assert client.get("/api/runs", params={"status": "failed"}).json()["total"] == 2
+    with (
+        caplog.at_level(logging.WARNING, logger="counterthesis.runs"),
+        TestClient(make_app(), base_url=BASE_URL) as client,
+    ):
+        runs = {run_id: client.get(f"/api/runs/{run_id}").json() for run_id in ("run_waiting", "run_halfway", "run_finished")}
+        for run_id in ("run_waiting", "run_halfway"):
+            run = runs[run_id]
+            assert (run["status"], run["error_code"]) == ("failed", INTERRUPTED_CODE)
+            assert "server stopped" in run["error"] and run["finished_at"] and run["rating"] is None
+            events = read_events(client, run_id)
+            assert [event["seq"] for event in events] == list(range(1, len(events) + 1))
+            assert events[-2]["data"] == {"status": "failed", "error": run["error"]}
+            assert events[-1]["type"] == "done" and events[-1]["data"] == {"status": "failed"}
+        # What the half-done run had already written is kept.
+        assert [section["content"] for section in runs["run_halfway"]["sections"]] == [MARKET_REPORT]
+        assert runs["run_waiting"]["started_at"] is None and runs["run_halfway"]["started_at"]
+        assert (runs["run_finished"]["status"], runs["run_finished"]["rating"]) == ("completed", "BUY")
+        assert client.get("/api/runs", params={"status": "failed"}).json()["total"] == 2
     assert fake_engine.requests == []
     assert "run_waiting" in caplog.text and "run_halfway" in caplog.text and "run_finished" not in caplog.text
 
@@ -85,7 +87,7 @@ def test_recovery_runs_once(data_dir: Path, make_app: Callable[..., FastAPI]) ->
 def test_shutdown_stops_active_runs_and_records_them_as_interrupted(
     make_app: Callable[..., FastAPI], fake_engine: FakeEnginePort, wait_until: Callable[..., None]
 ) -> None:
-    heard: List[str] = []
+    heard: list[str] = []
     fake_engine.gate.clear()
     app = make_app(max_concurrent_runs=1)
     app.state.ctx.runs.add_listener(lambda event, run: heard.append(f"{event} {run['error_code']}"))

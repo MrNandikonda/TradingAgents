@@ -11,16 +11,16 @@ from __future__ import annotations
 import importlib
 import logging
 from types import ModuleType
-from typing import Any, Optional, Tuple
+from typing import Any
 
 from counterthesis.app_context import AppContext
 
 logger = logging.getLogger(__name__)
 
-PLUGIN_MODULES: Tuple[str, ...] = ("counterthesis_pro", "counterthesis.ee")
+PLUGIN_MODULES: tuple[str, ...] = ("counterthesis_pro", "counterthesis.ee")
 
 
-def load_plugins(app: Any, ctx: AppContext) -> Optional[str]:
+def load_plugins(app: Any, ctx: AppContext) -> str | None:
     """Register the first commercial package found. Returns its module name."""
     for name in PLUGIN_MODULES:
         try:
@@ -43,7 +43,7 @@ def load_plugins(app: Any, ctx: AppContext) -> Optional[str]:
     return None
 
 
-def _find(name: str) -> Optional[ModuleType]:
+def _find(name: str) -> ModuleType | None:
     """Import ``name``; ``None`` when it simply is not installed."""
     try:
         module = importlib.import_module(name)

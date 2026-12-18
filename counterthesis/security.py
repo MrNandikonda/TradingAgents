@@ -18,8 +18,8 @@ import stat
 import threading
 import time
 from collections import deque
+from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Callable, Deque, Dict, List, Optional, Sequence, Set, Tuple
 from urllib.parse import urlsplit
 
 from cryptography.fernet import Fernet, InvalidToken
@@ -43,7 +43,7 @@ CONTENT_SECURITY_POLICY = (
     "font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; "
     "form-action 'self'; frame-ancestors 'none'"
 )
-SECURITY_HEADERS: Tuple[Tuple[str, str], ...] = (
+SECURITY_HEADERS: tuple[tuple[str, str], ...] = (
     ("Content-Security-Policy", CONTENT_SECURITY_POLICY),
     ("X-Content-Type-Options", "nosniff"),
     ("Referrer-Policy", "no-referrer"),
@@ -134,10 +134,10 @@ class SecretStore:
                 f"The encryption key file {SECRET_KEY_FILE} in the data directory is damaged. "
                 "Restore it from a backup, or delete it and enter your API keys again."
             ) from exc
-        self._unreadable: Set[str] = set()
+        self._unreadable: set[str] = set()
 
     @classmethod
-    def open(cls, db: Database, data_dir: Path) -> "SecretStore":
+    def open(cls, db: Database, data_dir: Path) -> SecretStore:
         return cls(db, read_or_create_secret(data_dir / SECRET_KEY_FILE, Fernet.generate_key))
 
     def set(self, name: str, value: str) -> None:
@@ -150,7 +150,7 @@ class SecretStore:
         )
         self._unreadable.discard(name)
 
-    def get(self, name: str) -> Optional[str]:
+    def get(self, name: str) -> str | None:
         row = self._db.query_one("SELECT ciphertext FROM secrets WHERE name = ?", (name,))
         if row is None:
             return None
@@ -166,7 +166,7 @@ class SecretStore:
                 )
             return None
 
-    def hint(self, name: str) -> Optional[str]:
+    def hint(self, name: str) -> str | None:
         """Masked display form (``…a1B2``) of a stored secret, never the value."""
         tail = self._db.scalar("SELECT hint FROM secrets WHERE name = ?", (name,))
         return None if tail is None else f"…{tail}"
@@ -175,7 +175,7 @@ class SecretStore:
         self._unreadable.discard(name)
         return self._db.execute("DELETE FROM secrets WHERE name = ?", (name,)).rowcount > 0
 
-    def names(self, prefix: str = "") -> List[str]:
+    def names(self, prefix: str = "") -> list[str]:
         rows = self._db.query("SELECT name FROM secrets ORDER BY name")
         return [row["name"] for row in rows if row["name"].startswith(prefix)]
 
@@ -215,10 +215,10 @@ class SessionSigner:
         self._clock = clock
         self._lock = threading.Lock()
         self.ttl_seconds = ttl_seconds
-        self._revoked: Dict[str, int] = self._load_revoked()
+        self._revoked: dict[str, int] = self._load_revoked()
 
     @classmethod
-    def open(cls, db: Database, data_dir: Path, password: str) -> "SessionSigner":
+    def open(cls, db: Database, data_dir: Path, password: str) -> SessionSigner:
         secret = read_or_create_secret(data_dir / SESSION_KEY_FILE, lambda: secrets.token_hex(32).encode("ascii"))
         return cls(secret, password, db)
 
@@ -227,7 +227,7 @@ class SessionSigner:
         payload = f"v1.{expires}.{secrets.token_urlsafe(12)}"
         return f"{payload}.{self._sign(payload)}"
 
-    def verify(self, token: Optional[str]) -> bool:
+    def verify(self, token: str | None) -> bool:
         parsed = self._parse(token)
         if parsed is None:
             return False
@@ -235,7 +235,7 @@ class SessionSigner:
         with self._lock:
             return session_id not in self._revoked
 
-    def revoke(self, token: Optional[str]) -> None:
+    def revoke(self, token: str | None) -> None:
         parsed = self._parse(token)
         if parsed is None:
             return
@@ -251,7 +251,7 @@ class SessionSigner:
         digest = hmac.new(self._key, payload.encode("ascii"), hashlib.sha256).digest()
         return base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
 
-    def _parse(self, token: Optional[str]) -> Optional[Tuple[str, int]]:
+    def _parse(self, token: str | None) -> tuple[str, int] | None:
         """Return ``(session_id, expires)`` for a well-signed, unexpired token."""
         if not token or len(token) > 256 or not token.isascii():
             return None
@@ -266,7 +266,7 @@ class SessionSigner:
             return None
         return parts[2], expires
 
-    def _load_revoked(self) -> Dict[str, int]:
+    def _load_revoked(self) -> dict[str, int]:
         raw = self._db.get_meta(self._REVOKED_META_KEY)
         if not raw:
             return {}
@@ -293,7 +293,7 @@ class LoginRateLimiter:
         self._window = window_seconds
         self._clock = clock
         self._lock = threading.Lock()
-        self._failures: Dict[str, Deque[float]] = {}
+        self._failures: dict[str, deque[float]] = {}
 
     def retry_after(self, client: str) -> int:
         """Seconds until ``client`` may try again; 0 when it is not blocked."""
@@ -315,7 +315,7 @@ class LoginRateLimiter:
         with self._lock:
             self._failures.pop(client, None)
 
-    def _recent(self, client: str) -> Deque[float]:
+    def _recent(self, client: str) -> deque[float]:
         attempts = self._failures.get(client)
         if attempts is None:
             return deque()
@@ -338,7 +338,7 @@ class LoginRateLimiter:
 _DEFAULT_PORTS = {"http": 80, "https": 443}
 
 
-def split_host_port(value: str) -> Tuple[str, Optional[str]]:
+def split_host_port(value: str) -> tuple[str, str | None]:
     """Split a ``Host`` header into a lower-case host and an optional port."""
     text = value.strip().lower()
     if text.startswith("["):
@@ -353,7 +353,7 @@ def split_host_port(value: str) -> Tuple[str, Optional[str]]:
     return text.rstrip("."), None
 
 
-def host_allowed(host_header: Optional[str], extra_hosts: Sequence[str]) -> bool:
+def host_allowed(host_header: str | None, extra_hosts: Sequence[str]) -> bool:
     """True when the ``Host`` header names this machine or a configured host.
 
     Loopback names always pass. ``extra_hosts`` entries are exact names,
@@ -374,7 +374,7 @@ def host_allowed(host_header: Optional[str], extra_hosts: Sequence[str]) -> bool
     return False
 
 
-def origin_allowed(origin: str, host_header: Optional[str], base_url: Optional[str]) -> bool:
+def origin_allowed(origin: str, host_header: str | None, base_url: str | None) -> bool:
     """True when an ``Origin`` header refers to this server.
 
     The origin must match the request's ``Host`` header, or the public

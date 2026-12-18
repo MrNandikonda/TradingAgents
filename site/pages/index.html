@@ -1,0 +1,414 @@
+---
+title: Counterthesis: self-hosted multi-agent stock research
+description: A committee of AI analysts researches one stock, argues bull against bear and files a memo. Self-hosted research software, not investment advice.
+jsonld: software
+fonts: [mono-latin-500-normal]
+---
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-main">
+      <p class="label hero-kicker">Self-hosted research software <span class="mono">v{{ product.version }}</span></p>
+      <h1 class="hero-title">{{ product.tagline_marked }}</h1>
+      <p class="hero-lede">{{ product.name }} puts a committee of AI analysts on one stock. They gather the evidence, a bull and a bear argue it out, a risk team picks at the plan, and a portfolio manager files a memo that says which case survived.</p>
+      <p class="hero-lede">Then it keeps score. Every past verdict is graded against what the price did next, and the misses stay on the record.</p>
+      <div class="actions">
+        <a class="button button-primary button-large" href="{{ root }}demo/">Open the live demo</a>
+        <a class="button button-large" href="{{ root }}docs/index.html">Run it yourself</a>
+        <a class="actions-link" href="{{ repo_url }}">Source on GitHub</a>
+      </div>
+      <p class="hero-note">The demo runs on three fictional companies and simulated prices. It needs no API key and no account.</p>
+    </div>
+    <aside class="hero-brief" aria-labelledby="brief-title">
+      <h2 class="label" id="brief-title">In brief</h2>
+      <dl class="ledger">
+        <div><dt>What</dt><dd>A web app you host yourself: a Python server, a browser UI and a SQLite database on your disk. There is a Docker image.</dd></div>
+        <div><dt>Engine</dt><dd>Built on the open-source TradingAgents v0.7.1 framework. Independent: not affiliated with, sponsored by or endorsed by Tauric Research.</dd></div>
+        <div><dt>Models</dt><dd>Yours. Use your own key with the provider you choose, or run local models through Ollama.</dd></div>
+        <div><dt>Price</dt><dd>The core is free under <span class="nowrap">Apache-2.0</span>. The track record and the automation are Pro: one payment, with a {{ pricing.trial_days }}-day trial built in.</dd></div>
+        <div><dt>Not</dt><dd>Investment advice, a trading bot, or a promise that it works.</dd></div>
+      </dl>
+    </aside>
+  </div>
+</section>
+
+<div class="wrap">
+  <figure class="exhibit exhibit-specimen" id="specimen">
+    <figcaption class="exhibit-cap">
+      <span class="exhibit-no mono">Exhibit A</span>
+      <span class="exhibit-title">A filed memo, as the app shows it.</span>
+      <span class="exhibit-note">Sample data. Northwind Robotics is a fictional company and its share prices are simulated.</span>
+    </figcaption>
+    <div class="specimen">
+      <div class="sp-strip">
+        <span class="sp-marks" aria-hidden="true">
+          <span><i class="mark is-filed"></i><i class="mark is-filed"></i><i class="mark is-filed"></i><i class="mark is-filed"></i></span>
+          <span><i class="mark is-filed"></i><i class="mark is-filed"></i><i class="mark is-filed"></i></span>
+          <span><i class="mark is-filed"></i></span>
+          <span><i class="mark is-filed"></i><i class="mark is-filed"></i><i class="mark is-filed"></i></span>
+          <span><i class="mark is-filed"></i></span>
+        </span>
+        <span class="sp-count mono">12<span aria-hidden="true">/</span><span class="visually-hidden"> of </span>12<span class="visually-hidden"> agents filed.</span></span>
+        <span class="sp-line">All teams have filed.</span>
+      </div>
+
+      <div class="sp-head">
+        <p class="sp-kicker"><span class="label">Decision memo</span> <span class="tag">Sample</span></p>
+        <p class="sp-name"><span class="sp-ticker mono">NWR.DEMO</span> <span class="sp-company">Northwind Robotics (fictional)</span></p>
+      </div>
+
+      <div class="sp-verdict">
+        <div class="verdict">
+          <p class="label">Debate verdict</p>
+          <p class="verdict-word">Lean bull</p>
+          <p class="verdict-long">Bull case leads</p>
+          <ol class="ruler" aria-label="The verdict scale, from Strong bear to Strong bull">
+            <li class="ruler-step"><span class="ruler-tick" aria-hidden="true"></span><span class="ruler-label">Strong bear</span></li>
+            <li class="ruler-step"><span class="ruler-tick" aria-hidden="true"></span><span class="ruler-label">Lean bear</span></li>
+            <li class="ruler-step"><span class="ruler-tick" aria-hidden="true"></span><span class="ruler-label">Even</span></li>
+            <li class="ruler-step is-on" aria-current="true"><span class="ruler-tick" aria-hidden="true"></span><span class="ruler-label">Lean bull</span></li>
+            <li class="ruler-step"><span class="ruler-tick" aria-hidden="true"></span><span class="ruler-label">Strong bull</span></li>
+          </ol>
+        </div>
+        <div class="sp-side">
+          <p class="sp-notice">Generated by AI models. Not investment advice. Sample run: the company is fictional and the prices are simulated.</p>
+          <dl class="facts">
+            <div><dt class="label">Analysis date</dt><dd class="mono">2026-11-12</dd></div>
+            <div><dt class="label">Models</dt><dd>None: a recorded sample</dd></div>
+            <div><dt class="label">Analysts</dt><dd>All four analysts</dd></div>
+            <div><dt class="label">Filed</dt><dd class="mono">2026-11-12 16:27</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="sheet">
+        <p class="memo-part-head"><span class="memo-part-numeral mono" aria-hidden="true">II</span><span>Research Team</span></p>
+        <div class="spread">
+          <div class="spread-grid">
+            <div class="spread-head is-bull">
+              <p class="spread-title">Thesis</p>
+              <p class="byline">Bull Researcher · Bull Case</p>
+            </div>
+            <div class="spread-head is-bear">
+              <p class="spread-title">Counterthesis</p>
+              <p class="byline">Bear Researcher · Bear Case</p>
+            </div>
+            <p class="round-mark"><span>Round 1</span></p>
+            <div class="turn is-bull">
+              <p class="turn-label">Thesis, round 1</p>
+              <p class="memo-text">The bear case treats one customer's calendar as a verdict on the business. Look at what the evidence says. Backlog is $1,460M, up 31%, which is more than a year of revenue already ordered. Recurring software and service revenue grew 38% and is now 31% of sales, and every robot shipped adds a subscription that renews at 96%.</p>
+            </div>
+            <div class="turn is-bear">
+              <p class="turn-label">Counterthesis, round 1</p>
+              <p class="memo-text">The bull is describing a good company. I am asked whether it is a good holding at $146.32, which is 43 times trailing earnings. Three facts argue for caution. One customer is 21% of revenue and has just shown that it sets the timetable: $45M left a single quarter because that customer changed its schedule.</p>
+            </div>
+          </div>
+        </div>
+        <div class="sp-ruling">
+          <p class="spread-title">Research Manager Verdict</p>
+          <p class="byline">Research Manager</p>
+          <p class="memo-text">The bull has the stronger evidence and the bear has the better sense of timing. Backlog up 31%, recurring revenue up 38% and net cash of $362M are facts about the business. The re-phased deliveries are a fact about one quarter.</p>
+        </div>
+        <p class="sp-cut">Excerpts from one sample memo. The whole memo has twelve sections and a second round of debate. It is in the demo.</p>
+      </div>
+
+      <div class="tape">
+        <p class="label tape-title">Tape</p>
+        <div class="tape-log mono">
+          <p class="tape-line is-tool"><span class="tape-time">16:26:34</span><span class="tape-tag">TOOL</span><span class="tape-text"><b>get_income_statement</b> freq=quarterly curr_date=2026-11-12</span></p>
+          <p class="tape-line is-result"><span class="tape-time">16:26:35</span><span class="tape-tag">RESULT</span><span class="tape-text"><b>Fundamentals Analyst</b> Revenue $1,284M; gross profit $533M; operating income $190M; net income $161M.</span></p>
+          <p class="tape-line is-filed"><span class="tape-time">16:26:52</span><span class="tape-tag">FILED</span><span class="tape-text"><b>Bull Case</b> Bull Researcher · 1,570 characters</span></p>
+          <p class="tape-line is-status"><span class="tape-time">16:27:05</span><span class="tape-tag">STATUS</span><span class="tape-text"><b>Research Manager</b> filed</span></p>
+          <p class="tape-line is-rating"><span class="tape-time">16:27:21</span><span class="tape-tag">RATING</span><span class="tape-text"><b>Lean bull</b></span></p>
+        </div>
+      </div>
+    </div>
+  </figure>
+</div>
+
+<section class="part" id="how" aria-labelledby="how-title">
+  <div class="wrap part-grid">
+    <header class="part-head">
+      <p class="part-no mono" aria-hidden="true">01</p>
+      <h2 class="part-title" id="how-title">How a run works</h2>
+      <p class="part-lede">You give it a ticker and an analysis date, and you pick the models. Five teams then work in a fixed order, and you watch them do it.</p>
+    </header>
+    <div class="part-body">
+      <figure class="exhibit">
+        <figcaption class="exhibit-cap">
+          <span class="exhibit-no mono">Exhibit B</span>
+          <span class="exhibit-title">The docket, part of the way through a run.</span>
+          <span class="exhibit-note">Research Team: Bull Researcher and Bear Researcher in session, round 2.</span>
+        </figcaption>
+        <ol class="docket">
+          <li class="docket-team">
+            <div class="docket-card">
+              <p class="docket-head"><span class="docket-numeral mono" aria-hidden="true">I</span><span class="docket-name">Analyst Team</span><span class="docket-count mono">3<span aria-hidden="true">/</span><span class="visually-hidden"> of </span>3<span class="visually-hidden"> filed</span></span></p>
+              <ul class="docket-agents is-parallel">
+                <li><i class="mark is-filed" aria-hidden="true"></i>Market</li>
+                <li><i class="mark is-filed" aria-hidden="true"></i>News</li>
+                <li><i class="mark is-filed" aria-hidden="true"></i>Fundamentals</li>
+              </ul>
+            </div>
+            <p class="docket-what">Three analysts work at the same time: market and technicals, news and macro, and fundamentals from filings and statements. Each fetches its own data and files a report. A fourth, Sentiment, reads public Reddit and StockTwits posts. It is off by default.</p>
+          </li>
+          <li class="docket-team">
+            <div class="docket-card">
+              <p class="docket-head"><span class="docket-numeral mono" aria-hidden="true">II</span><span class="docket-name">Research Team</span><span class="docket-count mono">0<span aria-hidden="true">/</span><span class="visually-hidden"> of </span>3<span class="visually-hidden"> filed</span></span></p>
+              <ul class="docket-agents">
+                <li><i class="mark is-session" aria-hidden="true"></i>Bull Researcher<span class="docket-state mono is-session">in session</span></li>
+                <li><i class="mark is-session" aria-hidden="true"></i>Bear Researcher<span class="docket-state mono is-session">in session</span></li>
+                <li class="is-pending"><i class="mark" aria-hidden="true"></i>Research Manager<span class="docket-state mono">pending</span></li>
+              </ul>
+            </div>
+            <p class="docket-what">The Bull Researcher argues for the stock and the Bear Researcher argues against it, each answering the other, for the number of rounds you set: one to five. Then the Research Manager rules on the debate.</p>
+          </li>
+          <li class="docket-team is-pending">
+            <div class="docket-card">
+              <p class="docket-head"><span class="docket-numeral mono" aria-hidden="true">III</span><span class="docket-name">Trading Team</span></p>
+              <ul class="docket-agents">
+                <li class="is-pending"><i class="mark" aria-hidden="true"></i>Trader<span class="docket-state mono">pending</span></li>
+              </ul>
+            </div>
+            <p class="docket-what">The Trader turns the ruling into a plan.</p>
+          </li>
+          <li class="docket-team is-pending">
+            <div class="docket-card">
+              <p class="docket-head"><span class="docket-numeral mono" aria-hidden="true">IV</span><span class="docket-name">Risk Management</span><span class="docket-count mono">0<span aria-hidden="true">/</span><span class="visually-hidden"> of </span>3<span class="visually-hidden"> filed</span></span></p>
+              <ul class="docket-agents">
+                <li class="is-pending"><i class="mark" aria-hidden="true"></i>Aggressive Analyst<span class="docket-state mono">pending</span></li>
+                <li class="is-pending"><i class="mark" aria-hidden="true"></i>Conservative Analyst<span class="docket-state mono">pending</span></li>
+                <li class="is-pending"><i class="mark" aria-hidden="true"></i>Neutral Analyst<span class="docket-state mono">pending</span></li>
+              </ul>
+            </div>
+            <p class="docket-what">Three risk analysts, one aggressive, one conservative and one neutral, argue over the plan.</p>
+          </li>
+          <li class="docket-team is-pending">
+            <div class="docket-card">
+              <p class="docket-head"><span class="docket-numeral mono" aria-hidden="true">V</span><span class="docket-name">Portfolio Management</span></p>
+              <ul class="docket-agents">
+                <li class="is-pending"><i class="mark" aria-hidden="true"></i>Portfolio Manager<span class="docket-state mono">pending</span></li>
+              </ul>
+            </div>
+            <p class="docket-what">The Portfolio Manager reads all of it and files the final memo, with a verdict on a five-step scale.</p>
+          </li>
+        </ol>
+        <p class="docket-key mono" aria-hidden="true">
+          <span><i class="mark"></i>pending</span>
+          <span><i class="mark is-session is-still"></i>in session</span>
+          <span><i class="mark is-filed"></i>filed</span>
+        </p>
+      </figure>
+
+      <dl class="ledger ledger-wide">
+        <div><dt>It takes</dt><dd>Minutes, not seconds. The tape shows every model message and tool call as it happens, and you can cancel.</dd></div>
+        <div><dt>It costs</dt><dd>Tokens on your own provider account. How much depends on the models and the depth you choose. The app shows an estimate before the run and the actual usage after it, and you can set a budget cap per run.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="memo" aria-labelledby="memo-title">
+  <div class="wrap part-grid">
+    <header class="part-head">
+      <p class="part-no mono" aria-hidden="true">02</p>
+      <h2 class="part-title" id="memo-title">The memo</h2>
+      <p class="part-lede">What comes out is a document you can read, print and disagree with. It is typeset like a research note, and every part is signed by the agent that wrote it.</p>
+    </header>
+    <div class="part-body">
+      <dl class="ledger ledger-wide">
+        <div><dt>The verdict</dt><dd>One step on a five-step scale: Strong bear, Lean bear, Even, Lean bull or Strong bull. When the Portfolio Manager does not commit, the memo says No verdict. A setting switches the wording to analyst terms (Buy, Overweight, Hold, Underweight, Sell). The text of a memo is written by the models and may use those terms either way.</dd></div>
+        <div><dt>The sections</dt><dd>Up to twelve, each under the name of the agent that filed it: the analysts' reports, the Bull Case and the Bear Case round by round, the Research Manager Verdict, the Trader Plan, the three Risk Desk positions and the Portfolio Manager Decision.</dd></div>
+        <div><dt>The spread</dt><dd>The debate is set in facing columns, Thesis on one side and Counterthesis on the other, so you read each argument next to its answer.</dd></div>
+        <div><dt>The tape</dt><dd>Every model message and tool call, timestamped and kept with the run, so you can check what the agents were given.</dd></div>
+        <div><dt>The marker</dt><dd>Every memo, export and notification says it was generated by AI and carries the disclaimer.</dd></div>
+        <div><dt>Ways out</dt><dd>Print it, or export Markdown or JSON. Pro adds a self-contained HTML file.</dd></div>
+        <div><dt>History</dt><dd>Every run is saved on your own disk. Search, filter, pin, and add your own notes.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="nots" id="limits" aria-labelledby="limits-title">
+  <div class="wrap part-grid">
+    <header class="part-head">
+      <p class="part-no mono" aria-hidden="true">03</p>
+      <h2 class="part-title" id="limits-title">What it is not</h2>
+      <p class="part-lede">Six things to know before you install it.</p>
+    </header>
+    <div class="part-body">
+      <ol class="nots-list">
+        <li><h3>Not investment advice.</h3><p>It is research software, and what it writes is a model's opinion about a ticker in general. It does not know what you own, what you want or how much risk you can carry, and it never asks.</p></li>
+        <li><h3>Not a trading bot.</h3><p>There is no broker connection and it cannot place an order. Futures symbols are refused.</p></li>
+        <li><h3>Not real time.</h3><p>Market data is delayed, and the coverage of company filings is centred on the United States.</p></li>
+        <li><h3>Not free to run.</h3><p>A run takes minutes and costs tokens on your own provider account. How much depends on the models and the depth you choose.</p></li>
+        <li><h3>Not always right, and not always consistent.</h3><p>Models can be wrong and can invent facts. Two runs on the same ticker can disagree. For a date in the past, the models may already know what happened next.</p></li>
+        <li><h3>Not a promise that it works.</h3><p>Nobody knows whether this kind of system has predictive skill. That is exactly why the app keeps score.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="part part-after-band" id="score" aria-labelledby="score-title">
+  <div class="wrap part-grid">
+    <header class="part-head">
+      <p class="part-no mono" aria-hidden="true">04</p>
+      <h2 class="part-title" id="score-title">It keeps score</h2>
+      <p class="part-lede">The track record grades each past verdict against what the price did next. It is a method you can read, not a number we advertise.</p>
+      <p class="part-tag"><span class="tag">Pro</span></p>
+    </header>
+    <div class="part-body">
+      <figure class="exhibit">
+        <figcaption class="exhibit-cap">
+          <span class="exhibit-no mono">Exhibit C</span>
+          <span class="exhibit-title">How one call is graded.</span>
+        </figcaption>
+        <div class="grading" aria-hidden="true">
+          <div class="grading-names">
+            <span>&nbsp;</span>
+            <span>The verdict</span>
+            <span>The stock</span>
+            <span>The benchmark</span>
+          </div>
+          <div class="grading-plot">
+            <i class="grading-guide at-date"></i><i class="grading-guide at-entry"></i><i class="grading-guide at-exit"></i>
+            <div class="grading-line is-axis"><b class="at-date">1<span> Analysis date</span></b><b class="at-entry">2<span> Entry</span></b><b class="at-exit">3<span> Exit</span></b></div>
+            <div class="grading-line"><i class="grading-point is-filed at-date"></i></div>
+            <div class="grading-line is-stock"><i class="grading-bar"></i><i class="grading-point at-entry"></i><i class="grading-point at-exit"></i></div>
+            <div class="grading-line is-bench"><i class="grading-bar"></i><i class="grading-point at-entry"></i><i class="grading-point at-exit"></i></div>
+          </div>
+        </div>
+        <ol class="grading-key">
+          <li><span class="grading-no mono">1</span><span><b>Analysis date.</b> The memo is filed with a verdict.</span></li>
+          <li><span class="grading-no mono">2</span><span><b>Entry.</b> The first close after the analysis date.</span></li>
+          <li><span class="grading-no mono">3</span><span><b>Exit.</b> The close 1, 5, 20 or 60 trading sessions later. You choose the horizon.</span></li>
+        </ol>
+        <p class="grading-rule">From entry to exit, the stock's move is compared with its benchmark's move over the same dates. The benchmark is SPY for US tickers and the local index for tickers with an exchange suffix.</p>
+        <div class="table-scroll">
+          <table class="table grade-table">
+            <thead>
+              <tr><th scope="col">The verdict was</th><th scope="col">Against the benchmark, the stock</th><th scope="col">Graded</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Strong bull or Lean bull</th><td>did better</td><td><span class="grade is-hit">Hit</span></td></tr>
+              <tr><th scope="row">Strong bull or Lean bull</th><td>did worse</td><td><span class="grade is-miss">Miss</span></td></tr>
+              <tr><th scope="row">Strong bear or Lean bear</th><td>did worse</td><td><span class="grade is-hit">Hit</span></td></tr>
+              <tr><th scope="row">Strong bear or Lean bear</th><td>did better</td><td><span class="grade is-miss">Miss</span></td></tr>
+              <tr><th scope="row">Even</th><td>either</td><td><span class="grade">Neutral</span>: listed, not counted</td></tr>
+              <tr><th scope="row">No verdict</th><td>either</td><td>Left out</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <dl class="ledger ledger-wide">
+        <div><dt>Misses stay</dt><dd>Every call is listed, hit or miss, and the list exports as CSV.</dd></div>
+        <div><dt>Small samples</dt><dd>The hit rate comes with a 95% Wilson interval. Below 10 scored directional calls the app withholds the rate: a rate over a handful of calls is noise.</dd></div>
+        <div><dt>The coin flip</dt><dd>The interval is compared with a coin flip. If it contains 50%, the app says the record cannot be told apart from chance.</dd></div>
+        <div><dt>No hindsight</dt><dd>Back-dated runs are kept out of the record. They measure what the model already knew, not foresight.</dd></div>
+        <div><dt>No trades</dt><dd>Every figure is a hypothetical result. The app compares verdicts with prices. It never buys or sells anything.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="yours" aria-labelledby="yours-title">
+  <div class="wrap part-grid">
+    <header class="part-head">
+      <p class="part-no mono" aria-hidden="true">05</p>
+      <h2 class="part-title" id="yours-title">Yours to run</h2>
+      <p class="part-lede">It runs on your machine, with your keys, and it keeps its data on your disk.</p>
+    </header>
+    <div class="part-body">
+      <dl class="ledger ledger-wide">
+        <div><dt>Your machine</dt><dd>A Python server and a browser UI. Start it with Docker or with Python. There is no account to create.</dd></div>
+        <div><dt>Your keys</dt><dd>You bring a key for the model provider you choose, and the app stores it encrypted on your machine. Local models through Ollama need no key.</dd></div>
+        <div><dt>Your data</dt><dd>Runs, memos and notes are kept in a SQLite database on your disk.</dd></div>
+        <div><dt>Your models</dt><dd>The providers are the ones the engine supports: OpenAI, Anthropic, Google Gemini, xAI, DeepSeek, OpenRouter, Mistral, Groq, Azure OpenAI, Qwen, GLM, MiniMax, Kimi and NVIDIA NIM, any OpenAI-compatible endpoint, and local models through Ollama.</dd></div>
+      </dl>
+
+      <figure class="exhibit">
+        <figcaption class="exhibit-cap">
+          <span class="exhibit-no mono">Exhibit D</span>
+          <span class="exhibit-title">Data sources: every service the app can contact.</span>
+        </figcaption>
+        <p class="exhibit-lead">{{ notices.NO_TELEMETRY }}</p>
+        {{ notices.contacts_table }}
+        <p class="exhibit-foot">{{ notices.FRED_NOTICE }} What each service receives, and whose terms apply, is in <a href="{{ root }}docs/data-sources.html">the data sources page</a>.</p>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="plans" aria-labelledby="plans-title">
+  <div class="wrap part-grid">
+    <header class="part-head">
+      <p class="part-no mono" aria-hidden="true">06</p>
+      <h2 class="part-title" id="plans-title">Free and Pro</h2>
+      <p class="part-lede">The core is free and open source. Pro is one payment, and its trial is already in the app.</p>
+    </header>
+    <div class="part-body">
+      <figure class="exhibit">
+        <figcaption class="exhibit-cap">
+          <span class="exhibit-no mono">Exhibit E</span>
+          <span class="exhibit-title">What is in each.</span>
+        </figcaption>
+        <div class="table-scroll">
+          <table class="table plan-table">
+            <thead>
+              <tr><th scope="col">&nbsp;</th><th scope="col">Free core <span class="th-note">Apache-2.0</span></th><th scope="col">Pro <span class="th-note">commercial licence</span></th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">Runs on any ticker, with your own models and keys</th><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td></tr>
+              <tr><th scope="row">The live run screen: docket, spread, tape, usage and cost meter</th><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td></tr>
+              <tr><th scope="row">The memo, with Markdown and JSON export and print</th><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td></tr>
+              <tr><th scope="row">History: search, filter, pin, notes</th><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td></tr>
+              <tr><th scope="row">The sample workspace</th><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td></tr>
+              <tr><th scope="row">Track record</th><td><span class="no-mark" aria-hidden="true">&ndash;</span><span class="visually-hidden">Not included</span></td><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td></tr>
+              <tr><th scope="row">Watchlists with schedules, such as every weekday morning</th><td><span class="no-mark" aria-hidden="true">&ndash;</span><span class="visually-hidden">Not included</span></td><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td></tr>
+              <tr><th scope="row">Batch runs</th><td><span class="no-mark" aria-hidden="true">&ndash;</span><span class="visually-hidden">Not included</span></td><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td></tr>
+              <tr><th scope="row">Self-contained HTML memo export</th><td><span class="no-mark" aria-hidden="true">&ndash;</span><span class="visually-hidden">Not included</span></td><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td></tr>
+              <tr><th scope="row">API tokens for scripting</th><td><span class="no-mark" aria-hidden="true">&ndash;</span><span class="visually-hidden">Not included</span></td><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td></tr>
+              <tr><th scope="row">Signed webhooks to your own Slack, Discord or any HTTPS endpoint</th><td><span class="no-mark" aria-hidden="true">&ndash;</span><span class="visually-hidden">Not included</span></td><td><i class="mark is-filed" aria-hidden="true"></i><span class="visually-hidden">Included</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </figure>
+
+      <dl class="ledger ledger-wide">
+        <div><dt>The trial</dt><dd>Everything in Pro runs for {{ pricing.trial_days }} days from a fresh install. No sign-up and no card. When the trial ends, the Pro features lock. The free core and all your data stay.</dd></div>
+        <div><dt>The licence</dt><dd>A perpetual licence with 12 months of updates. You pay once, and every version released in those {{ pricing.updates_months }} months is yours to keep using.</dd></div>
+        <div><dt>The price</dt><dd>{{ pricing.summary }} <a href="{{ root }}pricing.html">Pricing and licence terms</a>.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="open-source" aria-labelledby="open-title">
+  <div class="wrap part-grid">
+    <header class="part-head">
+      <p class="part-no mono" aria-hidden="true">07</p>
+      <h2 class="part-title" id="open-title">Built on open source</h2>
+      <p class="part-lede">{{ product.name }} is the room around the committee. The committee itself is someone else's open-source work.</p>
+    </header>
+    <div class="part-body prose-plain">
+      <p>The agents and the order they work in come from <a href="https://github.com/TauricResearch/TradingAgents">TradingAgents</a>, an <span class="nowrap">Apache-2.0</span> Python framework by Tauric Research. {{ product.name }} is built on the open-source TradingAgents v0.7.1 framework and adds the browser app around it: the live run screen, the typeset memo, the saved history and, in Pro, the track record and the automation.</p>
+      <p>{{ notices.NOT_AFFILIATED }}</p>
+      <p>You do not need {{ product.name }} to use the engine. TradingAgents is free, and so are other tools built on it. If a terminal is enough for you, or another front end suits you better, use that. <a href="{{ root }}guides/index.html">The guides</a> cover the alternatives we know of.</p>
+      <p class="aside">Why v0.7.1: the upstream project's main branch has since become a different product, a TypeScript terminal agent (v1.0.0, 24 Nov 2026). The Python line stays available upstream as the 0.7.x branch. Checked 18 Dec 2026.</p>
+    </div>
+  </div>
+</section>
+
+<section class="closing" aria-labelledby="closing-title">
+  <div class="wrap closing-grid">
+    <h2 class="closing-title" id="closing-title">Read a memo before you decide anything.</h2>
+    <div class="closing-body">
+      <p>The demo has three fictional companies, a saved history and no sign-up. If the app earns a place on your machine after that, the core is free.</p>
+      <div class="actions">
+        <a class="button button-primary button-large" href="{{ root }}demo/">Open the live demo</a>
+        <a class="button button-large" href="{{ root }}docs/index.html">Run it yourself</a>
+        <a class="actions-link" href="{{ repo_url }}">Source on GitHub</a>
+      </div>
+    </div>
+  </div>
+</section>

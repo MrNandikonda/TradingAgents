@@ -10,8 +10,8 @@ from __future__ import annotations
 
 import hashlib
 import logging
-from datetime import date, datetime, timedelta, timezone
-from typing import Any, Optional
+from datetime import UTC, date, datetime, timedelta
+from typing import Any
 
 from counterthesis.contracts import (
     ANALYST_SECTION,
@@ -26,6 +26,7 @@ from counterthesis.run_events import clean_event
 from counterthesis.run_request import build_run_request
 from counterthesis.run_store import TIME_FORMAT, RunStore, is_backdated
 from counterthesis.settings_store import SettingsStore
+from counterthesis.symbols import SymbolRules
 
 logger = logging.getLogger(__name__)
 
@@ -39,7 +40,12 @@ def seed_run_id(index: int) -> str:
 
 
 def seed_demo_history(
-    store: RunStore, settings: SettingsStore, engine: EnginePort, *, today: Optional[date] = None
+    store: RunStore,
+    settings: SettingsStore,
+    engine: EnginePort,
+    symbols: SymbolRules,
+    *,
+    today: date | None = None,
 ) -> int:
     """Insert the sample runs that are not stored yet. Returns how many were added."""
     today = today or utc_today()
@@ -57,6 +63,7 @@ def seed_demo_history(
                 },
                 settings,
                 engine,
+                symbols,
                 today=today,
             )
         except ValidationError as exc:
@@ -89,5 +96,5 @@ def _created_at(value: Any, trade_date: str) -> datetime:
         except ValueError:
             parsed = None
         if parsed is not None:
-            return (parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)).astimezone(timezone.utc)
+            return (parsed if parsed.tzinfo else parsed.replace(tzinfo=UTC)).astimezone(UTC)
     return datetime.fromisoformat(f"{trade_date}T21:00:00+00:00")

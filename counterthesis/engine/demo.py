@@ -44,7 +44,7 @@ from counterthesis.contracts import (
 from counterthesis.engine import demo_market
 from counterthesis.engine.demo_data import COMPANIES
 from counterthesis.engine.demo_report import FICTIONAL_MARK, SampleAnalysis, build_analysis
-from counterthesis.engine.runconfig import INVALID_REQUEST
+from counterthesis.engine.runconfig import INVALID_REQUEST, trade_day
 from counterthesis.engine.translate import clip, render_rounds
 from counterthesis.engine.usage import StatsReporter
 
@@ -358,10 +358,7 @@ def _subject(req: RunRequest) -> Tuple[str, date]:
             "data_unavailable",
             f"{ticker or 'This ticker'} is not a sample ticker. Sample runs are available for: {known}.",
         )
-    try:
-        trade_date = date.fromisoformat(req.trade_date)
-    except (TypeError, ValueError):
-        raise EngineError(INVALID_REQUEST, "The analysis date must be a date in the form YYYY-MM-DD.") from None
+    trade_date = trade_day(req)
     first = demo_market.first_analysis_day()
     if not first <= trade_date <= demo_market.LAST_DAY:
         raise EngineError(

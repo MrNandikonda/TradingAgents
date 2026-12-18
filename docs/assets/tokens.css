@@ -1,0 +1,231 @@
+/* Counterthesis design tokens. Shared by the app (counterthesis/web) and the
+   marketing site (docs/assets). Edit here, then copy to docs/assets/tokens.css.
+
+   Direction: an investment-committee room. The memo is typeset like a research
+   note (Plex Serif), the controls are quiet desk furniture (Plex Sans), and
+   everything the agents say or measure is set in the tape face (Plex Mono).
+   Cobalt is the only brand accent. Green, red and ochre are reserved for
+   bull, bear and hold meaning and never used as decoration. */
+
+@font-face { font-family: "Plex Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plex Sans"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plex Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plex Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plex Serif"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/ibm-plex-serif-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Plex Serif"; font-weight: 400; font-style: italic; font-display: swap; src: url("fonts/ibm-plex-serif-latin-400-italic.woff2") format("woff2"); }
+@font-face { font-family: "Plex Serif"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/ibm-plex-serif-latin-600-normal.woff2") format("woff2"); }
+
+:root {
+  color-scheme: light;
+
+  /* Type */
+  --font-ui: "Plex Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-memo: "Plex Serif", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-tape: "Plex Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --text-xs: 0.75rem;    /* 12 */
+  --text-sm: 0.8125rem;  /* 13 */
+  --text-md: 0.9375rem;  /* 15 */
+  --text-lg: 1.125rem;   /* 18 */
+  --text-xl: 1.375rem;   /* 22 */
+  --text-2xl: 1.75rem;   /* 28 */
+  --text-3xl: 2.5rem;    /* 40 */
+  --text-4xl: 3.5rem;    /* 56: the rating at the head of a memo */
+  --leading-tight: 1.2;
+  --leading-body: 1.55;
+  --measure: 68ch;
+
+  /* Space and shape */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 72px;
+  --radius-control: 4px;
+  --radius-panel: 8px;
+  --rule: 1px;
+  --rule-strong: 2px;
+
+  /* App furniture (added for counterthesis/web; all theme-independent) */
+  --space-0: 2px;
+  --text-memo: 1.0625rem;  /* 17: memo body */
+  --leading-memo: 1.62;
+  --leading-tape: 1.5;
+  --tracking-label: 0.06em;
+  --measure-column: 46ch;  /* one voice of a spread */
+  --page-max: 1320px;
+  --rail-w: 272px;
+  --header-h: 56px;
+  --control-h: 36px;
+  --control-h-sm: 28px;
+  --control-h-touch: 44px;    /* the same controls under a finger (pointer: coarse) */
+  --control-h-sm-touch: 36px;
+  --target-min: 24px;      /* WCAG 2.2 minimum pointer target */
+  --icon: 16px;
+  --mark: 12px;            /* docket and rating marks */
+  --focus-ring: 2px;
+  --focus-offset: 2px;
+  --tape-h: min(20vh, calc(8 * var(--text-xs) * var(--leading-tape))); /* the tape, docked: eight lines */
+  --tape-h-filed: min(60vh, 30rem); /* the tape of a finished run */
+  --ruler-w: 32rem;        /* the rating ruler */
+  --scroll-h: 16rem;       /* a list that scrolls in place */
+  --chart-h: 196px;
+  --motion-fast: 120ms;
+  --motion-base: 240ms;
+  --motion-pulse: 2400ms;  /* agents in session */
+  --ease-settle: cubic-bezier(0.2, 0, 0, 1);
+  --z-sticky: 10;
+  --z-dock: 20;
+  --z-header: 30;
+  --z-toast: 40;
+  --leading-snug: 1.4;
+  --tracking-tight: -0.01em;
+  --measure-note: 60ch;    /* short explanatory text */
+  --form-w: 31rem;         /* the composer column */
+  --toast-w: 26rem;
+  --dialog-w-wide: 40rem;  /* a dialog that holds text to read */
+  --dialog-w: 30rem;
+  --login-w: 24rem;
+  --footer-h: 0px;         /* set by the shell when the footer is sticky */
+  --dock-h: 0px;           /* set by the tape while it is docked */
+  --page-pad: var(--space-5);
+
+  /* Light palette: cool paper, ink, cobalt */
+  --bg: #f1f3f7;
+  --surface: #ffffff;
+  --surface-2: #e8ebf2;
+  --line: #d2d7e2;
+  --line-strong: #aab2c4;
+  --ink: #131926;
+  --ink-2: #4c566b;
+  --ink-3: #6f7a90;
+  --accent: #2446c8;
+  --accent-hover: #1b37a3;
+  --accent-ink: #ffffff;
+  --accent-soft: #e2e8fb;
+  --focus: #2446c8;
+
+  /* Meaning. Never decorative. */
+  --bull: #0b7a4b;
+  --bull-soft: #dcf2e7;
+  --bear: #bd3328;
+  --bear-soft: #fbe3e0;
+  --hold: #7d5f0a;
+  --hold-soft: #f5ebc9;
+  --overweight: #2c8a63;
+  --underweight: #b25a1f;
+  --info: #2446c8;
+  --shadow-panel: 0 1px 2px rgba(19, 25, 38, 0.06), 0 8px 24px rgba(19, 25, 38, 0.06);
+
+  /* Added for counterthesis/web. --control-border and --mark-idle clear 3:1
+     against --bg and --surface (WCAG 1.4.11); --chart-series is validated as
+     a single chart series on --bg and --surface. */
+  --control-border: #6f7a90;
+  --mark-idle: #6f7a90;
+  --chart-series: #2446c8;
+  --scrim: rgba(19, 25, 38, 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0c1016;
+    --surface: #131922;
+    --surface-2: #1a2230;
+    --line: #283244;
+    --line-strong: #3d4a61;
+    --ink: #e8ecf3;
+    --ink-2: #a6b0c2;
+    --ink-3: #7b8699;
+    --accent: #8aa4ff;
+    --accent-hover: #a7baff;
+    --accent-ink: #0c1016;
+    --accent-soft: #1a2548;
+    --focus: #8aa4ff;
+    --bull: #3ccb8e;
+    --bull-soft: #10301f;
+    --bear: #ff7b6f;
+    --bear-soft: #3a1917;
+    --hold: #e2bc55;
+    --hold-soft: #33280e;
+    --overweight: #7fdcb0;
+    --underweight: #f29a5c;
+    --info: #8aa4ff;
+    --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+    --control-border: #7b8699;
+    --mark-idle: #7b8699;
+    --chart-series: #7b97f5;
+    --scrim: rgba(0, 0, 0, 0.62);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c1016;
+  --surface: #131922;
+  --surface-2: #1a2230;
+  --line: #283244;
+  --line-strong: #3d4a61;
+  --ink: #e8ecf3;
+  --ink-2: #a6b0c2;
+  --ink-3: #7b8699;
+  --accent: #8aa4ff;
+  --accent-hover: #a7baff;
+  --accent-ink: #0c1016;
+  --accent-soft: #1a2548;
+  --focus: #8aa4ff;
+  --bull: #3ccb8e;
+  --bull-soft: #10301f;
+  --bear: #ff7b6f;
+  --bear-soft: #3a1917;
+  --hold: #e2bc55;
+  --hold-soft: #33280e;
+  --overweight: #7fdcb0;
+  --underweight: #f29a5c;
+  --info: #8aa4ff;
+  --shadow-panel: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --control-border: #7b8699;
+  --mark-idle: #7b8699;
+  --chart-series: #7b97f5;
+  --scrim: rgba(0, 0, 0, 0.62);
+}
+
+/* Paper is always light: a memo printed from the dark theme uses the light
+   palette (ink on white), whatever the screen theme is. */
+@media print {
+  :root,
+  :root[data-theme="dark"],
+  :root:not([data-theme="light"]) {
+    color-scheme: light;
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #f1f3f7;
+    --line: #c3c9d6;
+    --line-strong: #8d96aa;
+    --ink: #131926;
+    --ink-2: #4c566b;
+    --ink-3: #6f7a90;
+    --accent: #2446c8;
+    --accent-hover: #1b37a3;
+    --accent-ink: #ffffff;
+    --accent-soft: #e2e8fb;
+    --focus: #2446c8;
+    --bull: #0b7a4b;
+    --bull-soft: #dcf2e7;
+    --bear: #bd3328;
+    --bear-soft: #fbe3e0;
+    --hold: #7d5f0a;
+    --hold-soft: #f5ebc9;
+    --overweight: #2c8a63;
+    --underweight: #b25a1f;
+    --info: #2446c8;
+    --control-border: #6f7a90;
+    --mark-idle: #6f7a90;
+    --chart-series: #2446c8;
+    --scrim: transparent;
+    --shadow-panel: none;
+  }
+}

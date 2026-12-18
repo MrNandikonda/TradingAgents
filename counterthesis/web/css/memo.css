@@ -97,6 +97,16 @@
   font-size: var(--text-sm);
 }
 
+/* The run's own report disclaimer (API.md): what wrote the memo, when, from
+   which data, and what it is not. Small, but in full and always printed. */
+.memo > .memo-disclaimer {
+  max-width: var(--measure);
+  margin-top: calc(var(--space-4) * -1);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+}
+
 /* Filings settle into place as they arrive; nothing else moves. */
 .memo.is-live .memo-section,
 .memo.is-live .turn:not(.is-empty) {

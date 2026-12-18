@@ -12,23 +12,22 @@ import subprocess
 import sys
 import threading
 import types
+from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterator, List, Optional
+from typing import Any
 
 import httpx
 import pytest
+from conftest import PROVIDERS, FakeEnginePort
 from fastapi import FastAPI
 
 import counterthesis
-from counterthesis import api as api_module
-from counterthesis import cli, doctor
+from counterthesis import api as api_module, cli, doctor
 from counterthesis.api import events as events_module
 from counterthesis.config import Config
 from counterthesis.db import Database
 from counterthesis.listener import bind_failure, bind_listener, describe_address
 from counterthesis.security import SECURITY_HEADERS, SecretStore
-
-from conftest import PROVIDERS, FakeEnginePort
 
 REPO_ROOT = Path(counterthesis.__file__).resolve().parent.parent
 SECRET = "sk-test-0123456789abcdef"
@@ -51,8 +50,9 @@ def test_the_module_runs_from_the_command_line_without_loading_the_model_stack(t
         "code = main(['version'])\n"
         "from counterthesis.api import create_app\n"
         "app = create_app()\n"
-        "heavy = ('tradingagents', 'langchain', 'langgraph', 'pandas', 'yfinance', 'cli', 'counterthesis.engine')\n"
-        "loaded = sorted(name for name in sys.modules if name.split('.')[0] in heavy or name.startswith(heavy[-1]))\n"
+        "heavy = ('tradingagents', 'langchain', 'langchain_core', 'langgraph', 'pandas', 'yfinance', 'cli')\n"
+        "loaded = sorted(name for name in sys.modules\n"
+        "                if name.split('.')[0] in heavy or (name + '.').startswith('counterthesis.engine.'))\n"
         "print('exit', code, 'loaded', loaded)\n"
     )
     environment = {
@@ -78,7 +78,7 @@ def test_serve_options(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("argv", [[], ["launch"], ["serve", "--port", "eighty"], ["version", "--port", "1"]])
-def test_bad_usage_exits_with_2(argv: List[str], capsys: pytest.CaptureFixture[str]) -> None:
+def test_bad_usage_exits_with_2(argv: list[str], capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as stopped:
         cli.main(argv)
     assert stopped.value.code == 2
@@ -86,7 +86,7 @@ def test_bad_usage_exits_with_2(argv: List[str], capsys: pytest.CaptureFixture[s
 
 
 def test_options_win_over_the_environment(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    seen: List[Config] = []
+    seen: list[Config] = []
     monkeypatch.setattr(cli, "serve", lambda config, open_browser=False: seen.append(config) or 0)
     monkeypatch.setenv("CT_PORT", "8111")
     monkeypatch.setenv("CT_DATA_DIR", str(tmp_path / "from-env"))
@@ -111,7 +111,7 @@ def test_an_unsafe_configuration_is_refused_before_anything_starts(
 # -- what the operator is told ------------------------------------------------
 
 
-def _lines(app: FastAPI, url: str = "http://127.0.0.1:8000") -> List[str]:
+def _lines(app: FastAPI, url: str = "http://127.0.0.1:8000") -> list[str]:
     return [text for _, text in cli.startup_lines(app.state.ctx, url)]
 
 
@@ -164,12 +164,12 @@ def test_startup_says_when_the_engine_is_missing(data_dir: Path, monkeypatch: py
         ({"base_url": "https://research.example.com"}, 8000, "https://research.example.com"),
     ],
 )
-def test_the_address_shown_is_one_a_browser_can_open(tmp_path: Path, settings: Dict[str, Any], port: int, url: str) -> None:
+def test_the_address_shown_is_one_a_browser_can_open(tmp_path: Path, settings: dict[str, Any], port: int, url: str) -> None:
     assert cli.public_url(Config(data_dir=tmp_path, **settings), port) == url
 
 
 def test_logging_setup_silences_request_line_loggers(monkeypatch: pytest.MonkeyPatch) -> None:
-    configured: Dict[str, Any] = {}
+    configured: dict[str, Any] = {}
     monkeypatch.setattr(logging, "basicConfig", lambda **kwargs: configured.update(kwargs))
     for name in cli.QUIET_LOGGERS:
         monkeypatch.setattr(logging.getLogger(name), "level", logging.NOTSET)
@@ -235,7 +235,7 @@ def _used_data_dir(data_dir: Path) -> None:
     database.close()
 
 
-def _doctor(config: Config) -> "tuple[int, str]":
+def _doctor(config: Config) -> tuple[int, str]:
     out = io.StringIO()
     return doctor.run_doctor(config, out), out.getvalue()
 
@@ -250,7 +250,7 @@ def test_doctor_on_a_fresh_install_looks_but_does_not_touch(tmp_path: Path, heal
     assert "[warn] No model provider key is configured." in report
     assert "[ ok ] Sign-in: none. Only this computer can reach the server." in report
     assert "[ ok ] Can listen on 127.0.0.1, port 0." in report
-    assert report.rstrip().endswith("thing(s) worth a look are marked [warn].")
+    assert report.rstrip().endswith("No problems that stop the server. Worth a look: 1 line marked [warn].")
     assert "[FAIL]" not in report
     assert not (tmp_path / "data").exists()
 
@@ -270,14 +270,42 @@ def test_doctor_reports_keys_by_name_and_never_by_value(
     assert {path.name: path.stat().st_mtime_ns for path in data_dir.iterdir()} == before, "doctor changes nothing"
 
 
+def test_doctor_reads_what_a_running_server_has_just_written(data_dir: Path, healthy_engine: None) -> None:
+    _used_data_dir(data_dir)
+    server_side = Database(data_dir / "counterthesis.db")
+    SecretStore.open(server_side, data_dir).set("provider:anthropic", "sk-ant-stored-while-running-01")
+    assert (data_dir / "counterthesis.db-wal").stat().st_size > 0, "the new key is still only in the write-ahead log"
+    files = sorted(path.name for path in data_dir.iterdir())
+    code, report = _doctor(Config(data_dir=data_dir, port=0))
+    assert code == 0 and "Model provider keys: openai (stored), anthropic (stored)." in report
+    assert sorted(path.name for path in data_dir.iterdir()) == files
+    server_side.close()
+
+
 def test_doctor_finds_what_is_broken(data_dir: Path, healthy_engine: None, busy_port: int) -> None:
     _used_data_dir(data_dir)
     (data_dir / "secret.key").unlink()
     code, report = _doctor(Config(data_dir=data_dir, port=busy_port))
     assert code == 1
-    assert f"[FAIL] The encryption key {data_dir / 'secret.key'} is missing, so the 1 stored key(s) cannot be read." in report
+    assert f"[FAIL] The encryption key {data_dir / 'secret.key'} is missing, so the 1 stored key cannot be read." in report
     assert f"[warn] Cannot listen on 127.0.0.1, port {busy_port} right now" in report
-    assert report.rstrip().endswith("1 problem(s) to fix; see the [FAIL] lines above.")
+    assert report.rstrip().endswith("1 problem to fix, marked [FAIL] above.")
+
+
+@pytest.mark.parametrize(
+    ("levels", "code", "ending"),
+    [
+        ((), 0, "Everything looks fine."),
+        (("ok", "warn", "warn"), 0, "No problems that stop the server. Worth a look: 2 lines marked [warn]."),
+        (("fail", "warn", "fail"), 1, "2 problems to fix, marked [FAIL] above."),
+    ],
+)
+def test_doctor_sums_up_in_plain_words(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, levels: tuple[str, ...], code: int, ending: str
+) -> None:
+    monkeypatch.setattr(doctor, "diagnose", lambda config: [doctor.Finding(level, "A finding.") for level in levels])
+    assert _doctor(Config(data_dir=tmp_path))[0] == code
+    assert _doctor(Config(data_dir=tmp_path))[1].rstrip().endswith(ending)
 
 
 def test_doctor_data_directory_checks(tmp_path: Path) -> None:
@@ -358,7 +386,7 @@ def test_doctor_engine_and_sign_in_checks(tmp_path: Path, monkeypatch: pytest.Mo
 
 
 class LiveServer:
-    def __init__(self, server: Any, thread: threading.Thread, exit_codes: List[int], app: FastAPI) -> None:
+    def __init__(self, server: Any, thread: threading.Thread, exit_codes: list[int], app: FastAPI) -> None:
         self.server = server
         self.thread = thread
         self.exit_codes = exit_codes
@@ -380,9 +408,9 @@ def start_server(
     data_dir: Path, fake_engine: FakeEnginePort, monkeypatch: pytest.MonkeyPatch, wait_until: Callable[..., None]
 ) -> Iterator[Callable[..., LiveServer]]:
     """Run ``cli.serve`` on a free loopback port in a thread, with the fake engine behind it."""
-    servers: List[Any] = []
-    apps: List[FastAPI] = []
-    running: List[LiveServer] = []
+    servers: list[Any] = []
+    apps: list[FastAPI] = []
+    running: list[LiveServer] = []
     real_create_app = api_module.create_app
 
     class RecordedServer(cli._Server):
@@ -400,7 +428,7 @@ def start_server(
 
     def start(open_browser: bool = False, **settings: Any) -> LiveServer:
         config = Config(**{"data_dir": data_dir, "port": 0, "demo_speed": 0.0, **settings})
-        exit_codes: List[int] = []
+        exit_codes: list[int] = []
         thread = threading.Thread(target=lambda: exit_codes.append(cli.serve(config, open_browser=open_browser)), daemon=True)
         thread.start()
         wait_until(lambda: bool(servers) and servers[-1].started, "the server to accept connections")
@@ -414,9 +442,9 @@ def start_server(
         live.stop()
 
 
-def _read_events(lines: Iterator[str], until: Callable[[Dict[str, Any]], bool]) -> List[Dict[str, Any]]:
+def _read_events(lines: Iterator[str], until: Callable[[dict[str, Any]], bool]) -> list[dict[str, Any]]:
     """Read SSE ``data:`` lines from an open stream up to and including the first event ``until`` accepts."""
-    events: List[Dict[str, Any]] = []
+    events: list[dict[str, Any]] = []
     for line in lines:
         if line.startswith("data: "):
             events.append(json.loads(line[len("data: "):]))
@@ -428,7 +456,7 @@ def _read_events(lines: Iterator[str], until: Callable[[Dict[str, Any]], bool]) 
 def test_the_server_answers_over_real_http(
     start_server: Callable[..., LiveServer], caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    opened: List[str] = []
+    opened: list[str] = []
     monkeypatch.setattr(cli.webbrowser, "open", lambda url: opened.append(url) or True)
     with caplog.at_level(logging.INFO, logger="counterthesis.server"):
         live = start_server(open_browser=True)
@@ -486,7 +514,9 @@ def test_a_browser_that_goes_away_stops_costing_anything(
     run_id = live.client.post("/api/runs", json={"ticker": "NWR.DEMO"}).json()["id"]
     wait_until(lambda: fake_engine.waiting == 1, "the engine to reach its checkpoint")
     with live.client.stream("GET", f"/api/runs/{run_id}/events", params={"after": 6}) as response:
-        assert [event["seq"] for event in _read_events(response.iter_lines(), lambda event: event["seq"] == 8)] == [7, 8]
+        # The iterator is kept: the client closes the connection as soon as it is dropped.
+        lines = response.iter_lines()
+        assert [event["seq"] for event in _read_events(lines, lambda event: event["seq"] == 8)] == [7, 8]
         assert live.hub.subscriber_count(run_id) == 1
     wait_until(lambda: live.hub.subscriber_count(run_id) == 0, "the abandoned stream to be dropped")
     # The run itself is unaffected.
@@ -516,7 +546,7 @@ def test_shutdown_is_prompt_even_with_an_open_stream_and_a_working_run(
     fake_engine.gate.clear()
     run_id = live.client.post("/api/runs", json={"ticker": "NWR.DEMO"}).json()["id"]
     wait_until(lambda: fake_engine.waiting == 1, "the engine to reach its checkpoint")
-    ended: List[Optional[str]] = []
+    ended: list[str | None] = []
 
     def watch() -> None:
         try:

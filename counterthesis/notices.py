@@ -29,6 +29,14 @@ DISCLAIMER_SHORT = (
     "including loss of principal."
 )
 
+# The compact form for the sticky footer of the app. It always sits next to a
+# "Full disclaimer" link that opens DISCLAIMER_SHORT and the report disclaimer.
+DISCLAIMER_FOOTER = (
+    "Research software, not an investment adviser. AI-generated reports can "
+    "be wrong or incomplete. Nothing here is investment advice or a "
+    "recommendation to buy, sell or hold any security."
+)
+
 # One line for places with very little room (chat notifications).
 DISCLAIMER_ONE_LINE = (
     "AI-generated research from software you run yourself. Not investment "

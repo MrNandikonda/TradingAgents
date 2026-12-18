@@ -174,12 +174,7 @@ def to_engine_error(
     if kind == "no_data":
         return EngineError("data_unavailable", no_data_message(ticker))
     if kind == "vendor":
-        return EngineError(
-            "data_unavailable",
-            f"Market data for {ticker} could not be fetched: the data source is unreachable, "
-            "rate limiting, or not set up. Try again in a few minutes, or choose another data "
-            "source in Settings.",
-        )
+        return EngineError("data_unavailable", data_source_message(ticker))
     if kind == "recursion":
         return EngineError(
             "engine_failure",
@@ -191,6 +186,20 @@ def to_engine_error(
         "engine_failure",
         f"The analysis stopped on an unexpected error ({type(exc).__name__}: {detail}). "
         "Run it again; if it keeps failing, try another model or data source.",
+    )
+
+
+def is_data_failure(exc: BaseException) -> bool:
+    """Whether ``exc`` came from fetching market data, not from a model call or the engine itself."""
+    return _classify(list(_chain(exc))) in ("no_data", "vendor")
+
+
+def data_source_message(ticker: str) -> str:
+    """What to tell the user when the market data source failed, whatever the symbol."""
+    return (
+        f"Market data for {ticker} could not be fetched: the data source is unreachable, "
+        "rate limiting, or not set up. Try again in a few minutes, or choose another data "
+        "source in Settings."
     )
 
 

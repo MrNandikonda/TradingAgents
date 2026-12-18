@@ -8,15 +8,18 @@ to SQLite and wake SSE subscribers through :class:`EventHub`.
 
 from __future__ import annotations
 
+import builtins
 import json
 import logging
 import threading
 import time
 from collections import deque
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Any, Callable, Deque, Dict, List, Mapping, Optional
+from typing import Any
 
+from counterthesis.acknowledgement import Acknowledgement
 from counterthesis.config import Config
 from counterthesis.contracts import (
     EV_AGENT_STATUS,
@@ -35,6 +38,7 @@ from counterthesis.contracts import (
     RunRequest,
     RunResult,
     ValidationError,
+    is_demo_ticker,
     iso_now,
     new_id,
     normalize_ticker,
@@ -45,10 +49,12 @@ from counterthesis.engine_port import EnginePort
 from counterthesis.errors import ApiError, conflict, not_found, rate_limited, unavailable
 from counterthesis.event_hub import EventHub
 from counterthesis.run_events import agent_payload, clean_event, section_payload, system_message
-from counterthesis.run_request import build_run_request
+from counterthesis.run_notices import KEYED_SOURCES, data_sources_for, run_notices
+from counterthesis.run_request import build_run_request, require_api_key
 from counterthesis.run_store import RunStore, StoredEvent, is_backdated
 from counterthesis.security import secure_mkdir
 from counterthesis.settings_store import SettingsStore
+from counterthesis.symbols import SymbolRules
 
 logger = logging.getLogger(__name__)
 
@@ -68,7 +74,7 @@ UNEXPECTED_MESSAGE = (
 )
 CANCEL_NOTICE = "Cancellation requested. The analysis stops when the current step returns."
 
-RunListener = Callable[[str, Dict[str, Any]], None]
+RunListener = Callable[[str, dict[str, Any]], None]
 
 _UNSET: Any = object()
 
@@ -84,22 +90,36 @@ class _ActiveRun:
     interrupted: bool = False  # the server is shutting down
     discarded: bool = False  # deleted or abandoned: nothing more is written
     decision: Any = _UNSET
-    stats: Optional[Dict[str, Any]] = None
+    stats: dict[str, Any] | None = None
 
 
 class RunManager:
-    def __init__(self, db: Database, settings: SettingsStore, engine: EnginePort, config: Config) -> None:
+    def __init__(
+        self,
+        db: Database,
+        settings: SettingsStore,
+        engine: EnginePort,
+        config: Config,
+        *,
+        symbols: SymbolRules,
+        acknowledgement: Acknowledgement,
+        vendor_name: str | None = None,
+    ) -> None:
+        """``vendor_name`` is the seller named in the report disclaimer (``vendor.json``)."""
         self._db = db
-        self._store = RunStore(db)
+        self._store = RunStore(db, settings.rating_vocabulary)
         self._settings = settings
         self._engine = engine
         self._config = config
+        self._symbols = symbols
+        self._acknowledgement = acknowledgement
+        self._vendor_name = vendor_name
         self._lock = threading.Lock()
-        self._queue: Deque[str] = deque()
-        self._active: Dict[str, _ActiveRun] = {}
+        self._queue: deque[str] = deque()
+        self._active: dict[str, _ActiveRun] = {}
         self._stopping = False
         self.hub = EventHub()
-        self.listeners: List[RunListener] = []
+        self.listeners: list[RunListener] = []
 
     # -- lifecycle ---------------------------------------------------------
 
@@ -157,22 +177,30 @@ class RunManager:
     # -- commands ----------------------------------------------------------
 
     def build_request(self, payload: Any, *, require_key: bool = True) -> RunRequest:
-        return build_run_request(payload, self._settings, self._engine, require_key=require_key)
+        return build_run_request(payload, self._settings, self._engine, self._symbols, require_key=require_key)
 
     def create_run(
         self,
         payload: Any,
         *,
         source: str = "manual",
-        batch_id: Optional[str] = None,
-        schedule_id: Optional[str] = None,
-    ) -> Dict[str, Any]:
-        """Validate, store and queue one analysis. Returns the run detail."""
+        batch_id: str | None = None,
+        schedule_id: str | None = None,
+    ) -> dict[str, Any]:
+        """Validate, store and queue one analysis. Returns the run detail.
+
+        Any ticker but a sample one needs the notices to have been accepted
+        (409 ``acknowledgement_required``); a live analysis also needs a key
+        for its provider.
+        """
         if source not in RUN_SOURCES:
             raise ValueError(f"unknown run source: {source!r}")
         if self._stopping:
             raise unavailable("The server is shutting down. Try again once it is back.")
-        request = self.build_request(payload)
+        request = self.build_request(payload, require_key=False)
+        if not is_demo_ticker(request.ticker):
+            self._acknowledgement.require()
+        require_api_key(request, self._settings, self._engine)
         if self._store.count_queued() >= MAX_QUEUED_RUNS:
             raise rate_limited(
                 f"{MAX_QUEUED_RUNS} analyses are already waiting to start. Let some finish, then try again."
@@ -187,6 +215,7 @@ class RunManager:
             batch_id=batch_id,
             schedule_id=schedule_id,
             created_at=created_at,
+            data_sources=self._data_sources(request),
         )
         self._notify("run.created", run_id)
         with self._lock:
@@ -199,7 +228,7 @@ class RunManager:
             self._finish_stored(run_id, "failed", INTERRUPTED_CODE, INTERRUPTED_MESSAGE)
         return self.get(run_id)
 
-    def cancel(self, run_id: str) -> Dict[str, Any]:
+    def cancel(self, run_id: str) -> dict[str, Any]:
         """Request cancellation. A waiting run is cancelled at once; a running
         one stops when its engine next checks. 409 for a finished run."""
         status = self._store.status(run_id)
@@ -237,7 +266,7 @@ class RunManager:
         self.hub.notify(run_id)
         self._call_listeners("run.deleted", summary)
 
-    def update(self, run_id: str, *, note: Optional[str] = None, pinned: Optional[bool] = None) -> Dict[str, Any]:
+    def update(self, run_id: str, *, note: str | None = None, pinned: bool | None = None) -> dict[str, Any]:
         if note is not None and (not isinstance(note, str) or len(note) > MAX_NOTE_CHARS):
             raise ValidationError("note", f"A note is text of up to {MAX_NOTE_CHARS} characters.")
         if pinned is not None and not isinstance(pinned, bool):
@@ -247,9 +276,9 @@ class RunManager:
         self._store.update(run_id, note=note, pinned=pinned)
         return self.get(run_id)
 
-    def seed_demo(self, today: Optional[date] = None) -> Dict[str, int]:
+    def seed_demo(self, today: date | None = None) -> dict[str, int]:
         """Insert the bundled sample history once. ``{"seeded", "total_demo_runs"}``."""
-        seeded = seed_demo_history(self._store, self._settings, self._engine, today=today)
+        seeded = seed_demo_history(self._store, self._settings, self._engine, self._symbols, today=today)
         return {"seeded": seeded, "total_demo_runs": len(self._store.demo_ids())}
 
     def delete_demo(self) -> int:
@@ -265,10 +294,12 @@ class RunManager:
 
     # -- queries -----------------------------------------------------------
 
-    def get(self, run_id: str) -> Dict[str, Any]:
+    def get(self, run_id: str) -> dict[str, Any]:
+        """The run in detail form, with its AI marker and report disclaimer."""
         detail = self._store.detail(run_id)
         if detail is None:
             raise _unknown_run()
+        detail.update(run_notices(detail, self._vendor_name))
         return detail
 
     def list(
@@ -276,13 +307,13 @@ class RunManager:
         *,
         limit: int = 50,
         offset: int = 0,
-        ticker: Optional[str] = None,
-        status: Optional[str] = None,
-        rating: Optional[str] = None,
-        is_demo: Optional[bool] = None,
-        q: Optional[str] = None,
-        batch_id: Optional[str] = None,
-    ) -> Dict[str, Any]:
+        ticker: str | None = None,
+        status: str | None = None,
+        rating: str | None = None,
+        is_demo: bool | None = None,
+        q: str | None = None,
+        batch_id: str | None = None,
+    ) -> dict[str, Any]:
         """``{"items": [summary...], "total": n}`` ordered pinned first, then newest.
 
         ``rating`` is one of the five ratings, or ``none`` for completed runs
@@ -310,24 +341,24 @@ class RunManager:
         )
         return {"items": items, "total": total}
 
-    def status(self, run_id: str) -> Optional[str]:
+    def status(self, run_id: str) -> str | None:
         """The run's status, or ``None`` when there is no such run."""
         return self._store.status(run_id)
 
-    def events_after(self, run_id: str, after: int, limit: int = 200) -> List[StoredEvent]:
+    def events_after(self, run_id: str, after: int, limit: int = 200) -> builtins.list[StoredEvent]:
         return self._store.events_after(run_id, after, limit)
 
     def queued_count(self) -> int:
         return self._store.count_queued()
 
-    def cost_history(self, request: RunRequest) -> List[Dict[str, Any]]:
+    def cost_history(self, request: RunRequest) -> builtins.list[dict[str, Any]]:
         """What recent completed live runs on the same models cost, newest first.
 
         One flat record per run (``provider``, ``quick_model``, ``deep_model``,
         ``depth``, ``analysts``, ``est_cost_usd`` and the other usage figures):
         the history ``estimate_run_cost`` reads.
         """
-        history: List[Dict[str, Any]] = []
+        history: list[dict[str, Any]] = []
         for run in self._store.recent_completed(COST_HISTORY_SCAN):
             params = run["params"]
             models = (params.get("provider"), params.get("quick_model"), params.get("deep_model"))
@@ -352,22 +383,23 @@ class RunManager:
 
     def _dispatch(self) -> None:
         limit = int(self._settings.runtime()["max_concurrent_runs"])
-        starting: List[_ActiveRun] = []
+        unstartable: list[str] = []
         with self._lock:
             while not self._stopping and self._queue and len(self._active) < limit:
                 run_id = self._queue.popleft()
                 state = _ActiveRun(run_id)
                 state.thread = threading.Thread(target=self._work, args=(state,), name=f"ct-{run_id}", daemon=True)
                 self._active[run_id] = state
-                starting.append(state)
-        for state in starting:
-            try:
-                state.thread.start()
-            except RuntimeError:
-                logger.exception("Run %s: could not start a worker thread", state.run_id)
-                with self._lock:
-                    self._active.pop(state.run_id, None)
-                self._finish_stored(state.run_id, "failed", ENGINE_FAILURE_CODE, UNEXPECTED_MESSAGE)
+                try:
+                    # Started while the lock is held: shutdown, which joins every
+                    # registered thread, never meets one that has not started.
+                    state.thread.start()
+                except RuntimeError:
+                    logger.exception("Run %s: could not start a worker thread", run_id)
+                    del self._active[run_id]
+                    unstartable.append(run_id)
+        for run_id in unstartable:
+            self._finish_stored(run_id, "failed", ENGINE_FAILURE_CODE, UNEXPECTED_MESSAGE)
 
     def _work(self, state: _ActiveRun) -> None:
         """Thread body: run one analysis, then free the slot for the next."""
@@ -416,6 +448,10 @@ class RunManager:
             self._finish(state, "failed", ENGINE_FAILURE_CODE, UNEXPECTED_MESSAGE)
         else:
             self._complete(state, result)
+
+    def _data_sources(self, request: RunRequest) -> builtins.list[str]:
+        with_key = [name for name in KEYED_SOURCES if self._settings.key_status(name)["configured"]]
+        return data_sources_for(request, self._settings.data_vendors(), with_key)
 
     def _engine_context(self, request: RunRequest) -> EngineContext:
         runtime = self._settings.runtime()
@@ -481,12 +517,12 @@ class RunManager:
         else:
             self._finish(state, "cancelled")
 
-    def _finish(self, state: _ActiveRun, status: str, code: Optional[str] = None, message: Optional[str] = None) -> None:
+    def _finish(self, state: _ActiveRun, status: str, code: str | None = None, message: str | None = None) -> None:
         if not state.discarded:
             self._finish_stored(state.run_id, status, code, message)
 
     def _finish_stored(
-        self, run_id: str, status: str, code: Optional[str] = None, message: Optional[str] = None
+        self, run_id: str, status: str, code: str | None = None, message: str | None = None
     ) -> None:
         """Record a terminal status once, wake the streams and tell the listeners."""
         error = message[:MAX_ERROR_CHARS] if message else None
@@ -499,7 +535,7 @@ class RunManager:
         if summary is not None:
             self._call_listeners(event, summary)
 
-    def _call_listeners(self, event: str, summary: Dict[str, Any]) -> None:
+    def _call_listeners(self, event: str, summary: dict[str, Any]) -> None:
         for listener in list(self.listeners):
             try:
                 listener(event, summary)

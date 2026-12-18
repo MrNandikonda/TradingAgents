@@ -5,23 +5,24 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterator, List, Tuple
+from typing import Any
 
 import pytest
+from conftest import BASE_URL, DEMO_TICKERS, PROVIDERS
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
 from counterthesis import BRAND_NAME, BRAND_TAGLINE, DISCLAIMER_SHORT, __version__
 from counterthesis.api import create_app
+from counterthesis.api.fallback import Fallback
 from counterthesis.api.middleware import MAX_BODY_BYTES
 from counterthesis.api.static import PLACEHOLDER_PAGE, WEB_DIR, WebApp
 from counterthesis.app_context import load_vendor
 from counterthesis.config import Config
 from counterthesis.contracts import AGENTS, RATINGS, SECTIONS, EngineError
 from counterthesis.security import SECURITY_HEADERS
-
-from conftest import BASE_URL, DEMO_TICKERS, PROVIDERS, FakeEnginePort
 
 CONTENT_SECURITY_POLICY = (
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
@@ -30,7 +31,7 @@ CONTENT_SECURITY_POLICY = (
 JSON_HEADERS = {"Content-Type": "application/json"}
 
 
-def _error(response: Any) -> Dict[str, Any]:
+def _error(response: Any) -> dict[str, Any]:
     body = response.json()
     assert list(body) == ["error"], body
     return body["error"]
@@ -249,7 +250,7 @@ def web_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def site(app: FastAPI, client: TestClient, web_dir: Path) -> TestClient:
-    app.router.default = WebApp(web_dir)
+    app.router.default = Fallback(app.state.ctx, WebApp(web_dir))
     return client
 
 
@@ -299,18 +300,18 @@ def test_the_api_never_falls_through_to_the_app_shell(site: TestClient) -> None:
     assert site.get("/api/health").json()["status"] == "ok"
 
 
-def _raw_get(app: FastAPI, path: str) -> Tuple[int, bytes]:
+def _raw_get(app: FastAPI, path: str) -> tuple[int, bytes]:
     """GET exactly this path, as a server hands it over: no client tidies the URL first."""
-    sent: List[Dict[str, Any]] = []
+    sent: list[dict[str, Any]] = []
     waiting = [{"type": "http.request", "body": b"", "more_body": False}]
 
-    async def receive() -> Dict[str, Any]:
+    async def receive() -> dict[str, Any]:
         if waiting:
             return waiting.pop()
         await asyncio.Event().wait()  # the client stays connected and sends nothing more
         raise AssertionError("unreachable")
 
-    async def send(message: Dict[str, Any]) -> None:
+    async def send(message: dict[str, Any]) -> None:
         sent.append(message)
 
     scope = {
@@ -379,7 +380,7 @@ def test_without_the_browser_app_a_plain_page_explains(app: FastAPI, client: Tes
     for directory in (tmp_path / "empty", tmp_path / "does-not-exist"):
         if directory.name == "empty":
             directory.mkdir()
-        app.router.default = WebApp(directory)
+        app.router.default = Fallback(app.state.ctx, WebApp(directory))
         for path in ("/", "/history"):
             response = client.get(path)
             assert response.status_code == 200 and response.text == PLACEHOLDER_PAGE
@@ -395,7 +396,7 @@ def test_without_the_browser_app_a_plain_page_explains(app: FastAPI, client: Tes
 def test_the_shipped_app_directory_is_inside_the_package(client: TestClient) -> None:
     import counterthesis
 
-    assert WEB_DIR == Path(counterthesis.__file__).resolve().parent / "web"
+    assert Path(counterthesis.__file__).resolve().parent / "web" == WEB_DIR
     response = client.get("/")
     assert response.status_code == 200 and response.headers["content-type"] == "text/html; charset=utf-8"
 
@@ -415,14 +416,14 @@ def test_the_security_headers_are_what_the_app_needs() -> None:
 
 
 def test_every_kind_of_response_carries_the_security_headers(
-    site: TestClient, wait_for_run: Callable[..., Dict[str, Any]]
+    site: TestClient, wait_for_run: Callable[..., dict[str, Any]]
 ) -> None:
     run_id = site.post("/api/runs", json={"ticker": "NWR.DEMO"}).json()["id"]
     wait_for_run(site, run_id)
     responses = {
         "json": site.get("/api/health"),
         "created": site.post("/api/runs", json={"ticker": "NWR.DEMO"}),
-        "no content": site.delete(f"/api/settings/keys/openai"),
+        "no content": site.delete("/api/settings/keys/openai"),
         "event stream": site.get(f"/api/runs/{run_id}/events"),
         "download": site.get(f"/api/runs/{run_id}/export"),
         "validation error": site.post("/api/runs", json={}),
@@ -457,7 +458,7 @@ def test_meta_describes_the_product_and_this_install(client: TestClient) -> None
     meta = response.json()
     assert list(meta) == [
         "brand", "engine", "auth", "disclaimer", "analysts", "teams", "sections", "ratings", "depth_presets",
-        "providers", "demo", "license", "checkout",
+        "providers", "demo", "license", "checkout", "notices", "display", "symbols", "data_sources",
     ]
     assert meta["brand"] == {"name": BRAND_NAME, "tagline": BRAND_TAGLINE, "version": __version__}
     assert meta["engine"] == {"name": "TradingAgents", "version": "0.7.1", "license": "Apache-2.0"}
@@ -521,28 +522,30 @@ def test_the_app_opens_even_when_the_engine_cannot_be_loaded(
     data_dir: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     monkeypatch.setattr("counterthesis.engine_port.ENGINE_MODULE", "counterthesis.ct_engine_that_is_not_there")
-    with caplog.at_level(logging.ERROR, logger="counterthesis.engine_port"):
-        with TestClient(create_app(Config(data_dir=data_dir)), base_url=BASE_URL) as client:
-            assert client.get("/api/health").status_code == 200
-            meta = client.get("/api/meta").json()
-            assert meta["engine"] == {"name": "TradingAgents", "version": None, "license": "Apache-2.0"}
-            assert meta["providers"] == [] and meta["demo"] == {"available": False, "tickers": []}
-            assert client.get("/").status_code == 200
-            settings = client.get("/api/settings")
-            failed = client.post("/api/runs", json={"ticker": "NWR.DEMO"})
-            for response in (settings, failed):
-                assert response.status_code == 500
-                assert _error(response) == {
-                    "code": "internal_error",
-                    "message": "The analysis engine could not be loaded. "
-                               "Run 'python -m counterthesis doctor' on the server for details.",
-                }
-            assert client.get("/api/runs").json() == {"items": [], "total": 0}
+    with (
+        caplog.at_level(logging.ERROR, logger="counterthesis.engine_port"),
+        TestClient(create_app(Config(data_dir=data_dir)), base_url=BASE_URL) as client,
+    ):
+        assert client.get("/api/health").status_code == 200
+        meta = client.get("/api/meta").json()
+        assert meta["engine"] == {"name": "TradingAgents", "version": None, "license": "Apache-2.0"}
+        assert meta["providers"] == [] and meta["demo"] == {"available": False, "tickers": []}
+        assert client.get("/").status_code == 200
+        settings = client.get("/api/settings")
+        failed = client.post("/api/runs", json={"ticker": "NWR.DEMO"})
+        for response in (settings, failed):
+            assert response.status_code == 500
+            assert _error(response) == {
+                "code": "internal_error",
+                "message": "The analysis engine could not be loaded. "
+                           "Run 'python -m counterthesis doctor' on the server for details.",
+            }
+        assert client.get("/api/runs").json() == {"items": [], "total": 0}
     failures = [record for record in caplog.records if record.getMessage() == "The analysis engine failed to import"]
     assert len(failures) == 1, "a broken engine is reported once, not on every request"
 
 
-def test_json_responses_are_utf8(client: TestClient, wait_for_run: Callable[..., Dict[str, Any]]) -> None:
+def test_json_responses_are_utf8(client: TestClient, wait_for_run: Callable[..., dict[str, Any]]) -> None:
     run_id = client.post("/api/runs", json={"ticker": "NWR.DEMO", "output_language": "日本語"}).json()["id"]
     wait_for_run(client, run_id)
     client.patch(f"/api/runs/{run_id}", json={"note": "Überprüfen: 利益 ≥ 20 %"})

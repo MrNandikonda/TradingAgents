@@ -4,11 +4,12 @@ import { api } from "./api/client.js";
 import { BRAND_NAME } from "./contracts.js";
 import { BrandMark, Icon } from "./icons.js";
 import { Component, cx, html, useEffect, useLayoutEffect, useRef, useState } from "./html.js";
-import { disclaimerOf, licenceSummary, loadMeta } from "./meta.js";
+import { licenceSummary, loadMeta, noticesOf } from "./meta.js";
 import { focusMain } from "./page.js";
 import { href, navigate, navigateTo, useRoute } from "./router.js";
 import { app, createStore, notifyError, useStore } from "./store.js";
 import { THEMES, readTheme, saveTheme } from "./theme.js";
+import { InfoDialog } from "./ui/dialog.js";
 import { Segmented } from "./ui/fields.js";
 import { Notices } from "./ui/notices.js";
 import { ErrorState, Loading } from "./ui/states.js";
@@ -186,8 +187,12 @@ function versionLine(meta) {
   return engine.name ? `${name}, built on ${engine.name}${engine.version ? ` ${engine.version}` : ""}` : name;
 }
 
+// The compact disclaimer stays in view on every screen; the full text is one
+// click away (API.md, "Notices").
 function Footer({ meta }) {
   const ref = useRef(null);
+  const [open, setOpen] = useState(false);
+  const notices = noticesOf(meta);
   // Sticky bars above the footer (the tape) need to know how tall it is.
   useLayoutEffect(() => {
     const node = ref.current;
@@ -211,9 +216,17 @@ function Footer({ meta }) {
   return html`
     <footer class="footer" ref=${ref}>
       <div class="page footer-inner">
-        <p class="footer-disclaimer">${disclaimerOf(meta)}</p>
+        <p class="footer-disclaimer">
+          ${notices.footer}${" "}
+          <button type="button" class="link-button footer-more" aria-haspopup="dialog" onClick=${() => setOpen(true)}>Full disclaimer</button>
+        </p>
       </div>
     </footer>
+    <${InfoDialog} open=${open} title="Disclaimer" wide onClose=${() => setOpen(false)}>
+      <p>${notices.disclaimer}</p>
+      ${notices.notAffiliated && html`<p>${notices.notAffiliated}</p>`}
+      ${notices.noTelemetry && html`<p>${notices.noTelemetry}</p>`}
+    <//>
   `;
 }
 

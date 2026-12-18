@@ -1,9 +1,10 @@
-// Runs as a compact table: ticker, analysis date, rating, status, cost, when.
+// Runs as a compact table: ticker, analysis date, verdict, status, cost, when.
 // On narrow screens each row folds into two lines (css/desk.css); the ARIA
 // roles keep it a table for screen readers when it does.
 import { dateTime, money, relative } from "../format.js";
 import { Icon } from "../icons.js";
 import { html } from "../html.js";
+import { ratingNoun } from "../rating-words.js";
 import { href } from "../router.js";
 import { Rating, RunState } from "./marks.js";
 
@@ -21,7 +22,7 @@ export function RunsTable({ runs, caption }) {
         <tr role="row">
           <th role="columnheader" scope="col">Ticker</th>
           <th role="columnheader" scope="col">Analysis date</th>
-          <th role="columnheader" scope="col">Rating</th>
+          <th role="columnheader" scope="col">${ratingNoun() === "rating" ? "Rating" : "Verdict"}</th>
           <th role="columnheader" scope="col">Status</th>
           <th role="columnheader" scope="col" class="cell-num">Cost</th>
           <th role="columnheader" scope="col">When</th>

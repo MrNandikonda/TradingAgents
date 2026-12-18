@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import ipaddress
 import os
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Mapping, Optional, Tuple
+from typing import Any
 from urllib.parse import urlsplit
 
 DEFAULT_HOST = "127.0.0.1"
@@ -48,18 +49,18 @@ class Config:
     data_dir: Path = field(default_factory=default_data_dir)
     host: str = DEFAULT_HOST
     port: int = DEFAULT_PORT
-    password: Optional[str] = None
+    password: str | None = None
     allow_no_auth: bool = False
-    allowed_hosts: Tuple[str, ...] = ()
-    base_url: Optional[str] = None
+    allowed_hosts: tuple[str, ...] = ()
+    base_url: str | None = None
     max_concurrent_runs: int = DEFAULT_MAX_CONCURRENT_RUNS
     demo_speed: float = 1.0
     log_level: str = "info"
     allow_private_webhooks: bool = False
-    checkout_pro_url: Optional[str] = None
-    checkout_team_url: Optional[str] = None
-    pricing_url: Optional[str] = None
-    support_url: Optional[str] = None
+    checkout_pro_url: str | None = None
+    checkout_team_url: str | None = None
+    pricing_url: str | None = None
+    support_url: str | None = None
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "data_dir", Path(self.data_dir).expanduser())
@@ -102,14 +103,14 @@ class Config:
         return self.data_dir / "engine"
 
     @classmethod
-    def from_env(cls, env: Optional[Mapping[str, str]] = None, **overrides: Any) -> "Config":
+    def from_env(cls, env: Mapping[str, str] | None = None, **overrides: Any) -> Config:
         """Build a config from ``CT_*`` variables.
 
         ``overrides`` (for example command-line options) win over the
         environment; an override of ``None`` means "not given".
         """
         env = os.environ if env is None else env
-        values: dict = {
+        values: dict[str, Any] = {
             "data_dir": _path(env, "CT_DATA_DIR"),
             "host": _text(env, "CT_HOST"),
             "port": _integer(env, "CT_PORT"),
@@ -130,29 +131,29 @@ class Config:
         return cls(**{key: value for key, value in values.items() if value is not None})
 
 
-def _raw(env: Mapping[str, str], name: str) -> Optional[str]:
+def _raw(env: Mapping[str, str], name: str) -> str | None:
     value = env.get(name)
     return value if value is not None and value.strip() != "" else None
 
 
-def _text(env: Mapping[str, str], name: str, *, strip: bool = True) -> Optional[str]:
+def _text(env: Mapping[str, str], name: str, *, strip: bool = True) -> str | None:
     value = _raw(env, name)
     if value is None:
         return None
     return value.strip() if strip else value
 
 
-def _lower(env: Mapping[str, str], name: str) -> Optional[str]:
+def _lower(env: Mapping[str, str], name: str) -> str | None:
     value = _text(env, name)
     return value.lower() if value is not None else None
 
 
-def _path(env: Mapping[str, str], name: str) -> Optional[Path]:
+def _path(env: Mapping[str, str], name: str) -> Path | None:
     value = _text(env, name)
     return Path(value).expanduser() if value is not None else None
 
 
-def _integer(env: Mapping[str, str], name: str) -> Optional[int]:
+def _integer(env: Mapping[str, str], name: str) -> int | None:
     value = _text(env, name)
     if value is None:
         return None
@@ -162,7 +163,7 @@ def _integer(env: Mapping[str, str], name: str) -> Optional[int]:
         raise ConfigError(f"{name} must be a whole number, got {value!r}.") from None
 
 
-def _number(env: Mapping[str, str], name: str) -> Optional[float]:
+def _number(env: Mapping[str, str], name: str) -> float | None:
     value = _text(env, name)
     if value is None:
         return None
@@ -175,7 +176,7 @@ def _number(env: Mapping[str, str], name: str) -> Optional[float]:
     return number
 
 
-def _boolean(env: Mapping[str, str], name: str) -> Optional[bool]:
+def _boolean(env: Mapping[str, str], name: str) -> bool | None:
     value = env.get(name)
     if value is None:
         return None
@@ -187,14 +188,14 @@ def _boolean(env: Mapping[str, str], name: str) -> Optional[bool]:
     raise ConfigError(f"{name} must be 1 or 0 (also accepted: true/false, yes/no, on/off).")
 
 
-def _host_list(env: Mapping[str, str], name: str) -> Optional[Tuple[str, ...]]:
+def _host_list(env: Mapping[str, str], name: str) -> tuple[str, ...] | None:
     value = _text(env, name)
     if value is None:
         return None
     return tuple(part for part in (item.strip() for item in value.split(",")) if part)
 
 
-def _url(env: Mapping[str, str], name: str) -> Optional[str]:
+def _url(env: Mapping[str, str], name: str) -> str | None:
     value = _text(env, name)
     if value is None:
         return None

@@ -9,9 +9,12 @@
    "is_demo": true,
    "backdated": false,
    "rating": "OVERWEIGHT",
+   "rating_label": "Lean bull",
    "error_code": null,
    "error": null,
    "params": {
+    "ticker": "NWR.DEMO",
+    "trade_date": "2026-12-17",
     "analysts": [
      "market",
      "social",
@@ -22,9 +25,11 @@
     "provider": "openai",
     "quick_model": "gpt-6-luna",
     "deep_model": "gpt-6-sol",
+    "backend_url": null,
     "output_language": "English",
+    "options": {},
     "demo": true,
-    "options": {}
+    "data_sources": []
    },
    "stats": {
     "llm_calls": 35,
@@ -51,9 +56,12 @@
    "is_demo": true,
    "backdated": false,
    "rating": "UNDERWEIGHT",
+   "rating_label": "Lean bear",
    "error_code": null,
    "error": null,
    "params": {
+    "ticker": "HLX.DEMO",
+    "trade_date": "2026-12-16",
     "analysts": [
      "market",
      "social",
@@ -64,9 +72,11 @@
     "provider": "openai",
     "quick_model": "gpt-6-luna",
     "deep_model": "gpt-6-sol",
+    "backend_url": null,
     "output_language": "English",
+    "options": {},
     "demo": true,
-    "options": {}
+    "data_sources": []
    },
    "stats": {
     "llm_calls": 25,
@@ -93,9 +103,12 @@
    "is_demo": true,
    "backdated": false,
    "rating": "HOLD",
+   "rating_label": "Even",
    "error_code": null,
    "error": null,
    "params": {
+    "ticker": "ORB.DEMO",
+    "trade_date": "2026-12-15",
     "analysts": [
      "market",
      "social",
@@ -106,9 +119,11 @@
     "provider": "openai",
     "quick_model": "gpt-6-luna",
     "deep_model": "gpt-6-sol",
+    "backend_url": null,
     "output_language": "English",
+    "options": {},
     "demo": true,
-    "options": {}
+    "data_sources": []
    },
    "stats": {
     "llm_calls": 25,
@@ -135,9 +150,12 @@
    "is_demo": true,
    "backdated": false,
    "rating": "BUY",
+   "rating_label": "Strong bull",
    "error_code": null,
    "error": null,
    "params": {
+    "ticker": "NWR.DEMO",
+    "trade_date": "2026-12-10",
     "analysts": [
      "market",
      "social",
@@ -148,9 +166,11 @@
     "provider": "openai",
     "quick_model": "gpt-6-luna",
     "deep_model": "gpt-6-sol",
+    "backend_url": null,
     "output_language": "English",
+    "options": {},
     "demo": true,
-    "options": {}
+    "data_sources": []
    },
    "stats": {
     "llm_calls": 28,
@@ -177,9 +197,12 @@
    "is_demo": true,
    "backdated": false,
    "rating": "SELL",
+   "rating_label": "Strong bear",
    "error_code": null,
    "error": null,
    "params": {
+    "ticker": "HLX.DEMO",
+    "trade_date": "2026-12-08",
     "analysts": [
      "market",
      "social",
@@ -190,9 +213,11 @@
     "provider": "openai",
     "quick_model": "gpt-6-luna",
     "deep_model": "gpt-6-sol",
+    "backend_url": null,
     "output_language": "English",
+    "options": {},
     "demo": true,
-    "options": {}
+    "data_sources": []
    },
    "stats": {
     "llm_calls": 27,
@@ -219,9 +244,12 @@
    "is_demo": true,
    "backdated": false,
    "rating": null,
+   "rating_label": "No verdict",
    "error_code": null,
    "error": null,
    "params": {
+    "ticker": "ORB.DEMO",
+    "trade_date": "2026-12-03",
     "analysts": [
      "market",
      "social",
@@ -232,9 +260,11 @@
     "provider": "openai",
     "quick_model": "gpt-6-luna",
     "deep_model": "gpt-6-sol",
+    "backend_url": null,
     "output_language": "English",
+    "options": {},
     "demo": true,
-    "options": {}
+    "data_sources": []
    },
    "stats": {
     "llm_calls": 26,
@@ -261,9 +291,12 @@
    "is_demo": true,
    "backdated": false,
    "rating": null,
+   "rating_label": "No verdict",
    "error_code": "engine_failure",
    "error": "The analysis stopped: the News Analyst returned no report after 3 attempts. Run it again; if it keeps failing, choose a different quick model.",
    "params": {
+    "ticker": "NWR.DEMO",
+    "trade_date": "2026-11-24",
     "analysts": [
      "market",
      "social",
@@ -274,9 +307,11 @@
     "provider": "openai",
     "quick_model": "gpt-6-luna",
     "deep_model": "gpt-6-sol",
+    "backend_url": null,
     "output_language": "English",
+    "options": {},
     "demo": true,
-    "options": {}
+    "data_sources": []
    },
    "stats": {
     "llm_calls": 14,
@@ -303,9 +338,12 @@
    "is_demo": true,
    "backdated": false,
    "rating": null,
+   "rating_label": "No verdict",
    "error_code": null,
    "error": null,
    "params": {
+    "ticker": "HLX.DEMO",
+    "trade_date": "2026-11-19",
     "analysts": [
      "market",
      "social",
@@ -316,9 +354,11 @@
     "provider": "openai",
     "quick_model": "gpt-6-luna",
     "deep_model": "gpt-6-sol",
+    "backend_url": null,
     "output_language": "English",
+    "options": {},
     "demo": true,
-    "options": {}
+    "data_sources": []
    },
    "stats": {
     "llm_calls": 19,
@@ -345,9 +385,12 @@
    "is_demo": true,
    "backdated": true,
    "rating": "OVERWEIGHT",
+   "rating_label": "Lean bull",
    "error_code": null,
    "error": null,
    "params": {
+    "ticker": "ORB.DEMO",
+    "trade_date": "2026-10-30",
     "analysts": [
      "market",
      "social",
@@ -358,9 +401,11 @@
     "provider": "openai",
     "quick_model": "gpt-6-luna",
     "deep_model": "gpt-6-sol",
+    "backend_url": null,
     "output_language": "English",
+    "options": {},
     "demo": true,
-    "options": {}
+    "data_sources": []
    },
    "stats": {
     "llm_calls": 27,
@@ -387,9 +432,12 @@
    "is_demo": true,
    "backdated": false,
    "rating": "OVERWEIGHT",
+   "rating_label": "Lean bull",
    "error_code": null,
    "error": null,
    "params": {
+    "ticker": "NWR.DEMO",
+    "trade_date": "2026-11-10",
     "analysts": [
      "market",
      "social",
@@ -400,9 +448,11 @@
     "provider": "openai",
     "quick_model": "gpt-6-luna",
     "deep_model": "gpt-6-sol",
+    "backend_url": null,
     "output_language": "English",
+    "options": {},
     "demo": true,
-    "options": {}
+    "data_sources": []
    },
    "stats": {
     "llm_calls": 27,
@@ -429,9 +479,12 @@
    "is_demo": true,
    "backdated": false,
    "rating": "UNDERWEIGHT",
+   "rating_label": "Lean bear",
    "error_code": null,
    "error": null,
    "params": {
+    "ticker": "HLX.DEMO",
+    "trade_date": "2026-10-28",
     "analysts": [
      "market",
      "social",
@@ -442,9 +495,11 @@
     "provider": "openai",
     "quick_model": "gpt-6-luna",
     "deep_model": "gpt-6-sol",
+    "backend_url": null,
     "output_language": "English",
+    "options": {},
     "demo": true,
-    "options": {}
+    "data_sources": []
    },
    "stats": {
     "llm_calls": 27,
@@ -471,9 +526,12 @@
    "is_demo": true,
    "backdated": false,
    "rating": "HOLD",
+   "rating_label": "Even",
    "error_code": null,
    "error": null,
    "params": {
+    "ticker": "ORB.DEMO",
+    "trade_date": "2026-10-14",
     "analysts": [
      "market",
      "social",
@@ -484,9 +542,11 @@
     "provider": "openai",
     "quick_model": "gpt-6-luna",
     "deep_model": "gpt-6-sol",
+    "backend_url": null,
     "output_language": "English",
+    "options": {},
     "demo": true,
-    "options": {}
+    "data_sources": []
    },
    "stats": {
     "llm_calls": 27,
@@ -513,9 +573,12 @@
    "is_demo": true,
    "backdated": false,
    "rating": "BUY",
+   "rating_label": "Strong bull",
    "error_code": null,
    "error": null,
    "params": {
+    "ticker": "NWR.DEMO",
+    "trade_date": "2026-10-01",
     "analysts": [
      "market",
      "social",
@@ -526,9 +589,11 @@
     "provider": "openai",
     "quick_model": "gpt-6-luna",
     "deep_model": "gpt-6-sol",
+    "backend_url": null,
     "output_language": "English",
+    "options": {},
     "demo": true,
-    "options": {}
+    "data_sources": []
    },
    "stats": {
     "llm_calls": 27,

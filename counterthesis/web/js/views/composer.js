@@ -3,12 +3,13 @@
 // they belong to; the server stays the authority (POST /api/runs).
 import { api } from "../api/client.js";
 import { isAbort } from "../api/errors.js";
-import { ANALYSTS, ANALYST_AGENT, MIN_TRADE_DATE, TICKER_HELP, TICKER_PATTERN, isDemoTicker, normalizeTicker } from "../contracts.js";
+import { ANALYSTS, ANALYST_AGENT, DEFAULT_ANALYSTS, MIN_TRADE_DATE, TICKER_HELP, TICKER_PATTERN, isDemoTicker, normalizeTicker } from "../contracts.js";
 import { isBackdated, isISODate, money, moneyRange, rounds, runToday, utcISODate } from "../format.js";
 import { Icon } from "../icons.js";
 import { cx, html, useEffect, useMemo, useRef, useState } from "../html.js";
-import { companyName, demoTickers, presetsOf, providerOf, providersOf } from "../meta.js";
+import { acknowledgementOf, blockedSuffixes, companyName, demoTickers, presetsOf, providerOf, providersOf } from "../meta.js";
 import { href } from "../router.js";
+import { AcknowledgeDialog } from "../ui/acknowledge.js";
 import { Field, FieldGroup, Segmented, Select, Toggle } from "../ui/fields.js";
 import { Callout, InlineNote } from "../ui/states.js";
 
@@ -32,15 +33,16 @@ export function initialForm(meta, defaults, prefill) {
   const providers = providersOf(meta);
   const provider = providerOf(meta, saved.provider) || providers[0] || null;
   const usesSaved = Boolean(provider && provider.id === saved.provider);
-  const analysts = Array.isArray(saved.analysts) && saved.analysts.length ? saved.analysts.filter((a) => ANALYSTS.includes(a)) : [...ANALYSTS];
+  const analysts = Array.isArray(saved.analysts) && saved.analysts.length ? saved.analysts.filter((a) => ANALYSTS.includes(a)) : [...DEFAULT_ANALYSTS];
   return {
     ticker: "",
     trade_date: runToday(),
     depth: Number(saved.depth) || 1,
-    analysts: analysts.length ? analysts : [...ANALYSTS],
+    analysts: analysts.length ? analysts : [...DEFAULT_ANALYSTS],
     provider: provider ? provider.id : "",
     quick_model: (usesSaved && saved.quick_model) || firstModel(provider, "quick"),
     deep_model: (usesSaved && saved.deep_model) || firstModel(provider, "deep"),
+    backend_url: (usesSaved && saved.backend_url) || "",
     output_language: saved.output_language || "English",
     ...(prefill || {}),
   };
@@ -57,14 +59,17 @@ function requestBody(form) {
   if (form.provider) body.provider = form.provider;
   if (String(form.quick_model || "").trim()) body.quick_model = form.quick_model.trim();
   if (String(form.deep_model || "").trim()) body.deep_model = form.deep_model.trim();
+  if (String(form.backend_url || "").trim()) body.backend_url = form.backend_url.trim();
   if (!body.output_language) delete body.output_language;
   return body;
 }
 
-function checkTicker(value) {
+function checkTicker(value, blocked = []) {
   const ticker = normalizeTicker(value);
   if (!ticker) return "Enter a ticker symbol.";
   if (!TICKER_PATTERN.test(ticker)) return TICKER_HELP;
+  // The server's own words for a refused symbol (API.md, "Symbols").
+  if (blocked.some((suffix) => ticker.endsWith(String(suffix).toUpperCase()))) return "Futures and other commodity-interest symbols are not supported.";
   return "";
 }
 
@@ -78,7 +83,7 @@ function checkDate(value) {
 
 function validate(form, meta) {
   const errors = {};
-  const ticker = checkTicker(form.ticker);
+  const ticker = checkTicker(form.ticker, blockedSuffixes(meta));
   if (ticker) errors.ticker = ticker;
   const date = checkDate(form.trade_date);
   if (date) errors.trade_date = date;
@@ -88,6 +93,9 @@ function validate(form, meta) {
     const name = provider ? provider.label : "this provider";
     if (!String(form.quick_model || "").trim()) errors.quick_model = `Choose a quick model for ${name}.`;
     if (!String(form.deep_model || "").trim()) errors.deep_model = `Choose a deep model for ${name}.`;
+    if (provider && provider.needs_backend_url && !provider.default_backend_url && !String(form.backend_url || "").trim()) {
+      errors.backend_url = `${name} needs an endpoint URL.`;
+    }
   }
   return errors;
 }
@@ -97,22 +105,26 @@ function validate(form, meta) {
 // ---------------------------------------------------------------------------
 
 function useEstimate(body, ready) {
-  const [state, setState] = useState({ phase: "idle", data: null, error: null });
+  const [state, setState] = useState({ phase: "idle", data: null, error: null, ticker: "" });
   const key = ready ? JSON.stringify(body) : "";
+  const ticker = ready ? body.ticker : "";
   useEffect(() => {
     if (!key) {
-      setState({ phase: "idle", data: null, error: null });
+      setState({ phase: "idle", data: null, error: null, ticker: "" });
       return undefined;
     }
     let alive = true;
     const controller = new AbortController();
-    setState((prev) => ({ ...prev, phase: "loading" }));
+    // While the new figure is on its way the last one stays, dimmed, but only
+    // if it was worked out for this ticker: a figure for another ticker (a
+    // free sample, say) would be a wrong statement about this one.
+    setState((prev) => ({ phase: "loading", data: prev.ticker === ticker ? prev.data : null, error: null, ticker }));
     const timer = setTimeout(async () => {
       try {
         const data = await api.estimateRun(JSON.parse(key), { signal: controller.signal });
-        if (alive) setState({ phase: "ready", data, error: null });
+        if (alive) setState({ phase: "ready", data, error: null, ticker });
       } catch (err) {
-        if (alive && !isAbort(err)) setState({ phase: "error", data: null, error: err });
+        if (alive && !isAbort(err)) setState({ phase: "error", data: null, error: err, ticker });
       }
     }, 450);
     return () => {
@@ -215,7 +227,7 @@ function ModelField({ label, hint, tier, provider, value, onChange, error, input
 // The form
 // ---------------------------------------------------------------------------
 
-const FOCUS_ORDER = ["ticker", "trade_date", "depth", "analysts", "provider", "quick_model", "deep_model", "output_language"];
+const FOCUS_ORDER = ["ticker", "trade_date", "depth", "analysts", "provider", "backend_url", "quick_model", "deep_model", "output_language"];
 
 export function Composer({ meta, settings, prefill, onStarted }) {
   const defaults = (settings && settings.defaults) || {};
@@ -224,12 +236,15 @@ export function Composer({ meta, settings, prefill, onStarted }) {
   const [formError, setFormError] = useState(null);
   const [busy, setBusy] = useState(false);
   const [languageOther, setLanguageOther] = useState(() => !LANGUAGES.includes(form.output_language));
+  const [askAck, setAskAck] = useState(false);
+  const endpointFor = useRef(null);
   const refs = {
     ticker: useRef(null),
     trade_date: useRef(null),
     depth: useRef(null),
     analysts: useRef(null),
     provider: useRef(null),
+    backend_url: useRef(null),
     quick_model: useRef(null),
     deep_model: useRef(null),
     output_language: useRef(null),
@@ -287,8 +302,9 @@ export function Composer({ meta, settings, prefill, onStarted }) {
       provider: id,
       quick_model: (usesSaved && defaults.quick_model) || firstModel(next, "quick"),
       deep_model: (usesSaved && defaults.deep_model) || firstModel(next, "deep"),
+      backend_url: (usesSaved && defaults.backend_url) || "",
     }));
-    setErrors((prev) => ({ ...prev, provider: "", quick_model: "", deep_model: "" }));
+    setErrors((prev) => ({ ...prev, provider: "", backend_url: "", quick_model: "", deep_model: "" }));
     setFormError(null);
   };
 
@@ -297,15 +313,7 @@ export function Composer({ meta, settings, prefill, onStarted }) {
     set("analysts", ANALYSTS.filter((item) => next.includes(item)));
   };
 
-  const submit = async (event) => {
-    event.preventDefault();
-    if (busy) return;
-    const found = validate(form, meta);
-    if (Object.keys(found).length) {
-      setErrors(found);
-      focusField(FOCUS_ORDER.find((field) => found[field]));
-      return;
-    }
+  const start = async () => {
     setBusy(true);
     setErrors({});
     setFormError(null);
@@ -313,7 +321,10 @@ export function Composer({ meta, settings, prefill, onStarted }) {
       const run = await api.createRun(body);
       onStarted(run);
     } catch (err) {
-      if (err.field && refs[err.field]) {
+      if (err.code === "acknowledgement_required") {
+        // The notices have not been accepted on this install (or changed).
+        setAskAck(true);
+      } else if (err.field && refs[err.field]) {
         setErrors({ [err.field]: err.message });
         // Wait for the error to be drawn, so it is read out with the field.
         setTimeout(() => focusField(err.field), 0);
@@ -325,8 +336,33 @@ export function Composer({ meta, settings, prefill, onStarted }) {
     }
   };
 
+  const submit = (event) => {
+    event.preventDefault();
+    if (busy) return;
+    const found = validate(form, meta);
+    if (Object.keys(found).length) {
+      setErrors(found);
+      focusField(FOCUS_ORDER.find((field) => found[field]));
+      return;
+    }
+    // A real analysis starts only after the notices have been accepted once.
+    // (The read-only demo starts none, so it has nothing to ask.)
+    if (!demo && !api.readOnly && acknowledgementOf(meta).required) {
+      setAskAck(true);
+      return;
+    }
+    start();
+  };
+
+  // The endpoint field shows for providers that need an address (Azure, a
+  // self-hosted endpoint), and whenever there is something in it to see.
+  // Once shown for a provider it stays, so it cannot vanish under the cursor.
+  const wantsEndpoint = Boolean(provider && (provider.needs_backend_url || form.backend_url || errors.backend_url));
+  if (wantsEndpoint) endpointFor.current = provider.id;
+  const showEndpoint = Boolean(provider && endpointFor.current === provider.id);
   const keyMissing = !demo && provider && provider.needs_key && !provider.key_configured;
-  const providerHint = keyMissing
+  // The server's own message about a missing key replaces the standing hint.
+  const providerHint = keyMissing && !errors.provider
     ? html`<span>No API key for ${provider.label} yet. <a href=${href("/settings")}>Add one in Settings</a>${samples.length ? ", or use a sample ticker." : "."}</span>`
     : null;
   const providerError = errors.provider ? html`${errors.provider}${" "}<a href=${href("/settings")}>Open Settings</a>` : "";
@@ -407,7 +443,12 @@ export function Composer({ meta, settings, prefill, onStarted }) {
         <${Segmented} name="depth" class="depth-choice" value=${String(form.depth)} onChange=${(value) => set("depth", Number(value))} options=${depthOptions} />
       <//>
 
-      <${FieldGroup} legend="Analysts" error=${errors.analysts} hint="The four work at the same time. Fewer analysts means a shorter, cheaper run." groupRef=${refs.analysts}>
+      <${FieldGroup}
+        legend="Analysts"
+        error=${errors.analysts}
+        hint="They work at the same time; fewer analysts means a shorter, cheaper run. Sentiment reads public Reddit and StockTwits posts, so it is off unless you turn it on."
+        groupRef=${refs.analysts}
+      >
         <div class="toggle-row">
           ${ANALYSTS.map(
             (analyst) => html`
@@ -427,6 +468,32 @@ export function Composer({ meta, settings, prefill, onStarted }) {
                   <${Select} name="provider" value=${form.provider} onChange=${changeProvider} options=${providers.map((item) => ({ value: item.id, label: item.label }))} selectRef=${refs.provider} ...${attrs} />
                 `}
               <//>
+              ${showEndpoint &&
+              html`
+                <${Field}
+                  label="Endpoint URL"
+                  error=${errors.backend_url}
+                  hint=${provider.default_backend_url ? `Leave empty to use ${provider.default_backend_url}.` : "The base address of the model server, as its own documentation gives it."}
+                >
+                  ${(attrs) => html`
+                    <input
+                      class="input mono"
+                      type="url"
+                      name="backend_url"
+                      inputmode="url"
+                      spellcheck="false"
+                      autocomplete="off"
+                      autocapitalize="off"
+                      maxlength="500"
+                      placeholder=${provider.default_backend_url || "https://"}
+                      value=${form.backend_url}
+                      ref=${refs.backend_url}
+                      onInput=${(event) => set("backend_url", event.target.value)}
+                      ...${attrs}
+                    />
+                  `}
+                <//>
+              `}
               <div class="composer-pair">
                 <${ModelField}
                   label="Quick model"
@@ -498,5 +565,14 @@ export function Composer({ meta, settings, prefill, onStarted }) {
         </button>
       </div>
     </form>
+    <${AcknowledgeDialog}
+      open=${askAck}
+      meta=${meta}
+      onCancel=${() => setAskAck(false)}
+      onAccepted=${() => {
+        setAskAck(false);
+        start();
+      }}
+    />
   `;
 }

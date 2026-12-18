@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from typing import Any, Callable, Dict
+from collections.abc import Callable
+from typing import Any
 
 import pytest
 from fastapi import FastAPI
@@ -17,7 +18,7 @@ FORBIDDEN = "forbidden"
 AUTH_REQUIRED = "auth_required"
 
 
-def _error(response: Any) -> Dict[str, Any]:
+def _error(response: Any) -> dict[str, Any]:
     body = response.json()
     assert set(body) == {"error"}, body
     return body["error"]
@@ -143,9 +144,8 @@ def test_base_url_origin_is_accepted_behind_a_proxy(make_app: Callable[..., Fast
 
 
 def test_websockets_are_refused(client: TestClient) -> None:
-    with pytest.raises(WebSocketDisconnect) as refusal:
-        with client.websocket_connect("/api/runs"):
-            pass
+    with pytest.raises(WebSocketDisconnect) as refusal, client.websocket_connect("/api/runs"):
+        pass
     assert refusal.value.code == 1008
 
 

@@ -62,6 +62,7 @@ export function Memo({ model, parts, live }) {
         `,
       )}
       ${shown.length > 0 && html`<p class="memo-notice">${MEMO_NOTICE}</p>`}
+      ${shown.length > 0 && model.disclaimer && html`<p class="memo-disclaimer">${model.disclaimer}</p>`}
     </article>
   `;
 }

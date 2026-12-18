@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import asyncio
 import threading
-from typing import Dict, Optional, Set
 
 
 class Subscription:
@@ -45,7 +44,7 @@ class Subscription:
         """Wait to be woken; False when ``timeout`` seconds pass first."""
         try:
             await asyncio.wait_for(self._event.wait(), timeout)
-        except asyncio.TimeoutError:
+        except TimeoutError:
             return False
         return True
 
@@ -53,7 +52,7 @@ class Subscription:
 class EventHub:
     def __init__(self) -> None:
         self._lock = threading.Lock()
-        self._subscriptions: Dict[str, Set[Subscription]] = {}
+        self._subscriptions: dict[str, set[Subscription]] = {}
         self._closed = False
 
     @property
@@ -96,7 +95,7 @@ class EventHub:
         for subscription in subscribers:
             subscription.wake()
 
-    def subscriber_count(self, run_id: Optional[str] = None) -> int:
+    def subscriber_count(self, run_id: str | None = None) -> int:
         with self._lock:
             if run_id is not None:
                 return len(self._subscriptions.get(run_id, ()))

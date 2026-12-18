@@ -132,6 +132,7 @@
   display: grid;
   gap: var(--space-1);
   min-width: 0;
+  container: verdict / inline-size;
 }
 
 .verdict-word {
@@ -146,6 +147,15 @@
   font-size: var(--text-2xl);
 }
 
+/* The long form of the verdict ("Bull case leads") under its short word. */
+.verdict-long {
+  color: var(--ink-2);
+  font-family: var(--font-memo);
+  font-size: var(--text-lg);
+  font-style: italic;
+  line-height: var(--leading-snug);
+}
+
 .verdict-note {
   max-width: var(--measure-note);
   margin-top: var(--space-3);
@@ -153,9 +163,33 @@
   font-size: var(--text-sm);
 }
 
+/* What the scale means: closed until asked for. */
+.scale-note {
+  max-width: var(--ruler-w);
+  margin-top: var(--space-3);
+  color: var(--ink-2);
+  font-size: var(--text-xs);
+}
+
+.scale-note summary {
+  width: max-content;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.scale-note summary:hover {
+  color: var(--ink);
+}
+
+.scale-note p {
+  max-width: var(--measure-note);
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
 /* The five-step ruler: the app's small rating mark at full size. A baseline
-   from Sell to Buy, a tick for each step, and one tall bar where the rating
-   sits. The end steps are half columns, so the ticks divide the line evenly. */
+   from the bear end to the bull end, a tick for each step, and one tall bar
+   where the rating sits. The end steps are half columns, so the ticks divide the line evenly. */
 .ruler {
   --ruler-h: calc(var(--space-5) - var(--space-1));
   display: grid;
@@ -216,6 +250,24 @@
 .ruler-step.is-on .ruler-label {
   color: var(--ink);
   font-weight: 600;
+}
+
+/* On a short ruler a two-word label ("Strong bear") takes two lines, so
+   that neighbouring labels keep apart. */
+@container verdict (max-width: 27rem) {
+  .ruler-label {
+    width: min-content;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .ruler-step:first-child .ruler-label {
+    text-align: left;
+  }
+
+  .ruler-step:last-child .ruler-label {
+    text-align: right;
+  }
 }
 
 .verdict-side {
@@ -796,10 +848,11 @@ a.docket-agent-name:hover {
   max-height: var(--tape-h-filed);
 }
 
+/* A line is plain text with real spaces between its columns, so it copies
+   as it reads: "09:31:04  TOOL  get_stock_data  symbol=NWR.DEMO". The tag is
+   padded to six characters; wrapped lines hang under the text column
+   (8 time + 2 + 6 tag + 2). */
 .tape-line {
-  display: grid;
-  grid-template-columns: 8ch 6ch minmax(0, 1fr);
-  gap: 2ch;
   width: max-content;
   min-width: 100%;
   white-space: pre;
@@ -807,6 +860,8 @@ a.docket-agent-name:hover {
 
 .tape-log.is-wrapped .tape-line {
   width: auto;
+  padding-left: 18ch;
+  text-indent: -18ch;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -816,7 +871,10 @@ a.docket-agent-name:hover {
 }
 
 .tape-tag {
+  display: inline-block;
+  width: 6ch;
   font-weight: 500;
+  text-indent: 0;
 }
 
 .tape-text b {

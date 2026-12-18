@@ -13,10 +13,11 @@ import os
 import sqlite3
 import threading
 import uuid
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from importlib import resources
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterator, List, Optional, Sequence, Tuple, Union
+from typing import Any
 
 from counterthesis.contracts import iso_now
 
@@ -26,9 +27,9 @@ SCHEMA_VERSION = 1
 
 # Version N -> statements that take a version N database to N + 1. Add an
 # entry (and bump SCHEMA_VERSION) whenever schema.sql changes a table.
-MIGRATIONS: Dict[int, Callable[[sqlite3.Connection], None]] = {}
+MIGRATIONS: dict[int, Callable[[sqlite3.Connection], None]] = {}
 
-Params = Union[Sequence[Any], Dict[str, Any]]
+Params = Sequence[Any] | dict[str, Any]
 
 
 class DatabaseError(RuntimeError):
@@ -40,12 +41,12 @@ def load_schema() -> str:
 
 
 class Database:
-    def __init__(self, path: Union[str, Path], *, busy_timeout_ms: int = 10_000) -> None:
+    def __init__(self, path: str | Path, *, busy_timeout_ms: int = 10_000) -> None:
         self._path = Path(path)
         self._busy_timeout_ms = busy_timeout_ms
         self._local = threading.local()
         self._lock = threading.Lock()
-        self._connections: Dict[int, Tuple[threading.Thread, sqlite3.Connection]] = {}
+        self._connections: dict[int, tuple[threading.Thread, sqlite3.Connection]] = {}
 
     @property
     def path(self) -> Path:
@@ -55,7 +56,7 @@ class Database:
 
     def connection(self) -> sqlite3.Connection:
         """This thread's connection, opened on first use."""
-        conn: Optional[sqlite3.Connection] = getattr(self._local, "conn", None)
+        conn: sqlite3.Connection | None = getattr(self._local, "conn", None)
         if conn is None:
             conn = self._open()
             self._local.conn = conn
@@ -87,7 +88,7 @@ class Database:
 
     def close_thread(self) -> None:
         """Close the calling thread's connection (call when a worker ends)."""
-        conn: Optional[sqlite3.Connection] = getattr(self._local, "conn", None)
+        conn: sqlite3.Connection | None = getattr(self._local, "conn", None)
         if conn is None:
             return
         self._local.conn = None
@@ -109,11 +110,12 @@ class Database:
     def execute(self, sql: str, params: Params = ()) -> sqlite3.Cursor:
         return self.connection().execute(sql, params)
 
-    def query(self, sql: str, params: Params = ()) -> List[sqlite3.Row]:
+    def query(self, sql: str, params: Params = ()) -> list[sqlite3.Row]:
         return self.connection().execute(sql, params).fetchall()
 
-    def query_one(self, sql: str, params: Params = ()) -> Optional[sqlite3.Row]:
-        return self.connection().execute(sql, params).fetchone()
+    def query_one(self, sql: str, params: Params = ()) -> sqlite3.Row | None:
+        row: sqlite3.Row | None = self.connection().execute(sql, params).fetchone()
+        return row
 
     def scalar(self, sql: str, params: Params = ()) -> Any:
         row = self.connection().execute(sql, params).fetchone()
@@ -176,8 +178,9 @@ class Database:
                 self.set_meta("schema_version", str(version))
             logger.info("Upgraded the database to schema %d", version)
 
-    def get_meta(self, key: str) -> Optional[str]:
-        return self.scalar("SELECT value FROM meta WHERE key = ?", (key,))
+    def get_meta(self, key: str) -> str | None:
+        value: str | None = self.scalar("SELECT value FROM meta WHERE key = ?", (key,))
+        return value
 
     def set_meta(self, key: str, value: str) -> None:
         self.execute(

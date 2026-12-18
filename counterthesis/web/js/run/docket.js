@@ -7,7 +7,7 @@
 // into a sticky strip (ProgressStrip) that opens to show the full list.
 import { AGENT_STATUS_LABEL } from "../format.js";
 import { Icon } from "../icons.js";
-import { cx, html, useEffect, useState } from "../html.js";
+import { cx, html, useLayoutEffect, useState } from "../html.js";
 import { href } from "../router.js";
 import { shortAgent, stageLine } from "../run-model.js";
 import { AgentMark, Mark } from "../ui/marks.js";
@@ -85,7 +85,9 @@ export function ProgressStrip({ model, docket, onJump }) {
   const total = docket.reduce((sum, team) => sum + team.total, 0);
   const done = docket.reduce((sum, team) => sum + team.done, 0);
 
-  useEffect(() => {
+  // Escape closes the open strip. Attached before the browser paints, so
+  // the key works from the first frame the list is on screen.
+  useLayoutEffect(() => {
     if (!open) return undefined;
     const close = (event) => {
       if (event.key === "Escape") setOpen(false);

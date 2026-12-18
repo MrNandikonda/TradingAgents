@@ -10,6 +10,7 @@ import { Loading } from "../ui/states.js";
 
 const WRAP_KEY = "ct.tape.wrap";
 const OPEN_KEY = "ct.tape.open";
+const END_SLACK = 28; // px from the newest line that still counts as reading it
 
 function readFlag(key) {
   try {
@@ -73,14 +74,13 @@ export function Totals({ model, elapsed, class: className }) {
   `;
 }
 
+// One line of the tape. The columns are separated by real spaces and the
+// template has no other white space, so a line that is selected and copied
+// reads exactly as it does on screen.
 function Line({ line }) {
-  return html`
-    <p class=${cx("tape-line", `is-${line.tag.toLowerCase()}`)}>
-      <time class="tape-time" datetime=${line.ts}>${timeOfDay(line.ts)}</time>
-      <span class="tape-tag">${line.tag}</span>
-      <span class="tape-text">${line.subject && html`<b>${line.subject}</b>`}${line.subject && line.text ? "  " : ""}${line.text}</span>
-    </p>
-  `;
+  const gap = "  ";
+  // prettier-ignore
+  return html`<div class=${cx("tape-line", `is-${line.tag.toLowerCase()}`)}><time class="tape-time" datetime=${line.ts}>${timeOfDay(line.ts)}</time>${gap}<span class="tape-tag">${line.tag}</span>${gap}<span class="tape-text">${line.subject && html`<b>${line.subject}</b>`}${line.subject && line.text ? gap : ""}${line.text}</span></div>`;
 }
 
 function tailText(line) {
@@ -100,19 +100,38 @@ export function Tape({ model, tape, elapsed, docked, live, onLoad }) {
   const log = useRef(null);
   const frame = useRef(null);
   const following = useRef(true);
+  const placed = useRef(null); // where the last automatic scroll left the log
   const lines = tape.lines;
   const last = lines[lines.length - 1];
+  const first = lines.length ? lines[0].seq : null;
+
+  const toEnd = (node) => {
+    node.scrollTop = node.scrollHeight;
+    placed.current = { top: node.scrollTop, height: node.clientHeight, first, wrap };
+  };
 
   // Follow the newest line, unless the reader has scrolled up to read.
   useLayoutEffect(() => {
     const node = log.current;
-    if (node && open && following.current) node.scrollTop = node.scrollHeight;
+    if (!node || !open) {
+      placed.current = null;
+      return;
+    }
+    // New lines can arrive in the same frame as the reader's scroll, before
+    // its scroll event. If the log is no longer where it was last placed
+    // (same lines above, same size), the reader moved it: stop following.
+    const mark = placed.current;
+    if (following.current && mark && mark.first === first && mark.wrap === wrap && mark.height === node.clientHeight && node.scrollTop < mark.top - END_SLACK) {
+      following.current = false;
+      setDetached(true);
+    }
+    if (following.current) toEnd(node);
   }, [lines.length, open, wrap, tape.earlier]);
 
   const onScroll = () => {
     const node = log.current;
     if (!node) return;
-    const atEnd = node.scrollHeight - node.scrollTop - node.clientHeight < 28;
+    const atEnd = node.scrollHeight - node.scrollTop - node.clientHeight < END_SLACK;
     following.current = atEnd;
     setDetached(!atEnd);
   };
@@ -121,7 +140,7 @@ export function Tape({ model, tape, elapsed, docked, live, onLoad }) {
     const node = log.current;
     if (!node) return;
     following.current = true;
-    node.scrollTop = node.scrollHeight;
+    toEnd(node);
     setDetached(false);
   };
 

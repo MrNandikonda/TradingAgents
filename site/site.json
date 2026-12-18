@@ -1,0 +1,41 @@
+{
+  "site_url": "https://mrnandikonda.github.io/TradingAgents/",
+  "repo_url": "https://github.com/MrNandikonda/TradingAgents",
+  "product": {
+    "name": "Counterthesis",
+    "tagline": "Every thesis deserves a counterthesis.",
+    "version": "0.1.0"
+  },
+  "vendor": {
+    "display_name": "Counterthesis",
+    "legal_name": null,
+    "country": null,
+    "governing_law": null,
+    "contact_url": "https://github.com/MrNandikonda/TradingAgents/issues",
+    "contact_label": "GitHub issues"
+  },
+  "pricing": {
+    "on_sale": false,
+    "currency": "USD",
+    "pro": {
+      "price": 149,
+      "checkout_url": null
+    },
+    "team": {
+      "price": 399,
+      "seats": 5,
+      "checkout_url": null
+    },
+    "founder": {
+      "enabled": false,
+      "price": 79,
+      "code": null,
+      "limit": 100
+    },
+    "refund_days": 14,
+    "updates_months": 12
+  },
+  "legal": {
+    "effective_date": "2026-12-18"
+  }
+}

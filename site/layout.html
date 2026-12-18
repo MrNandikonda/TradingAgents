@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>{{ page.title }}</title>
+<meta name="description" content="{{ page.description }}">
+{{ page.head }}
+<link rel="icon" href="{{ root }}assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{{ root }}assets/tokens.css">
+<link rel="stylesheet" href="{{ root }}assets/site.css">
+<script src="{{ root }}assets/site.js"></script>
+</head>
+<body class="{{ page.body_class }}">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="wrap masthead-inner">
+    <a class="brand" href="{{ root }}index.html" aria-label="{{ product.name }}, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" focusable="false">
+        <path class="brand-mark-thesis" d="M5 14V5h9"/>
+        <path class="brand-mark-counter" d="M27 18v9h-9"/>
+        <circle class="brand-mark-point" cx="16" cy="16" r="2.8"/>
+      </svg>
+      <span class="brand-word">{{ product.name }}</span>
+    </a>
+    <button class="menu-button" type="button" data-menu-button aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <div class="masthead-panel" id="site-nav">
+      <nav class="nav" aria-label="Site">
+        <ul class="nav-list">{{ page.nav }}</ul>
+      </nav>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between the light and dark theme">
+        <svg class="theme-glyph" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false">
+          <rect class="theme-glyph-box" x="0.75" y="0.75" width="10.5" height="10.5"/>
+          <rect class="theme-glyph-half" x="0.75" y="0.75" width="5.25" height="10.5"/>
+        </svg>
+        <span>Theme</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+{{ page.body }}
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <p class="brand-word">{{ product.name }}</p>
+        <p class="footer-tagline">{{ product.tagline }}</p>
+        <p class="footer-version mono">v{{ product.version }}</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div>
+          <h2 class="label">Product</h2>
+          <ul>
+            <li><a href="{{ root }}demo/">Live demo</a></li>
+            <li><a href="{{ root }}docs/index.html">Documentation</a></li>
+            <li><a href="{{ root }}guides/index.html">Guides</a></li>
+            <li><a href="{{ root }}pricing.html">Pricing</a></li>
+          </ul>
+        </div>
+        {{ page.legal_links }}
+        <div>
+          <h2 class="label">Project</h2>
+          <ul>
+            <li><a href="{{ repo_url }}">Source code</a></li>
+            <li><a href="{{ vendor.contact_url }}">{{ vendor.contact_label }}</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+    <p class="disclaimer">{{ disclaimer.full }}</p>
+  </div>
+</footer>
+</body>
+</html>

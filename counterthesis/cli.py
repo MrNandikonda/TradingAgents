@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import logging
 import socket
 import sys
 import threading
 import webbrowser
+from collections.abc import Callable, Sequence
 from importlib import metadata
 from pathlib import Path
-from typing import Callable, List, Optional, Sequence, Tuple
 
 import uvicorn
 
@@ -33,7 +34,7 @@ GRACEFUL_SHUTDOWN_SECONDS = 10
 EXIT_OK, EXIT_FAILED, EXIT_USAGE = 0, 1, 2
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "version":
         print(version_line())
@@ -123,10 +124,9 @@ def serve(config: Config, *, open_browser: bool = False) -> int:
         on_started=announce,
         before_shutdown=ctx.runs.hub.close,
     )
-    try:
+    # uvicorn re-raises Ctrl+C after it has shut down cleanly.
+    with contextlib.suppress(KeyboardInterrupt):
         server.run(sockets=[listener])
-    except KeyboardInterrupt:
-        pass  # uvicorn re-raises Ctrl+C after it has shut down cleanly
     return EXIT_OK if server.started else EXIT_FAILED
 
 
@@ -140,12 +140,12 @@ class _Server(uvicorn.Server):
         self._on_started = on_started
         self._before_shutdown = before_shutdown
 
-    async def startup(self, sockets: Optional[List[socket.socket]] = None) -> None:
+    async def startup(self, sockets: list[socket.socket] | None = None) -> None:
         await super().startup(sockets=sockets)
         if self.started:
             self._on_started()
 
-    async def shutdown(self, sockets: Optional[List[socket.socket]] = None) -> None:
+    async def shutdown(self, sockets: list[socket.socket] | None = None) -> None:
         # Open event streams would hold the shutdown until its timeout; ending
         # them first lets every connection finish at once.
         self._before_shutdown()
@@ -170,10 +170,10 @@ def public_url(config: Config, port: int) -> str:
     return f"http://{host}:{port}"
 
 
-def startup_lines(ctx: AppContext, url: str) -> List[Tuple[int, str]]:
+def startup_lines(ctx: AppContext, url: str) -> list[tuple[int, str]]:
     """What the operator should know once the server is up, as ``(log level, text)``."""
     config = ctx.config
-    lines: List[Tuple[int, str]] = [
+    lines: list[tuple[int, str]] = [
         (logging.INFO, f"{BRAND_NAME} {__version__} is running at {url}"),
         (logging.INFO, f"Data directory: {config.data_dir}"),
     ]

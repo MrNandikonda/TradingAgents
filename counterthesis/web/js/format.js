@@ -3,7 +3,7 @@
 // Pure functions with no DOM access, so they also run under Node (see
 // ct_tests/web/units.cjs). Numbers always use en-US grouping: the interface is
 // English and a figure must read the same on every machine.
-import { DEPTH_PRESETS, RATING_LABEL } from "./contracts.js";
+import { DEPTH_PRESETS } from "./contracts.js";
 
 const DASH = "\u2013"; // en dash, also used for "no value"
 const INT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
@@ -175,11 +175,6 @@ export function relative(ts, now = new Date()) {
 // ---------------------------------------------------------------------------
 // Domain words
 // ---------------------------------------------------------------------------
-
-/** "OVERWEIGHT" -> "Overweight". Null and unknown values give null. */
-export function ratingLabel(rating) {
-  return RATING_LABEL[rating] || null;
-}
 
 /** 3 -> "Standard"; a depth that is not a preset is "Custom". */
 export function depthName(depth, presets = DEPTH_PRESETS) {

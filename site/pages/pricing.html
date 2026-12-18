@@ -1,0 +1,175 @@
+---
+title: Pricing
+description: The {{ product.name }} core is free and open source under Apache-2.0. Pro is one payment for a perpetual licence with {{ pricing.updates_months }} months of updates, and a {{ pricing.trial_days }}-day trial is built in.
+---
+<div class="wrap page-head">
+  <div class="page-head-inner">
+    <p class="label">Pricing</p>
+    <h1 class="page-title">Free core. One payment for Pro.</h1>
+    <p class="page-lede">The research app is free and open source. Pro adds the track record and the automation for a single payment: no subscription, and a {{ pricing.trial_days }}-day trial that is already in the app.</p>
+  </div>
+</div>
+
+<div class="wrap">
+  {{ pricing.status }}
+
+  <div class="plans">
+    <section class="plan" aria-labelledby="plan-free">
+      <h2 class="plan-name" id="plan-free">Free core <span class="tag">Apache-2.0</span></h2>
+      <div class="plan-price">
+        <span class="label">Price</span>
+        <span class="plan-amount">Free</span>
+        <span class="plan-unit">No time limit, no key, no account</span>
+      </div>
+      <p class="plan-terms">The whole research app: runs, the live run screen, the memo and your history.</p>
+      <ul class="plan-list">
+        <li>Runs on any ticker, with your own models and keys</li>
+        <li>The live run screen: docket, spread, tape, usage and cost meter</li>
+        <li>The memo, with Markdown and JSON export and print</li>
+        <li>History: search, filter, pin, notes</li>
+        <li>The sample workspace: three fictional companies, no API key needed</li>
+      </ul>
+      <div class="plan-action">
+        {{ pricing.free.action }}
+        <a class="actions-link" href="{{ root }}demo/">Open the live demo</a>
+      </div>
+    </section>
+
+    <section class="plan" aria-labelledby="plan-pro">
+      <h2 class="plan-name" id="plan-pro">Pro <span class="tag">Commercial licence</span></h2>
+      <div class="plan-price">
+        <span class="label">{{ pricing.pro.price_label }}</span>
+        <span class="plan-amount">{{ pricing.pro.display }}</span>
+        <span class="plan-unit">One payment, for one person</span>
+        {{ pricing.founder_note }}
+      </div>
+      <p class="plan-terms">The track record and the automation. A perpetual licence with {{ pricing.updates_months }} months of updates.</p>
+      <ul class="plan-list">
+        <li>Everything in the free core</li>
+        <li>Track record: every past verdict graded against what the price did next</li>
+        <li>Watchlists with schedules, such as every weekday morning</li>
+        <li>Batch runs</li>
+        <li>Self-contained HTML memo export</li>
+        <li>API tokens for scripting</li>
+        <li>Signed webhooks to your own Slack, Discord or any HTTPS endpoint</li>
+      </ul>
+      <div class="plan-action">
+        {{ pricing.pro.action }}
+        <p class="plan-note">{{ disclaimer.lead }}</p>
+      </div>
+    </section>
+
+    <section class="plan" aria-labelledby="plan-team">
+      <h2 class="plan-name" id="plan-team">Team <span class="tag">Commercial licence</span></h2>
+      <div class="plan-price">
+        <span class="label">{{ pricing.team.price_label }}</span>
+        <span class="plan-amount">{{ pricing.team.display }}</span>
+        <span class="plan-unit">One payment, for {{ pricing.team.seats }} people</span>
+      </div>
+      <p class="plan-terms">Pro for {{ pricing.team.seats }} people under one purchase, on the same licence terms.</p>
+      <ul class="plan-list">
+        <li>Everything in Pro</li>
+        <li>For {{ pricing.team.seats }} people, each on their own machines</li>
+      </ul>
+      <div class="plan-action">
+        {{ pricing.team.action }}
+        <p class="plan-note">{{ disclaimer.lead }}</p>
+      </div>
+    </section>
+  </div>
+  <p class="plans-note">{{ disclaimer.lead }}</p>
+</div>
+
+<section class="part" id="terms" aria-labelledby="terms-title">
+  <div class="wrap part-grid">
+    <header class="part-head">
+      <p class="part-no mono" aria-hidden="true">01</p>
+      <h2 class="part-title" id="terms-title">The terms, in plain words</h2>
+      <p class="part-lede">A perpetual licence with {{ pricing.updates_months }} months of updates. This is what that means, line by line.</p>
+    </header>
+    <div class="part-body">
+      <dl class="ledger ledger-wide">
+        <div><dt>Payment</dt><dd>Once. There is no subscription, and nothing renews by itself.</dd></div>
+        <div><dt>What it covers</dt><dd>Every version of {{ product.name }} released in the {{ pricing.updates_months }} months after you buy.</dd></div>
+        <div><dt>After that</dt><dd>The versions you are licensed for keep working for good. Versions released later are not covered by the same licence.</dd></div>
+        <div><dt>Who can use it</dt><dd>Pro is for one person, on their own machines. Team is for {{ pricing.team.seats }} people.</dd></div>
+        <div><dt>The trial</dt><dd>Everything in Pro runs for {{ pricing.trial_days }} days. The trial is built into the app: no sign-up, no card and no key.</dd></div>
+        <div><dt>After the trial</dt><dd>The Pro features lock. The free core keeps working, and all your data stays: every run, memo and note is still on your disk. Enter a licence key and the Pro features work again.</dd></div>
+        <div id="refunds"><dt>Refunds</dt><dd>You can ask for a refund within {{ pricing.refund_days }} days of buying. <a href="{{ root }}legal/refunds.html">The refund policy</a> says how.</dd></div>
+        <div id="keys"><dt>Offline key</dt><dd>A signed key that the app verifies on your own machine. It never uses the network.</dd></div>
+        <div><dt>Gumroad key</dt><dd>A licence key from Gumroad. The app checks it with Gumroad when you enter it, and then about once a week. That request sends the product id and the key, nothing else. If Gumroad cannot be reached, the key keeps working for 30 days.</dd></div>
+        <div><dt>The free core</dt><dd>Needs no key at all. It is open source under <span class="nowrap">Apache-2.0</span>.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="questions" aria-labelledby="questions-title">
+  <div class="wrap part-grid">
+    <header class="part-head">
+      <p class="part-no mono" aria-hidden="true">02</p>
+      <h2 class="part-title" id="questions-title">Questions worth asking</h2>
+      <p class="part-lede">Six of them, with the short answer first.</p>
+    </header>
+    <div class="part-body">
+      <dl class="faq">
+        <div>
+          <dt>Is this investment advice?</dt>
+          <dd>
+            <p>No. {{ product.name }} is research software, and what it writes is a model's opinion about a ticker in general. It does not know what you own, what you want or how much risk you can carry, and it never asks.</p>
+            <p>{{ Seller }} is not a registered investment adviser, broker-dealer or research analyst.</p>
+          </dd>
+        </div>
+        <div>
+          <dt>Does it work?</dt>
+          <dd>
+            <p>Nobody knows. Whether a committee of language models has any predictive skill is an open question, and we do not claim that it does. Output can be wrong or invented, and two runs on the same ticker can disagree.</p>
+            <p>That is why the track record exists. It grades every past verdict against what the price did next, lists the misses, and says so when the record cannot be told apart from a coin flip. If it says that about your record, believe it.</p>
+          </dd>
+        </div>
+        <div>
+          <dt>What does a run cost?</dt>
+          <dd>
+            <p>The licence does not cover the models. Every run uses tokens on your own provider account, and how many depends on the models and the depth you choose.</p>
+            <p>The app shows an estimate before a run and the actual usage after it, and you can set a budget cap per run. Local models through Ollama run on your own hardware instead.</p>
+          </dd>
+        </div>
+        <div>
+          <dt>Why pay when free tools exist?</dt>
+          <dd>
+            <p>You may not need to. The TradingAgents framework is free and open source, and so are other tools built on it. <a href="{{ root }}guides/index.html">The guides</a> cover the ones we know of. The {{ product.name }} core is free as well.</p>
+            <p>Pro is for people who want what it adds: a track record that grades every verdict, and runs that are scheduled, batched or scripted. If you do not want those, do not buy it.</p>
+            <p class="faq-note">{{ notices.NOT_AFFILIATED }}</p>
+          </dd>
+        </div>
+        <div>
+          <dt>Can I see the Pro source?</dt>
+          <dd>
+            <p>Yes. Pro is source-available: the code is published for you to read, under a commercial licence rather than an open-source one. The core is <span class="nowrap">Apache-2.0</span>.</p>
+            <p>The terms are in <a href="{{ root }}legal/index.html">the legal pages</a>.</p>
+          </dd>
+        </div>
+        <div>
+          <dt>What if the project stops?</dt>
+          <dd>
+            <p>What you have keeps running. The app runs on your machine, your data is in a SQLite file on your disk, and the versions you are licensed for keep working for good.</p>
+            <p>An offline key is verified on your machine and depends on no server. A Gumroad key is re-checked with Gumroad about once a week, so it depends on Gumroad. The core is <span class="nowrap">Apache-2.0</span>, so anyone can keep it going.</p>
+          </dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="closing" aria-labelledby="closing-title">
+  <div class="wrap closing-grid">
+    <h2 class="closing-title" id="closing-title">Try all of it before you pay for any of it.</h2>
+    <div class="closing-body">
+      <p>The demo needs nothing installed. The trial needs no card. The free core has no time limit.</p>
+      <div class="actions">
+        <a class="button button-primary button-large" href="{{ root }}demo/">Open the live demo</a>
+        <a class="button button-large" href="{{ root }}docs/index.html">Run it yourself</a>
+      </div>
+    </div>
+  </div>
+</section>

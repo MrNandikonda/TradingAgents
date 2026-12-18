@@ -253,10 +253,12 @@
 .run-link {
   color: var(--ink);
   font-weight: 500;
+  text-decoration-color: var(--line-strong);
 }
 
 .run-link:hover {
   color: var(--accent);
+  text-decoration-color: currentColor;
 }
 
 .runs-date,

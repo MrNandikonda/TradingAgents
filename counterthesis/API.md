@@ -395,7 +395,8 @@ models wrote and in the explanation of the scale.
 ### `meta` additions
 ```json
 {
-  "notices": {"version": "2026-12-18", "disclaimer": "<DISCLAIMER_SHORT>",
+  "notices": {"version": "2026-12-18", "footer": "<DISCLAIMER_FOOTER>",
+              "disclaimer": "<DISCLAIMER_SHORT>",
               "not_affiliated": "<NOT_AFFILIATED>", "no_telemetry": "<NO_TELEMETRY>",
               "acknowledgement": {"required": true, "acknowledged_at": null,
                                   "points": ["...", "..."]}},
@@ -407,7 +408,8 @@ models wrote and in the explanation of the scale.
                     "key": "...", "terms_note": "..."}]
 }
 ```
-`notices.acknowledgement.required` is true until this install has accepted the
+The app's sticky footer shows `notices.footer` with a "Full disclaimer" link
+that opens `notices.disclaimer`. `notices.acknowledgement.required` is true until this install has accepted the
 current `notices.version`. `meta` stays public, but for an unauthenticated
 caller of a password-protected install `acknowledged_at` is omitted.
 
@@ -481,3 +483,35 @@ opt-in per run or through the saved defaults, and the composer says so.
 ### Settings additions
 `settings.display = {"rating_vocabulary": "verdict" | "analyst"}`, updatable
 through `PUT /api/settings`.
+
+### Run quality checks
+A model can fail in ways that still produce a tidy memo: a small model may
+repeat the previous speaker word for word instead of arguing its own side, or
+write a report without looking anything up. The core checks every finished
+run for the failures it can detect with certainty and says so.
+
+- Run detail and the JSON export carry `"quality"`: a list, empty when nothing
+  was found. The run summary (lists) carries `"quality_flags"`: its length.
+  Sample (`.DEMO`) runs and unfinished runs always have an empty list.
+- The checks are computed when the run is read, from its stored sections and
+  counters, so they apply to runs made before a check existed. A check never
+  changes a rating, never blocks anything and never calls a model.
+
+```json
+{"code": "duplicate_sections", "severity": "warning",
+ "sections": ["bull_case", "bear_case"],
+ "message": "The bull case and the bear case are word-for-word the same. ..."}
+```
+
+| `code` | Raised when | Message says |
+| --- | --- | --- |
+| `duplicate_sections` | two debate sections (`bull_case`/`bear_case`, or any two of the three `risk_*`) are identical or nearly identical after whitespace and case are normalised (similarity of 0.9 or more) | the two were the same; the model most likely repeated the previous speaker, which small models often do; treat the memo as unreliable and consider a stronger model |
+| `no_data_lookups` | the run completed with at least one analyst and `stats.tool_calls` is 0 | the analysts' reports were written without fetching prices, news or filings, so figures in them may be invented |
+| `no_verdict` | the run completed and `rating` is `null` | the decision did not end in one of the five ratings; the track record cannot score this run |
+| `thin_section` | a filed section has fewer than 200 characters | which section, and that the model may have been cut off |
+
+The run screen shows the list above the memo ("2 checks flagged this run"),
+history rows show a small flag, the Markdown and HTML exports print the
+messages under the title, and scorecard call rows carry `quality_flags` so a
+flagged call can be told apart. Flagged calls are still scored: leaving them
+out would flatter the record.

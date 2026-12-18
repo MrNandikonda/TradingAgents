@@ -3,23 +3,23 @@
 from __future__ import annotations
 
 import sqlite3
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict
+from typing import Any
 
 import pytest
+from conftest import BASE_URL, FakeEnginePort
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-
-from conftest import BASE_URL, FakeEnginePort
 
 SECRET = "sk-test-0123456789abcdef"
 
 
-def _error(response: Any) -> Dict[str, Any]:
+def _error(response: Any) -> dict[str, Any]:
     return response.json()["error"]
 
 
-def _key(settings: Dict[str, Any], name: str) -> Dict[str, Any]:
+def _key(settings: dict[str, Any], name: str) -> dict[str, Any]:
     return next(key for key in settings["keys"] if key["name"] == name)
 
 
@@ -30,12 +30,13 @@ def test_fresh_settings_match_the_documented_shape(client: TestClient) -> None:
     response = client.get("/api/settings")
     assert response.status_code == 200
     settings = response.json()
-    assert list(settings) == ["defaults", "budget", "runtime", "data_vendors", "keys", "prices"]
+    assert list(settings) == ["defaults", "budget", "runtime", "data_vendors", "display", "keys", "prices"]
     assert settings["defaults"] == {
         "provider": "openai", "quick_model": "gpt-quick", "deep_model": "gpt-deep", "depth": 1,
-        "analysts": ["market", "social", "news", "fundamentals"], "output_language": "English",
+        "analysts": ["market", "news", "fundamentals"], "output_language": "English",
         "backend_url": None, "options": {},
     }
+    assert settings["display"] == {"rating_vocabulary": "verdict"}
     assert settings["budget"] == {"max_cost_per_run_usd": None}
     assert settings["runtime"] == {"max_concurrent_runs": 2, "memory_log": True, "sec_user_agent": None}
     assert settings["data_vendors"] == {
@@ -138,6 +139,7 @@ def test_switching_provider_resets_what_belonged_to_the_old_one(client: TestClie
         ({"defaults": {"depth": "bottomless"}}, "defaults.depth"),
         ({"defaults": {"analysts": ["market", "astrology"]}}, "defaults.analysts"),
         ({"defaults": {"analysts": "market"}}, "defaults.analysts"),
+        ({"defaults": {"analysts": []}}, "defaults.analysts"),
         ({"defaults": {"output_language": ""}}, "defaults.output_language"),
         ({"defaults": {"output_language": 7}}, "defaults.output_language"),
         ({"defaults": {"backend_url": "localhost:11434"}}, "defaults.backend_url"),
@@ -168,12 +170,19 @@ def test_switching_provider_resets_what_belonged_to_the_old_one(client: TestClie
         ({"prices": [{"provider": "openai", "model": "m", "input_per_mtok": 1}]}, "prices[0].output_per_mtok"),
         ({"prices": [{"provider": "openai", "model": "m", "input_per_mtok": 1, "output_per_mtok": 1},
                      {"provider": "openai", "model": "m", "input_per_mtok": 2, "output_per_mtok": 2}]}, "prices[1]"),
+        ({"display": {"rating_vocabulary": "astrology"}}, "display.rating_vocabulary"),
+        ({"display": {"rating_vocabulary": "Verdict"}}, "display.rating_vocabulary"),
+        ({"display": {"rating_vocabulary": None}}, "display.rating_vocabulary"),
+        ({"display": {"rating_vocabulary": ["verdict"]}}, "display.rating_vocabulary"),
+        ({"display": {"theme": "dark"}}, "display.theme"),
+        ({"display": "analyst"}, "display"),
         ({"keys": [{"name": "openai", "value": "sk-nope"}]}, "keys"),
+        ({"acknowledgement": {"version": "2026-12-18", "acknowledged_at": "2026-12-18T00:00:00Z"}}, "acknowledgement"),
         ({"theme": {"dark": True}}, "theme"),
     ],
 )
 def test_invalid_settings_name_the_field_and_change_nothing(
-    client: TestClient, patch: Dict[str, Any], field: str
+    client: TestClient, patch: dict[str, Any], field: str
 ) -> None:
     before = client.get("/api/settings").json()
     response = client.put("/api/settings", json={"budget": {"max_cost_per_run_usd": 9}, **patch})
@@ -266,7 +275,7 @@ def test_custom_prices_override_and_extend_the_built_in_list(client: TestClient,
 
 
 def test_a_stored_key_is_masked_everywhere_and_encrypted_on_disk(
-    client: TestClient, data_dir: Path, fake_engine: FakeEnginePort, wait_for_run: Callable[..., Dict[str, Any]]
+    client: TestClient, data_dir: Path, fake_engine: FakeEnginePort, wait_for_run: Callable[..., dict[str, Any]]
 ) -> None:
     saved = client.put("/api/settings/keys/openai", json={"value": f"  {SECRET}\n"})
     assert saved.status_code == 200
@@ -312,7 +321,7 @@ def test_a_stored_key_wins_over_the_environment_and_deleting_it_falls_back(
 
 
 def test_data_vendor_keys_are_stored_and_handed_to_the_engine(
-    client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., Dict[str, Any]]
+    client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., dict[str, Any]]
 ) -> None:
     assert client.put("/api/settings/keys/fred", json={"value": "fred-key-abcdefgh1234"}).json() == {
         "name": "fred", "env": "FRED_API_KEY", "configured": True, "source": "stored", "hint": "…1234",
@@ -328,7 +337,7 @@ def test_short_keys_show_no_characters_at_all(client: TestClient) -> None:
 
 @pytest.mark.parametrize("body", [{}, {"value": ""}, {"value": "   "}, {"value": 12345}, {"value": None},
                                   {"value": "two words"}, {"value": "line\nbreak"}, {"value": "x" * 4097}])
-def test_a_bad_key_value_is_rejected(client: TestClient, body: Dict[str, Any]) -> None:
+def test_a_bad_key_value_is_rejected(client: TestClient, body: dict[str, Any]) -> None:
     response = client.put("/api/settings/keys/openai", json=body)
     assert response.status_code == 400
     assert (_error(response)["code"], _error(response)["field"]) == ("validation_error", "value")
@@ -392,6 +401,6 @@ def test_provider_test_for_a_local_provider_uses_its_endpoint(client: TestClient
     [({}, "provider"), ({"provider": "skynet"}, "provider"), ({"provider": "openai", "model": "claude-quick"}, "model"),
      ({"provider": "azure"}, "model"), ({"provider": "ollama", "backend_url": "not a url"}, "backend_url")],
 )
-def test_provider_test_validates_its_input(client: TestClient, body: Dict[str, Any], field: str) -> None:
+def test_provider_test_validates_its_input(client: TestClient, body: dict[str, Any], field: str) -> None:
     response = client.post("/api/settings/test-provider", json=body)
     assert response.status_code == 400 and _error(response)["field"] == field

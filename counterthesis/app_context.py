@@ -3,18 +3,21 @@
 ``create_app`` stores it on ``app.state.ctx``. The commercial package receives
 the same object in ``register(app, ctx)`` and extends the app by replacing
 ``gate`` and ``token_verifier``, adding to ``exporters`` and the hook lists,
-and registering run listeners.
+and registering run listeners. It validates tickers with ``symbols.clean`` and
+checks ``acknowledgement.require()`` before it accepts work for real tickers.
 """
 
 from __future__ import annotations
 
 import json
 import logging
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from importlib import resources
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any
 from urllib.parse import urlsplit
 
+from counterthesis.acknowledgement import Acknowledgement
 from counterthesis.config import Config
 from counterthesis.db import Database
 from counterthesis.engine_port import EnginePort
@@ -24,6 +27,7 @@ from counterthesis.quotes import QuoteService
 from counterthesis.runs import RunManager
 from counterthesis.security import SecretStore, secure_mkdir
 from counterthesis.settings_store import SettingsStore
+from counterthesis.symbols import SymbolRules, blocked_suffixes_of
 
 logger = logging.getLogger(__name__)
 
@@ -41,16 +45,18 @@ class AppContext:
     runs: RunManager
     quotes: QuoteService
     gate: FeatureGate
-    exporters: Dict[str, Exporter]
-    vendor: Dict[str, Any]
+    exporters: dict[str, Exporter]
+    vendor: dict[str, Any]
     engine: EnginePort
+    symbols: SymbolRules
+    acknowledgement: Acknowledgement
     # Set by the commercial package: returns True for a valid API token.
-    token_verifier: Optional[TokenVerifier] = None
-    startup_hooks: List[Hook] = field(default_factory=list)
-    shutdown_hooks: List[Hook] = field(default_factory=list)
+    token_verifier: TokenVerifier | None = None
+    startup_hooks: list[Hook] = field(default_factory=list)
+    shutdown_hooks: list[Hook] = field(default_factory=list)
 
 
-def create_context(config: Config, engine: Optional[EnginePort] = None) -> AppContext:
+def create_context(config: Config, engine: EnginePort | None = None) -> AppContext:
     """Open the data directory and wire the services together."""
     secure_mkdir(config.data_dir)
     db = Database(config.db_path)
@@ -58,24 +64,34 @@ def create_context(config: Config, engine: Optional[EnginePort] = None) -> AppCo
     port = engine or EnginePort()
     secrets = SecretStore.open(db, config.data_dir)
     settings = SettingsStore(db, secrets, port, default_max_concurrent_runs=config.max_concurrent_runs)
+    vendor = load_vendor(config)
+    symbols = SymbolRules(vendor["symbols"]["blocked_suffixes"], port)
+    acknowledgement = Acknowledgement(db)
     return AppContext(
         config=config,
         db=db,
         secrets=secrets,
         settings=settings,
-        runs=RunManager(db, settings, port, config),
+        runs=RunManager(
+            db, settings, port, config, symbols=symbols, acknowledgement=acknowledgement, vendor_name=vendor["name"]
+        ),
         quotes=QuoteService(db, port),
         gate=CommunityGate(),
         exporters=default_exporters(),
-        vendor=load_vendor(config),
+        vendor=vendor,
         engine=port,
+        symbols=symbols,
+        acknowledgement=acknowledgement,
     )
 
 
-def load_vendor(config: Config) -> Dict[str, Any]:
+def load_vendor(config: Config) -> dict[str, Any]:
     """The seller configuration from ``vendor.json`` with ``CT_*`` overrides applied."""
     raw = json.loads(resources.files("counterthesis").joinpath("vendor.json").read_text(encoding="utf-8"))
     vendor = {key: value for key, value in raw.items() if not key.startswith("_")}
+    name = vendor.get("name")
+    vendor["name"] = (" ".join(name.split()) or None) if isinstance(name, str) else None
+    vendor["symbols"] = {"blocked_suffixes": list(blocked_suffixes_of(vendor))}
     checkout = dict(vendor.get("checkout") or {})
     vendor["pricing_url"] = _public_url(config.pricing_url or vendor.get("pricing_url"), "pricing_url")
     vendor["support_url"] = _public_url(config.support_url or vendor.get("support_url"), "support_url")
@@ -87,7 +103,7 @@ def load_vendor(config: Config) -> Dict[str, Any]:
     return vendor
 
 
-def _public_url(value: Any, name: str) -> Optional[str]:
+def _public_url(value: Any, name: str) -> str | None:
     """Only http(s) links reach the client; anything else in vendor.json is ignored."""
     if not value:
         return None

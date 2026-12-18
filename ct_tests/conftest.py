@@ -12,6 +12,7 @@ import ipaddress
 import os
 import socket
 import tempfile
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -45,6 +46,24 @@ def _is_local(host) -> bool:
         return False
 
 
+_PROXY_ENV_VARS = ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy", "https_proxy", "all_proxy")
+
+
+def _is_local_proxy(address) -> bool:
+    """A proxy configured on this machine is loopback, yet it forwards to the outside."""
+    if not isinstance(address, tuple) or len(address) < 2:
+        return False
+    for name in _PROXY_ENV_VARS:
+        value = os.environ.get(name, "")
+        try:
+            proxy = urlsplit(value if "://" in value else f"//{value}")
+            if proxy.port == address[1] and proxy.hostname and _is_local(proxy.hostname):
+                return True
+        except ValueError:
+            continue
+    return False
+
+
 @pytest.fixture(autouse=True)
 def _clean_environment(monkeypatch):
     """No test sees real keys or a developer's CT_* settings."""
@@ -66,12 +85,12 @@ def _no_outside_network(monkeypatch):
         return address[0] if isinstance(address, tuple) else ""   # unix sockets are local
 
     def connect(self, address, *args, **kwargs):
-        if not _is_local(_host_of(address)):
+        if not _is_local(_host_of(address)) or _is_local_proxy(address):
             raise OSError(f"test tried to reach the network: {address!r}")
         return real_connect(self, address, *args, **kwargs)
 
     def connect_ex(self, address, *args, **kwargs):
-        if not _is_local(_host_of(address)):
+        if not _is_local(_host_of(address)) or _is_local_proxy(address):
             raise OSError(f"test tried to reach the network: {address!r}")
         return real_connect_ex(self, address, *args, **kwargs)
 

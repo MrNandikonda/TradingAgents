@@ -8,20 +8,24 @@ app; the details of an unexpected failure go to the log and never to the client.
 from __future__ import annotations
 
 import logging
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from http import HTTPStatus
-from typing import Any, Dict, List, Mapping, Optional, Sequence
+from typing import Any, TypeVar, cast
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse, Response
 from starlette.routing import Match
+from starlette.types import ExceptionHandler
 
 from counterthesis.contracts import EngineError, ValidationError
 from counterthesis.errors import ApiError, error_body, validation_error
 from counterthesis.runs import ENGINE_FAILURE_CODE
 
 logger = logging.getLogger(__name__)
+
+E = TypeVar("E", bound=Exception)
 
 INTERNAL_CODE = "internal_error"
 INTERNAL_MESSAGE = "The server hit an unexpected problem. The details are in its log."
@@ -64,11 +68,16 @@ def internal_error_response() -> JSONResponse:
 
 
 def install_error_handlers(app: FastAPI) -> None:
-    app.add_exception_handler(ApiError, _on_api_error)
-    app.add_exception_handler(ValidationError, _on_validation_error)
-    app.add_exception_handler(EngineError, _on_engine_error)
-    app.add_exception_handler(RequestValidationError, _on_request_validation_error)
-    app.add_exception_handler(HTTPException, _on_http_exception)
+    _handle(app, ApiError, _on_api_error)
+    _handle(app, ValidationError, _on_validation_error)
+    _handle(app, EngineError, _on_engine_error)
+    _handle(app, RequestValidationError, _on_request_validation_error)
+    _handle(app, HTTPException, _on_http_exception)
+
+
+def _handle(app: FastAPI, kind: type[E], handler: Callable[[Request, E], Awaitable[Response]]) -> None:
+    # The framework types a handler as taking any exception; it calls each only with its own kind.
+    app.add_exception_handler(kind, cast(ExceptionHandler, handler))
 
 
 async def _on_api_error(request: Request, exc: ApiError) -> Response:
@@ -91,7 +100,7 @@ async def _on_request_validation_error(request: Request, exc: RequestValidationE
 
 async def _on_http_exception(request: Request, exc: HTTPException) -> Response:
     status = exc.status_code
-    headers: Dict[str, str] = dict(exc.headers or {})
+    headers: dict[str, str] = dict(exc.headers or {})
     if status < 400 or status in _BODYLESS_STATUSES:
         return Response(status_code=status, headers=headers)
     if status >= 500:
@@ -107,7 +116,7 @@ async def _on_http_exception(request: Request, exc: HTTPException) -> Response:
     return JSONResponse(error_body(_code_for(status), message), status_code=status, headers=headers)
 
 
-def _allowed_methods(request: Request) -> List[str]:
+def _allowed_methods(request: Request) -> list[str]:
     """Every method some route accepts at this path.
 
     The router answers 405 from the first route that knows the path, which
@@ -136,7 +145,7 @@ def request_validation_error(errors: Sequence[Any]) -> ApiError:
     return validation_error(_plain_reason(field, str(first.get("msg") or "The value is not valid.")), field)
 
 
-def _plain_reason(field: Optional[str], reason: str) -> str:
+def _plain_reason(field: str | None, reason: str) -> str:
     if field is None:
         return reason
     if reason == "Field required":

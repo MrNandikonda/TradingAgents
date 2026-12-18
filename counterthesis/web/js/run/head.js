@@ -4,11 +4,12 @@
 // is happening now. Once the memo is filed it carries the verdict: the rating
 // as a five-step ruler with a marker, set large next to the ticker, the
 // analysis date, the models, the depth, the elapsed time and the cost.
-import { ANALYSTS, MEMO_NOTICE, NO_RATING, RATING_LABEL, RATING_SCALE } from "../contracts.js";
+import { ANALYSTS, MEMO_NOTICE, RATING_SCALE } from "../contracts.js";
 import { dateTime, depthName, duration, listWords, money, rounds } from "../format.js";
 import { Icon } from "../icons.js";
 import { cx, html } from "../html.js";
 import { companyName, presetsOf, providerLabel } from "../meta.js";
+import { noRatingWord, ratingWord, scaleExplanation, scaleName } from "../rating-words.js";
 import { href } from "../router.js";
 import { stageLine } from "../run-model.js";
 import { RunState } from "../ui/marks.js";
@@ -59,15 +60,18 @@ function Title({ model, meta, kicker }) {
 }
 
 /** The five-step ruler. The marker's position says the rating; so does the
- *  word above it and the label below it. */
+ *  word above it and the label below it. The words are those of this
+ *  install's rating vocabulary (js/rating-words.js). */
 function Ruler({ rating }) {
+  const first = ratingWord(RATING_SCALE[0]);
+  const last = ratingWord(RATING_SCALE[RATING_SCALE.length - 1]);
   return html`
-    <ol class=${cx("ruler", rating && `is-${rating.toLowerCase()}`)} aria-label="The rating scale, from Sell to Buy">
+    <ol class=${cx("ruler", rating && `is-${rating.toLowerCase()}`)} aria-label=${`The scale, from ${first} to ${last}`}>
       ${RATING_SCALE.map(
         (step, index) => html`
           <li key=${step} class=${cx("ruler-step", step === rating && "is-on", (index === 0 || index === RATING_SCALE.length - 1) && "is-end")} aria-current=${step === rating ? "true" : null}>
             <span class="ruler-tick" aria-hidden="true"></span>
-            <span class="ruler-label">${RATING_LABEL[step]}</span>
+            <span class="ruler-label">${ratingWord(step)}</span>
           </li>
         `,
       )}
@@ -76,13 +80,20 @@ function Ruler({ rating }) {
 }
 
 export function Verdict({ model }) {
-  const word = RATING_LABEL[model.rating];
+  const word = ratingWord(model.rating);
+  const long = ratingWord(model.rating, "long");
+  const scale = scaleName();
   return html`
     <div class=${cx("verdict", !word && "is-unrated")}>
-      <p class="label" aria-hidden="true">Rating</p>
-      <p class="verdict-word"><span class="visually-hidden">Rating: </span>${word || NO_RATING}</p>
+      <p class="label" aria-hidden="true">${scale}</p>
+      <p class="verdict-word"><span class="visually-hidden">${scale}: </span>${word || noRatingWord("long")}</p>
+      ${word && long && long !== word && html`<p class="verdict-long">${long}</p>`}
       <${Ruler} rating=${word ? model.rating : null} />
-      ${!word && html`<p class="verdict-note">The Portfolio Manager did not commit to one of the five ratings. The decision below explains why.</p>`}
+      ${!word && html`<p class="verdict-note">The Portfolio Manager did not commit to one of the five steps of the scale. The decision below explains why.</p>`}
+      <details class="scale-note">
+        <summary>What this scale means</summary>
+        <p>${scaleExplanation()}</p>
+      </details>
     </div>
   `;
 }

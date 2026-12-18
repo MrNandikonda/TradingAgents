@@ -110,9 +110,6 @@ def test_supported_providers_and_labels():
     assert not catalog.is_supported_provider("nope")
     assert catalog.provider_label("openai") == "OpenAI"
     assert catalog.provider_label("some_new-provider") == "Some New Provider"
-    assert catalog.provider_key_env("anthropic") == "ANTHROPIC_API_KEY"
-    with pytest.raises(KeyError):
-        catalog.provider_key_env("nope")
 
 
 def test_engine_info_names_the_engine_and_its_licence():

@@ -5,7 +5,6 @@ from __future__ import annotations
 import os
 import stat
 from pathlib import Path
-from typing import List
 
 import pytest
 from cryptography.fernet import Fernet
@@ -102,7 +101,7 @@ def test_loose_permissions_are_tightened_on_open(database: Database, data_dir: P
 
 
 def test_the_key_file_is_created_once_and_reused(data_dir: Path) -> None:
-    calls: List[int] = []
+    calls: list[int] = []
 
     def factory() -> bytes:
         calls.append(1)

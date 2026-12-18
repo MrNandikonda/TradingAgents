@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mrnandikonda.github.io/TradingAgents/sitemap.xml

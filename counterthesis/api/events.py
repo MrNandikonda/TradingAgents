@@ -8,7 +8,7 @@ are the same code path and nothing can arrive twice or out of order.
 
 from __future__ import annotations
 
-from typing import AsyncIterator, List, Optional, Tuple
+from collections.abc import AsyncIterator
 
 from starlette.concurrency import run_in_threadpool
 
@@ -24,7 +24,7 @@ KEEPALIVE_COMMENT = ": keep-alive\n\n"
 SSE_HEADERS = {"X-Accel-Buffering": "no"}
 
 
-def parse_after(value: Optional[str]) -> int:
+def parse_after(value: str | None) -> int:
     """The ``after`` query parameter: a sequence number, 0 when absent."""
     if value is None or value == "":
         return 0
@@ -33,13 +33,13 @@ def parse_after(value: Optional[str]) -> int:
     return int(value)
 
 
-def parse_last_event_id(value: Optional[str]) -> int:
+def parse_last_event_id(value: str | None) -> int:
     """The ``Last-Event-ID`` a browser sends when it reconnects; anything else counts as 0."""
     text = (value or "").strip()
     return int(text) if text.isascii() and text.isdigit() else 0
 
 
-def read_progress(runs: RunManager, run_id: str, after: int, limit: int = SSE_BATCH) -> Tuple[Optional[str], List[StoredEvent]]:
+def read_progress(runs: RunManager, run_id: str, after: int, limit: int = SSE_BATCH) -> tuple[str | None, list[StoredEvent]]:
     """The run's status and its next events, the status read first.
 
     A run only becomes terminal together with its last events, so a terminal

@@ -54,10 +54,6 @@ _lock = threading.Lock()
 _noise: Dict[str, List[float]] = {}
 
 
-def is_sample_instrument(ticker: str) -> bool:
-    return ticker.upper() in PROFILES
-
-
 def session_index(day: date) -> Optional[int]:
     """The number of the session on ``day`` (0 at the epoch); ``None`` when there is none."""
     if day < EPOCH or day.weekday() >= 5:

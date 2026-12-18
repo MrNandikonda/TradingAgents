@@ -5,23 +5,28 @@ from __future__ import annotations
 import asyncio
 import json
 import threading
-from typing import Any, AsyncIterator, Callable, Dict, List
+from collections.abc import AsyncIterator, Callable
+from typing import Any
 
 import pytest
+from conftest import FakeEnginePort, parse_sse
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from counterthesis.api import events as events_module
-from counterthesis.api.events import KEEPALIVE_COMMENT, parse_after, parse_last_event_id, stream_run_events
+from counterthesis.api.events import (
+    KEEPALIVE_COMMENT,
+    parse_after,
+    parse_last_event_id,
+    stream_run_events,
+)
 from counterthesis.contracts import RunRequest, RunResult, ValidationError
-
-from conftest import FakeEnginePort, parse_sse
 
 STEP_SECONDS = 5.0
 
 
 @pytest.fixture
-def finished_run(client: TestClient, wait_for_run: Callable[..., Dict[str, Any]]) -> Dict[str, Any]:
+def finished_run(client: TestClient, wait_for_run: Callable[..., dict[str, Any]]) -> dict[str, Any]:
     run_id = client.post("/api/runs", json={"ticker": "NWR.DEMO"}).json()["id"]
     return wait_for_run(client, run_id)
 
@@ -39,7 +44,7 @@ async def _next(stream: AsyncIterator[str]) -> str:
     return await asyncio.wait_for(stream.__anext__(), STEP_SECONDS)
 
 
-async def _take(stream: AsyncIterator[str], count: int) -> List[Dict[str, Any]]:
+async def _take(stream: AsyncIterator[str], count: int) -> list[dict[str, Any]]:
     return parse_sse("".join([await _next(stream) for _ in range(count)]))
 
 
@@ -54,7 +59,7 @@ async def _ended(stream: AsyncIterator[str]) -> bool:
 # -- replay over HTTP ---------------------------------------------------------
 
 
-def test_a_finished_run_replays_from_the_start(client: TestClient, finished_run: Dict[str, Any]) -> None:
+def test_a_finished_run_replays_from_the_start(client: TestClient, finished_run: dict[str, Any]) -> None:
     response = client.get(f"/api/runs/{finished_run['id']}/events")
     assert response.status_code == 200
     assert response.headers["content-type"] == "text/event-stream; charset=utf-8"
@@ -72,13 +77,13 @@ def test_a_finished_run_replays_from_the_start(client: TestClient, finished_run:
 
 @pytest.mark.parametrize("after", [1, 7, 12])
 def test_replay_starts_after_the_cursor(
-    client: TestClient, finished_run: Dict[str, Any], read_events: Callable[..., List[Dict[str, Any]]], after: int
+    client: TestClient, finished_run: dict[str, Any], read_events: Callable[..., list[dict[str, Any]]], after: int
 ) -> None:
     events = read_events(client, finished_run["id"], after=after)
     assert [event["seq"] for event in events] == list(range(after + 1, finished_run["last_seq"] + 1))
 
 
-def test_a_reconnecting_browser_resumes_from_last_event_id(client: TestClient, finished_run: Dict[str, Any]) -> None:
+def test_a_reconnecting_browser_resumes_from_last_event_id(client: TestClient, finished_run: dict[str, Any]) -> None:
     path = f"/api/runs/{finished_run['id']}/events"
     resumed = parse_sse(client.get(path, headers={"Last-Event-ID": "9"}).text)
     assert resumed[0]["seq"] == 10
@@ -88,7 +93,7 @@ def test_a_reconnecting_browser_resumes_from_last_event_id(client: TestClient, f
     assert parse_sse(client.get(path, headers={"Last-Event-ID": "not-a-number"}).text)[0]["seq"] == 1
 
 
-def test_nothing_left_to_send_is_204(client: TestClient, finished_run: Dict[str, Any]) -> None:
+def test_nothing_left_to_send_is_204(client: TestClient, finished_run: dict[str, Any]) -> None:
     path = f"/api/runs/{finished_run['id']}/events"
     for after in (finished_run["last_seq"], finished_run["last_seq"] + 50):
         response = client.get(path, params={"after": after})
@@ -98,7 +103,7 @@ def test_nothing_left_to_send_is_204(client: TestClient, finished_run: Dict[str,
 
 
 @pytest.mark.parametrize("after", ["-1", "abc", "1.5", "１２"])
-def test_a_bad_cursor_is_rejected(client: TestClient, finished_run: Dict[str, Any], after: str) -> None:
+def test_a_bad_cursor_is_rejected(client: TestClient, finished_run: dict[str, Any], after: str) -> None:
     response = client.get(f"/api/runs/{finished_run['id']}/events", params={"after": after})
     assert response.status_code == 400
     assert response.json()["error"]["code"] == "validation_error" and response.json()["error"]["field"] == "after"
@@ -112,8 +117,8 @@ def test_cursor_parsing() -> None:
 
 
 def test_a_long_log_is_delivered_in_full(
-    client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., Dict[str, Any]],
-    read_events: Callable[..., List[Dict[str, Any]]],
+    client: TestClient, fake_engine: FakeEnginePort, wait_for_run: Callable[..., dict[str, Any]],
+    read_events: Callable[..., list[dict[str, Any]]],
 ) -> None:
     def chatty(port: FakeEnginePort, req: RunRequest, emit: Any, should_cancel: Any) -> RunResult:
         for number in range(450):
@@ -151,7 +156,7 @@ def test_a_stream_follows_a_running_run_to_its_end(
         fake_engine.gate.set()
         live = parse_sse(await asyncio.wait_for(waiting, STEP_SECONDS))
         assert live[0]["seq"] == 9 and live[0]["data"]["agent"] == "Portfolio Manager"
-        rest: List[Dict[str, Any]] = []
+        rest: list[dict[str, Any]] = []
         async for frame in stream:
             rest.extend(parse_sse(frame))
         assert [event["seq"] for event in rest] == list(range(10, rest[-1]["seq"] + 1))
@@ -185,10 +190,10 @@ def test_a_stream_opened_over_http_while_the_run_works_gets_the_rest_live(
 def test_every_follower_of_a_run_gets_every_event(app: FastAPI, fake_engine: FakeEnginePort, held_run: str) -> None:
     runs = app.state.ctx.runs
 
-    async def read_all(after: int) -> List[int]:
+    async def read_all(after: int) -> list[int]:
         return [event["seq"] async for frame in stream_run_events(runs, held_run, after) for event in parse_sse(frame)]
 
-    async def follow() -> List[List[int]]:
+    async def follow() -> list[list[int]]:
         readers = [asyncio.ensure_future(read_all(after)) for after in (0, 0, 6)]
         while runs.hub.subscriber_count(held_run) < 3:
             await asyncio.sleep(0.005)
@@ -236,7 +241,7 @@ def test_a_stream_ends_when_its_run_is_deleted(app: FastAPI, held_run: str) -> N
 def test_a_stream_ends_when_the_run_is_cancelled(app: FastAPI, held_run: str) -> None:
     runs = app.state.ctx.runs
 
-    async def follow() -> List[Dict[str, Any]]:
+    async def follow() -> list[dict[str, Any]]:
         stream = stream_run_events(runs, held_run, 8)
         await asyncio.get_running_loop().run_in_executor(None, runs.cancel, held_run)
         return [event async for frame in stream for event in parse_sse(frame)]
@@ -285,7 +290,7 @@ def test_a_client_that_goes_away_is_unsubscribed(app: FastAPI, held_run: str) ->
 
 def test_a_follower_whose_loop_is_gone_does_not_disturb_the_run(
     app: FastAPI, client: TestClient, fake_engine: FakeEnginePort, held_run: str,
-    wait_for_run: Callable[..., Dict[str, Any]],
+    wait_for_run: Callable[..., dict[str, Any]],
 ) -> None:
     hub = app.state.ctx.runs.hub
 

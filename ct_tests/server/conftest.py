@@ -10,9 +10,10 @@ import copy
 import json
 import threading
 import time
+from collections.abc import Callable, Iterator
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterator, List, Optional, Tuple
+from typing import Any
 
 import pytest
 from fastapi import FastAPI
@@ -32,13 +33,14 @@ from counterthesis.contracts import (
     RunResult,
     is_demo_ticker,
 )
+from counterthesis.notices import NOTICES_VERSION
 
 BASE_URL = "http://localhost"
 WAIT_SECONDS = 10.0
 # Read before any test replaces it (see ``_community_edition``).
 SHIPPED_PLUGIN_MODULES = plugins.PLUGIN_MODULES
 
-PROVIDERS: List[Dict[str, Any]] = [
+PROVIDERS: list[dict[str, Any]] = [
     {
         "id": "openai", "label": "OpenAI", "key_env": "OPENAI_API_KEY", "needs_key": True,
         "needs_backend_url": False, "custom_models": False, "default_backend_url": None,
@@ -67,12 +69,15 @@ PROVIDERS: List[Dict[str, Any]] = [
     },
 ]
 
-BUILTIN_PRICES: List[Dict[str, Any]] = [
+BUILTIN_PRICES: list[dict[str, Any]] = [
     {"provider": "openai", "model": "gpt-quick", "input_per_mtok": 1.0, "output_per_mtok": 2.0,
      "source_url": "https://example.com/pricing", "verified_on": "2026-12-01"},
     {"provider": "openai", "model": "gpt-deep", "input_per_mtok": 10.0, "output_per_mtok": 30.0,
      "source_url": "https://example.com/pricing", "verified_on": "2026-12-01"},
 ]
+
+# Names the engine's data layer reads as another symbol.
+MARKET_SYMBOLS = {"XAUUSD": "GC=F", "GOLD": "GC=F", "EURUSD": "EURUSD=X"}
 
 DEMO_TICKERS = [
     {"ticker": "NWR.DEMO", "name": "Northwind Robotics (fictional)"},
@@ -87,7 +92,7 @@ STATS = {"llm_calls": 3, "tool_calls": 1, "tokens_in": 1200, "tokens_out": 340, 
 Script = Callable[["FakeEnginePort", RunRequest, Emitter, CancelCheck], RunResult]
 
 
-def default_script(port: "FakeEnginePort", req: RunRequest, emit: Emitter, should_cancel: CancelCheck) -> RunResult:
+def default_script(port: FakeEnginePort, req: RunRequest, emit: Emitter, should_cancel: CancelCheck) -> RunResult:
     """A short analysis: one analyst reports, the run pauses at a checkpoint, the decision lands."""
     emit("agent.status", {"agent": "Market Analyst", "team": "Analyst Team", "status": "in_progress"})
     emit("message", {"kind": "agent", "agent": "Market Analyst", "content": "Reading the tape."})
@@ -109,7 +114,7 @@ def default_script(port: "FakeEnginePort", req: RunRequest, emit: Emitter, shoul
 class _FakeEngine:
     name = "fake"
 
-    def __init__(self, port: "FakeEnginePort") -> None:
+    def __init__(self, port: FakeEnginePort) -> None:
         self._port = port
 
     def run(self, req: RunRequest, emit: Emitter, should_cancel: CancelCheck) -> RunResult:
@@ -126,17 +131,17 @@ class FakeEnginePort:
     def __init__(self) -> None:
         self.providers = copy.deepcopy(PROVIDERS)
         self.script: Script = default_script
-        self.rating: Optional[str] = "BUY"
-        self.error: Optional[BaseException] = None
+        self.rating: str | None = "BUY"
+        self.error: BaseException | None = None
         self.gate = threading.Event()
         self.gate.set()
         self.waiting = 0
         self._lock = threading.Lock()
-        self.requests: List[RunRequest] = []
-        self.contexts: List[EngineContext] = []
-        self.estimates: List[Tuple[RunRequest, Dict[Any, Any], Optional[List[Dict[str, Any]]]]] = []
-        self.provider_tests: List[Dict[str, Any]] = []
-        self.provider_test_result: Dict[str, Any] = {"ok": True, "latency_ms": 12, "error": None}
+        self.requests: list[RunRequest] = []
+        self.contexts: list[EngineContext] = []
+        self.estimates: list[tuple[RunRequest, dict[Any, Any], list[dict[str, Any]] | None]] = []
+        self.provider_tests: list[dict[str, Any]] = []
+        self.provider_test_result: dict[str, Any] = {"ok": True, "latency_ms": 12, "error": None}
         self.demo_price_calls = 0
 
     def checkpoint(self, should_cancel: CancelCheck) -> None:
@@ -160,18 +165,18 @@ class FakeEnginePort:
         self.contexts.append(ctx)
         return _FakeEngine(self)
 
-    def engine_info(self) -> Dict[str, Any]:
+    def engine_info(self) -> dict[str, Any]:
         return {"name": "TradingAgents", "version": "0.7.1", "license": "Apache-2.0"}
 
-    def list_providers(self) -> List[Dict[str, Any]]:
+    def list_providers(self) -> list[dict[str, Any]]:
         return copy.deepcopy(self.providers)
 
-    def builtin_prices(self) -> List[Dict[str, Any]]:
+    def builtin_prices(self) -> list[dict[str, Any]]:
         return copy.deepcopy(BUILTIN_PRICES)
 
     def estimate_run_cost(
-        self, req: RunRequest, prices: Dict[Any, Any], history: Optional[List[Dict[str, Any]]]
-    ) -> Dict[str, Any]:
+        self, req: RunRequest, prices: dict[Any, Any], history: list[dict[str, Any]] | None
+    ) -> dict[str, Any]:
         self.estimates.append((req, prices, history))
         if req.demo:
             return {"est_cost_usd_low": 0.0, "est_cost_usd_high": 0.0, "basis": None, "priced": True}
@@ -183,8 +188,8 @@ class FakeEnginePort:
         return {"est_cost_usd_low": 0.2, "est_cost_usd_high": 0.9, "basis": "typical token usage", "priced": True}
 
     def test_provider(
-        self, provider: str, model: str, api_key: Optional[str], backend_url: Optional[str] = None, timeout: float = 20.0
-    ) -> Dict[str, Any]:
+        self, provider: str, model: str, api_key: str | None, backend_url: str | None = None, timeout: float = 20.0
+    ) -> dict[str, Any]:
         self.provider_tests.append(
             {"provider": provider, "model": model, "api_key": api_key, "backend_url": backend_url}
         )
@@ -193,24 +198,27 @@ class FakeEnginePort:
     def asset_type_of(self, ticker: str) -> str:
         return "crypto" if ticker.endswith("-USD") else "stock"
 
-    def analysts_for(self, ticker: str, requested: Tuple[str, ...]) -> Tuple[str, ...]:
+    def analysts_for(self, ticker: str, requested: tuple[str, ...]) -> tuple[str, ...]:
         crypto = self.asset_type_of(ticker) == "crypto"
         return tuple(a for a in ANALYSTS if a in requested and not (crypto and a == "fundamentals"))
 
     def benchmark_for(self, ticker: str) -> str:
         return "MKT.DEMO" if is_demo_ticker(ticker) else "SPY"
 
-    def demo_tickers(self) -> List[Dict[str, str]]:
+    def market_symbol(self, ticker: str) -> str:
+        return MARKET_SYMBOLS.get(ticker, ticker)
+
+    def demo_tickers(self) -> list[dict[str, str]]:
         return copy.deepcopy(DEMO_TICKERS)
 
-    def demo_prices(self, ticker: str, start: date, end: date) -> List[Tuple[str, float]]:
+    def demo_prices(self, ticker: str, start: date, end: date) -> list[tuple[str, float]]:
         self.demo_price_calls += 1
         if ticker not in {entry["ticker"] for entry in DEMO_TICKERS}:
             return []
         days = [start + timedelta(days=offset) for offset in range((end - start).days + 1)]
         return [(day.isoformat(), 100.0 + day.toordinal() % 50) for day in days if day.weekday() < 5]
 
-    def demo_history(self, today: date) -> List[Dict[str, Any]]:
+    def demo_history(self, today: date) -> list[dict[str, Any]]:
         entries = []
         for index, (ticker, days_ago, rating) in enumerate(
             (("NWR.DEMO", 70, "BUY"), ("HLX.DEMO", 40, "HOLD"), ("NWR.DEMO", 10, None))
@@ -249,10 +257,17 @@ def data_dir(tmp_path: Path) -> Path:
 
 @pytest.fixture
 def make_app(data_dir: Path, fake_engine: FakeEnginePort) -> Callable[..., FastAPI]:
-    """Build an app on the test's data directory; keyword arguments override ``Config`` fields."""
+    """Build an app on the test's data directory; keyword arguments override ``Config`` fields.
 
-    def factory(**overrides: Any) -> FastAPI:
-        return create_app(Config(**{"data_dir": data_dir, "demo_speed": 0.0, **overrides}), engine=fake_engine)
+    The install has accepted the notices unless ``acknowledged=False``, so
+    tests can start real analyses without saying so each time.
+    """
+
+    def factory(acknowledged: bool = True, **overrides: Any) -> FastAPI:
+        app = create_app(Config(**{"data_dir": data_dir, "demo_speed": 0.0, **overrides}), engine=fake_engine)
+        if acknowledged:
+            app.state.ctx.acknowledgement.accept(NOTICES_VERSION, True)
+        return app
 
     return factory
 
@@ -289,12 +304,12 @@ def wait_until() -> Callable[..., None]:
 
 
 @pytest.fixture
-def wait_for_run(wait_until: Callable[..., None]) -> Callable[..., Dict[str, Any]]:
+def wait_for_run(wait_until: Callable[..., None]) -> Callable[..., dict[str, Any]]:
     """Poll a run until it reaches one of ``statuses`` (any terminal status by default)."""
 
-    def wait(test_client: TestClient, run_id: str, *statuses: str) -> Dict[str, Any]:
+    def wait(test_client: TestClient, run_id: str, *statuses: str) -> dict[str, Any]:
         wanted = statuses or TERMINAL_STATUSES
-        found: Dict[str, Any] = {}
+        found: dict[str, Any] = {}
 
         def reached() -> bool:
             found.update(test_client.get(f"/api/runs/{run_id}").json())
@@ -306,9 +321,9 @@ def wait_for_run(wait_until: Callable[..., None]) -> Callable[..., Dict[str, Any
     return wait
 
 
-def parse_sse(text: str) -> List[Dict[str, Any]]:
+def parse_sse(text: str) -> list[dict[str, Any]]:
     """The events of an SSE body, checking that each frame's id and event lines match its data."""
-    events: List[Dict[str, Any]] = []
+    events: list[dict[str, Any]] = []
     for frame in text.split("\n\n"):
         lines = [line for line in frame.split("\n") if line and not line.startswith(":")]
         if not lines:
@@ -322,10 +337,10 @@ def parse_sse(text: str) -> List[Dict[str, Any]]:
 
 
 @pytest.fixture
-def read_events() -> Callable[..., List[Dict[str, Any]]]:
+def read_events() -> Callable[..., list[dict[str, Any]]]:
     """Read a finished run's event stream over HTTP, from ``after``."""
 
-    def read(test_client: TestClient, run_id: str, after: int = 0) -> List[Dict[str, Any]]:
+    def read(test_client: TestClient, run_id: str, after: int = 0) -> list[dict[str, Any]]:
         response = test_client.get(f"/api/runs/{run_id}/events", params={"after": after})
         assert response.status_code == 200, response.text
         assert response.headers["content-type"].startswith("text/event-stream")

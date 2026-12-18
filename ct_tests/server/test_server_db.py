@@ -7,7 +7,6 @@ import sqlite3
 import stat
 import threading
 from pathlib import Path
-from typing import List
 
 import pytest
 
@@ -33,7 +32,7 @@ def _tables(database: Database) -> set:
 
 
 def test_initialize_creates_the_schema_and_install_identity(database: Database) -> None:
-    assert TABLES <= _tables(database)
+    assert _tables(database) >= TABLES
     assert database.get_meta("schema_version") == str(SCHEMA_VERSION)
     assert len(database.get_meta("install_id") or "") == 32
     assert (database.get_meta("first_launch_at") or "").endswith("Z")
@@ -64,19 +63,17 @@ def test_a_transaction_commits_as_a_whole_or_not_at_all(database: Database) -> N
     with database.transaction():
         database.set_meta("a", "1")
         database.set_meta("b", "2")
-    with pytest.raises(RuntimeError):
-        with database.transaction():
-            database.set_meta("a", "changed")
-            raise RuntimeError("stop")
+    with pytest.raises(RuntimeError), database.transaction():
+        database.set_meta("a", "changed")
+        raise RuntimeError("stop")
     assert (database.get_meta("a"), database.get_meta("b")) == ("1", "2")
 
 
 def test_a_nested_transaction_joins_the_outer_one(database: Database) -> None:
-    with pytest.raises(RuntimeError):
+    with pytest.raises(RuntimeError), database.transaction():
         with database.transaction():
-            with database.transaction():
-                database.set_meta("inner", "1")
-            raise RuntimeError("the outer block fails after the inner one ended")
+            database.set_meta("inner", "1")
+        raise RuntimeError("the outer block fails after the inner one ended")
     assert database.get_meta("inner") is None
 
 
@@ -93,13 +90,13 @@ def test_foreign_keys_cascade(database: Database) -> None:
 
 
 def test_each_thread_gets_its_own_connection_and_writers_queue(database: Database) -> None:
-    connections: List[sqlite3.Connection] = []
-    errors: List[BaseException] = []
+    connections: list[sqlite3.Connection] = []
+    errors: list[BaseException] = []
 
     def work(index: int) -> None:
         try:
             connections.append(database.connection())
-            for step in range(25):
+            for _ in range(25):
                 with database.transaction():
                     current = int(database.get_meta("counter") or 0)
                     database.set_meta("counter", str(current + 1))

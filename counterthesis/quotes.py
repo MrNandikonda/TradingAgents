@@ -17,9 +17,11 @@ from __future__ import annotations
 
 import logging
 import math
+import sqlite3
 import threading
+from collections.abc import Callable, Iterable
 from datetime import date, datetime, timedelta
-from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple, Union
+from typing import Any
 
 from counterthesis.contracts import DEMO_TICKER_SUFFIX, is_demo_ticker, normalize_ticker, utc_now
 from counterthesis.db import Database
@@ -29,8 +31,8 @@ from counterthesis.run_store import TIME_FORMAT, parse_time
 
 logger = logging.getLogger(__name__)
 
-Close = Tuple[str, float]
-Fetcher = Callable[[str, date, date], Iterable[Tuple[Any, Any]]]
+Close = tuple[str, float]
+Fetcher = Callable[[str, date, date], Iterable[tuple[Any, Any]]]
 
 FRESH_SECONDS = 30 * 60
 HISTORY_SECONDS = 24 * 60 * 60
@@ -45,7 +47,7 @@ class QuoteNotFound(ApiError):
         super().__init__(404, "not_found", f"No price data is available for {ticker}.")
 
 
-def yfinance_closes(ticker: str, start: date, end: date) -> List[Close]:
+def yfinance_closes(ticker: str, start: date, end: date) -> list[Close]:
     """Adjusted daily closes from Yahoo Finance, ``start`` to ``end`` inclusive."""
     import yfinance  # imported on first use: it is heavy and the app starts without it
 
@@ -68,7 +70,7 @@ class QuoteService:
         self,
         db: Database,
         engine: EnginePort,
-        fetcher: Optional[Fetcher] = None,
+        fetcher: Fetcher | None = None,
         *,
         clock: Callable[[], datetime] = utc_now,
     ) -> None:
@@ -77,13 +79,13 @@ class QuoteService:
         self._fetcher: Fetcher = fetcher or yfinance_closes
         self._clock = clock
         self._guard = threading.Lock()
-        self._locks: Dict[str, threading.Lock] = {}
+        self._locks: dict[str, threading.Lock] = {}
 
     @staticmethod
     def source_of(ticker: str) -> str:
         return "demo" if is_demo_ticker(ticker) else "yfinance"
 
-    def get_closes(self, ticker: str, start: Union[date, str], end: Union[date, str]) -> List[Close]:
+    def get_closes(self, ticker: str, start: date | str, end: date | str) -> list[Close]:
         """``[(iso_date, close)]`` for ``start <= date <= end``, oldest first.
 
         Raises :class:`QuoteNotFound` when there is no data for the ticker at
@@ -119,13 +121,13 @@ class QuoteService:
         with self._guard:
             return self._locks.setdefault(ticker, threading.Lock())
 
-    def _meta(self, ticker: str) -> Optional[Any]:
+    def _meta(self, ticker: str) -> sqlite3.Row | None:
         return self._db.query_one(
             "SELECT fetched_at, first_date, last_date FROM price_cache_meta WHERE ticker = ?", (ticker,)
         )
 
     @staticmethod
-    def _is_stale(meta: Any, first: date, last: date, now: datetime) -> bool:
+    def _is_stale(meta: sqlite3.Row, first: date, last: date, now: datetime) -> bool:
         age = (now - parse_time(meta["fetched_at"])).total_seconds()
         if meta["first_date"] is None:
             return age > NO_DATA_SECONDS
@@ -135,13 +137,14 @@ class QuoteService:
             return age > FRESH_SECONDS
         return age > HISTORY_SECONDS
 
-    def _refresh(self, ticker: str, first: date, now: datetime, meta: Optional[Any]) -> None:
+    def _refresh(self, ticker: str, first: date, now: datetime, meta: sqlite3.Row | None) -> None:
         """Fetch one long span ending today and replace the cached series with it."""
         today = now.date()
-        has_cache = meta is not None and meta["first_date"] is not None
+        cached_from: str | None = meta["first_date"] if meta is not None else None
+        has_cache = cached_from is not None
         start = min(first - timedelta(days=PAD_DAYS), today - timedelta(days=MIN_HISTORY_DAYS))
-        if has_cache:
-            start = min(start, date.fromisoformat(meta["first_date"]))
+        if cached_from is not None:
+            start = min(start, date.fromisoformat(cached_from))
         try:
             points = _clean(self._fetch(ticker, start, today))
         except Exception as exc:
@@ -172,21 +175,21 @@ class QuoteService:
                 ),
             )
 
-    def _fetch(self, ticker: str, start: date, end: date) -> Iterable[Tuple[Any, Any]]:
+    def _fetch(self, ticker: str, start: date, end: date) -> Iterable[tuple[Any, Any]]:
         if is_demo_ticker(ticker):
             return self._engine.demo_prices(ticker, start, end)
         return self._fetcher(ticker, start, end)
 
 
-def _as_date(value: Union[date, str]) -> date:
+def _as_date(value: date | str) -> date:
     if isinstance(value, datetime):
         return value.date()
     return value if isinstance(value, date) else date.fromisoformat(value)
 
 
-def _clean(points: Iterable[Tuple[Any, Any]]) -> List[Close]:
+def _clean(points: Iterable[tuple[Any, Any]]) -> list[Close]:
     """Sorted, de-duplicated ``(iso_date, close)`` pairs with unusable closes dropped."""
-    by_day: Dict[str, float] = {}
+    by_day: dict[str, float] = {}
     for day, close in points:
         iso_day = day.isoformat() if isinstance(day, date) else date.fromisoformat(str(day)[:10]).isoformat()
         value = float(close)

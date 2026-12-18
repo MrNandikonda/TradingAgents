@@ -1,9 +1,10 @@
 // The small marks that carry state: docket marks, run states and ratings.
 // None of them relies on colour alone: every mark has its own shape and sits
 // next to (or carries, for screen readers) its word.
-import { NO_RATING, RATING_LABEL, RATING_SCALE } from "../contracts.js";
+import { RATING_SCALE } from "../contracts.js";
 import { AGENT_STATUS_LABEL, STATUS_LABEL } from "../format.js";
 import { cx, html } from "../html.js";
+import { noRatingWord, ratingNoun, ratingWord } from "../rating-words.js";
 
 const RUN_MARK = { queued: "pending", running: "in_progress", completed: "completed", failed: "failed", cancelled: "cancelled" };
 
@@ -35,17 +36,18 @@ export function RunState({ status, class: className }) {
   `;
 }
 
-/** A rating as its word, with the five-step ruler in miniature beside it.
- *  `rating` null on a completed run reads "No rating"; on any other run
- *  there is nothing to say yet. */
+/** A rating as its word (in the vocabulary of this install: js/rating-words.js)
+ *  with the five-step ruler in miniature beside it. `rating` null on a
+ *  completed run reads "No verdict" or "No rating"; on any other run there
+ *  is nothing to say yet. */
 export function Rating({ rating, status = "completed", long = false, class: className }) {
-  const word = RATING_LABEL[rating];
+  const word = ratingWord(rating);
   if (!word) {
-    if (status !== "completed") return html`<span class="quiet" aria-label="No rating yet">\u2013</span>`;
+    if (status !== "completed") return html`<span class="quiet" aria-label=${`No ${ratingNoun()} yet`}>\u2013</span>`;
     return html`
       <span class=${cx("rating", "rating-none", className)}>
         <span class="rating-ruler" aria-hidden="true">${RATING_SCALE.map(() => html`<i></i>`)}</span>
-        <span class="rating-word">${long ? NO_RATING : "No rating"}</span>
+        <span class="rating-word">${noRatingWord(long ? "long" : "short")}</span>
       </span>
     `;
   }

@@ -5,6 +5,15 @@
 
 /* ---------------------------------------------------------------- base */
 
+/* Under a finger, controls take a larger target; everything sized from the
+   control tokens follows. */
+@media (pointer: coarse) {
+  :root {
+    --control-h: var(--control-h-touch);
+    --control-h-sm: var(--control-h-sm-touch);
+  }
+}
+
 *,
 *::before,
 *::after {
@@ -104,6 +113,13 @@ a:hover {
 }
 
 :focus-visible {
+  outline: var(--focus-ring) solid var(--focus);
+  outline-offset: var(--focus-offset);
+}
+
+/* The calendar button inside a date field takes the focus itself; the field
+   still shows the ring. */
+input[type="date"]:focus-within {
   outline: var(--focus-ring) solid var(--focus);
   outline-offset: var(--focus-offset);
 }
@@ -431,8 +447,13 @@ a:hover {
   flex: 1 1 var(--measure-note);
 }
 
-/* On wide screens the disclaimer line stays in view. */
-@media (min-width: 960px) and (min-height: 560px) {
+.footer-more {
+  white-space: nowrap;
+}
+
+/* The disclaimer line stays in view, except where the window is too short
+   to spare the room (a phone on its side). */
+@media (min-height: 560px) {
   .footer {
     position: sticky;
     bottom: 0;
@@ -1159,6 +1180,31 @@ input:focus-visible + .toggle-face {
 
 .dialog::backdrop {
   background: transparent;
+}
+
+/* Long text to read: a reading measure instead of a narrow box. */
+.dialog-wide {
+  width: min(var(--dialog-w-wide), calc(100vw - var(--space-5) * 2));
+}
+
+.dialog-wide .dialog-body {
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.dialog-points {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+
+.dialog-points li::marker {
+  color: var(--ink-2);
+  font-family: var(--font-tape);
+  font-size: var(--text-xs);
 }
 
 .dialog-title {

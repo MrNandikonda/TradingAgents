@@ -165,7 +165,8 @@ venv.bak/
 .ropeproject
 
 # mkdocs documentation
-/site
+# (upstream ignored /site for mkdocs output; in this repository site/ holds the
+# sources of the marketing site, which scripts/build_site.py renders into docs/)
 
 # mypy
 .mypy_cache/
@@ -221,3 +222,6 @@ __marimo__/
 # Enterprise env file (secrets) and generated run reports
 .env.enterprise
 reports/
+
+# Lock file of a local uv environment (dependencies are declared in pyproject.toml)
+/uv.lock

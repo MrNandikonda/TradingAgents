@@ -11,7 +11,7 @@ import { ANALYSTS, DEPTH_PRESETS, MAX_DEPTH, MIN_DEPTH, MIN_TRADE_DATE, TICKER_H
 import { isBackdated, isISODate, listWords, utcISODate } from "../format.js";
 import { applyEvent, fromDetail, toDetail, toSummary } from "../run-model.js";
 import { ApiError, readOnlyDemo } from "./errors.js";
-import { exportFilename, memoMarkdown } from "./export.js";
+import { exportFilename, memoJSON, memoMarkdown } from "./export.js";
 
 const DATA_ROOT = new URL("../../demo-data/", import.meta.url);
 const REPLAY_KEY = "ct.demo.replays";
@@ -171,6 +171,9 @@ export function createStaticTransport(config) {
           agents: (source.agents || []).map((agent) => ({ ...agent, status: "pending" })),
           sections: [],
           last_seq: 0,
+          // A replay says about itself what its recording says.
+          ai: source.ai || null,
+          disclaimer: source.disclaimer || "",
         };
         return { rec, events, offsets, seed };
       })();
@@ -377,13 +380,13 @@ export function createStaticTransport(config) {
     if (parts[0] !== "runs" || parts[2] !== "export") throw notFound("That is not part of this demo.");
     const run = await getRun(parts[1]);
     const format = String((query || {}).format || "md");
+    const meta = await loadJSON("meta.json");
+    const words = { disclaimer: (meta.notices && meta.notices.disclaimer) || meta.disclaimer, presets: meta.depth_presets, brand: meta.brand };
     if (format === "json") {
-      return { blob: new Blob([`${JSON.stringify(run, null, 2)}\n`], { type: "application/json" }), filename: exportFilename(run, "json") };
+      return { blob: new Blob([`${JSON.stringify(memoJSON(run, words), null, 2)}\n`], { type: "application/json" }), filename: exportFilename(run, "json") };
     }
     if (format === "md") {
-      const meta = await loadJSON("meta.json");
-      const text = memoMarkdown(run, { disclaimer: meta.disclaimer, presets: meta.depth_presets, sections: meta.sections });
-      return { blob: new Blob([text], { type: "text/markdown" }), filename: exportFilename(run, "md") };
+      return { blob: new Blob([memoMarkdown(run, words)], { type: "text/markdown" }), filename: exportFilename(run, "md") };
     }
     throw readOnlyDemo("The printable HTML memo is written by the installed app.");
   }

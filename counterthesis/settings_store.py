@@ -1,9 +1,9 @@
 """User settings: typed, validated, persisted as JSON rows in ``settings``.
 
-Five groups are stored (``defaults``, ``budget``, ``runtime``, ``data_vendors``
-and custom ``prices``). API keys live encrypted in the secret store; this
-module resolves them (stored key first, then the environment variable) and
-reports their status without ever exposing a value.
+Six groups are stored (``defaults``, ``budget``, ``runtime``, ``data_vendors``,
+custom ``prices`` and ``display``). API keys live encrypted in the secret
+store; this module resolves them (stored key first, then the environment
+variable) and reports their status without ever exposing a value.
 """
 
 from __future__ import annotations
@@ -11,14 +11,16 @@ from __future__ import annotations
 import json
 import math
 import os
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
-from typing import Any, Dict, Iterator, List, Mapping, Optional, Tuple
+from typing import Any
 
 from counterthesis.config import DEFAULT_MAX_CONCURRENT_RUNS, MAX_CONCURRENT_RUNS_LIMIT
 from counterthesis.contracts import (
-    ANALYSTS,
     DATA_KEY_ENV,
+    DEFAULT_RATING_VOCABULARY,
     DEPTH_PRESETS,
+    RATING_VOCABULARIES,
     ValidationError,
     iso_now,
     normalize_analysts,
@@ -34,10 +36,14 @@ from counterthesis.provider_catalog import (
 )
 from counterthesis.security import SecretStore, mask_hint
 
-SETTING_GROUPS = ("defaults", "budget", "runtime", "data_vendors", "prices")
+SETTING_GROUPS = ("defaults", "budget", "runtime", "data_vendors", "prices", "display")
+
+# The sentiment analyst (``social``) reads public Reddit and StockTwits posts,
+# so a run includes it only when the user asks for it.
+DEFAULT_ANALYSTS: tuple[str, ...] = ("market", "news", "fundamentals")
 
 # The engine's data categories and the vendors that can serve each one.
-DATA_VENDOR_CHOICES: Dict[str, Tuple[str, ...]] = {
+DATA_VENDOR_CHOICES: dict[str, tuple[str, ...]] = {
     "core_stock_apis": ("yfinance", "alpha_vantage"),
     "technical_indicators": ("yfinance", "alpha_vantage"),
     "fundamental_data": ("sec_edgar", "yfinance", "alpha_vantage"),
@@ -45,7 +51,7 @@ DATA_VENDOR_CHOICES: Dict[str, Tuple[str, ...]] = {
     "macro_data": ("fred",),
     "prediction_markets": ("polymarket",),
 }
-DEFAULT_DATA_VENDORS: Dict[str, str] = {
+DEFAULT_DATA_VENDORS: dict[str, str] = {
     "core_stock_apis": "yfinance",
     "technical_indicators": "yfinance",
     "fundamental_data": "sec_edgar,yfinance",
@@ -82,7 +88,7 @@ class SettingsStore:
 
     # -- reading -----------------------------------------------------------
 
-    def defaults(self) -> Dict[str, Any]:
+    def defaults(self) -> dict[str, Any]:
         """Run defaults. Until the user saves some, they follow the configured keys."""
         stored = self._load("defaults")
         keys = ("provider", "quick_model", "deep_model", "depth", "analysts", "output_language", "backend_url", "options")
@@ -91,10 +97,10 @@ class SettingsStore:
         initial = self._initial_defaults(self.catalog())
         return {key: stored.get(key, initial[key]) for key in keys}
 
-    def budget(self) -> Dict[str, Any]:
+    def budget(self) -> dict[str, Any]:
         return {"max_cost_per_run_usd": self._load("budget").get("max_cost_per_run_usd")}
 
-    def runtime(self) -> Dict[str, Any]:
+    def runtime(self) -> dict[str, Any]:
         stored = self._load("runtime")
         return {
             "max_concurrent_runs": stored.get("max_concurrent_runs", self._default_max_concurrent_runs),
@@ -102,18 +108,26 @@ class SettingsStore:
             "sec_user_agent": stored.get("sec_user_agent"),
         }
 
-    def data_vendors(self) -> Dict[str, str]:
+    def data_vendors(self) -> dict[str, str]:
         stored = self._load("data_vendors")
         return {category: stored.get(category, chain) for category, chain in DEFAULT_DATA_VENDORS.items()}
 
-    def custom_prices(self) -> List[Dict[str, Any]]:
+    def display(self) -> dict[str, Any]:
+        stored = self._load("display").get("rating_vocabulary")
+        return {"rating_vocabulary": stored if stored in RATING_VOCABULARIES else DEFAULT_RATING_VOCABULARY}
+
+    def rating_vocabulary(self) -> str:
+        """How ratings are worded for people: ``verdict`` or ``analyst``."""
+        return str(self.display()["rating_vocabulary"])
+
+    def custom_prices(self) -> list[dict[str, Any]]:
         stored = self._db.scalar("SELECT value FROM settings WHERE key = 'prices'")
         return list(json.loads(stored)) if stored else []
 
-    def price_list(self) -> List[Dict[str, Any]]:
+    def price_list(self) -> list[dict[str, Any]]:
         """Built-in prices with the user's custom entries laid over them."""
         custom = {(entry["provider"], entry["model"]): entry for entry in self.custom_prices()}
-        prices: List[Dict[str, Any]] = []
+        prices: list[dict[str, Any]] = []
         for builtin in self._engine.builtin_prices():
             override = custom.pop((builtin["provider"], builtin["model"]), None)
             prices.append({**override, "source": "custom"} if override else {**builtin, "source": "builtin"})
@@ -126,19 +140,20 @@ class SettingsStore:
             for entry in self.price_list()
         }
 
-    def get_all(self) -> Dict[str, Any]:
+    def get_all(self) -> dict[str, Any]:
         return {
             "defaults": self.defaults(),
             "budget": self.budget(),
             "runtime": self.runtime(),
             "data_vendors": self.data_vendors(),
+            "display": self.display(),
             "keys": self.key_statuses(),
             "prices": self.price_list(),
         }
 
     # -- writing -----------------------------------------------------------
 
-    def update(self, patch: Any) -> Dict[str, Any]:
+    def update(self, patch: Any) -> dict[str, Any]:
         """Apply a partial update. Nothing is saved unless every part is valid."""
         if not isinstance(patch, Mapping):
             raise validation_error("Send the settings to change as a JSON object.")
@@ -153,6 +168,7 @@ class SettingsStore:
             "runtime": self._clean_runtime,
             "data_vendors": self._clean_data_vendors,
             "prices": self._clean_prices,
+            "display": self._clean_display,
         }
         changes = {group: cleaners[group](value) for group, value in patch.items()}
         with self._db.transaction():
@@ -164,7 +180,7 @@ class SettingsStore:
                 )
         return self.get_all()
 
-    def _clean_defaults(self, patch: Any) -> Dict[str, Any]:
+    def _clean_defaults(self, patch: Any) -> dict[str, Any]:
         current = self.defaults()
         patch = _group(patch, "defaults", current)
         catalog = self.catalog()
@@ -183,7 +199,10 @@ class SettingsStore:
             models[key] = catalog.check_model(provider, model, tier, f"defaults.{key}") if model else ""
         with _prefixed("defaults"):
             depth = normalize_depth(patch.get("depth", current["depth"]))
-            analysts = list(normalize_analysts(_string_list(patch.get("analysts", current["analysts"]), "analysts")))
+            names = _string_list(patch.get("analysts", current["analysts"]), "analysts")
+            if not names:
+                raise ValidationError("analysts", "Choose at least one analyst.")
+            analysts = list(normalize_analysts(names))
         return {
             "provider": provider["id"],
             **models,
@@ -198,7 +217,7 @@ class SettingsStore:
             ),
         }
 
-    def _clean_budget(self, patch: Any) -> Dict[str, Any]:
+    def _clean_budget(self, patch: Any) -> dict[str, Any]:
         current = self.budget()
         patch = _group(patch, "budget", current)
         limit = patch.get("max_cost_per_run_usd", current["max_cost_per_run_usd"])
@@ -210,7 +229,7 @@ class SettingsStore:
                 )
         return {"max_cost_per_run_usd": limit}
 
-    def _clean_runtime(self, patch: Any) -> Dict[str, Any]:
+    def _clean_runtime(self, patch: Any) -> dict[str, Any]:
         current = self.runtime()
         patch = _group(patch, "runtime", current)
         concurrent = patch.get("max_concurrent_runs", current["max_concurrent_runs"])
@@ -228,18 +247,29 @@ class SettingsStore:
             "sec_user_agent": _clean_user_agent(patch.get("sec_user_agent", current["sec_user_agent"])),
         }
 
-    def _clean_data_vendors(self, patch: Any) -> Dict[str, str]:
+    def _clean_data_vendors(self, patch: Any) -> dict[str, str]:
         current = self.data_vendors()
         patch = _group(patch, "data_vendors", current)
         return {**current, **{category: _clean_chain(category, chain) for category, chain in patch.items()}}
 
-    def _clean_prices(self, entries: Any) -> List[Dict[str, Any]]:
+    def _clean_display(self, patch: Any) -> dict[str, Any]:
+        current = self.display()
+        patch = _group(patch, "display", current)
+        vocabulary = patch.get("rating_vocabulary", current["rating_vocabulary"])
+        if not isinstance(vocabulary, str) or vocabulary not in RATING_VOCABULARIES:
+            raise ValidationError(
+                "display.rating_vocabulary",
+                f"Choose how ratings are worded: {' or '.join(RATING_VOCABULARIES)}.",
+            )
+        return {"rating_vocabulary": vocabulary}
+
+    def _clean_prices(self, entries: Any) -> list[dict[str, Any]]:
         if not isinstance(entries, list):
             raise ValidationError("prices", "Send custom prices as a list of entries.")
         if len(entries) > MAX_CUSTOM_PRICES:
             raise ValidationError("prices", f"At most {MAX_CUSTOM_PRICES} custom prices can be saved.")
         catalog = self.catalog()
-        cleaned: Dict[Tuple[str, str], Dict[str, Any]] = {}
+        cleaned: dict[tuple[str, str], dict[str, Any]] = {}
         for index, entry in enumerate(entries):
             field = f"prices[{index}]"
             if not isinstance(entry, Mapping):
@@ -265,20 +295,20 @@ class SettingsStore:
             }
         return list(cleaned.values())
 
-    def _initial_defaults(self, catalog: ProviderCatalog) -> Dict[str, Any]:
+    def _initial_defaults(self, catalog: ProviderCatalog) -> dict[str, Any]:
         provider = self._preferred_provider(catalog)
         return {
             "provider": provider["id"] if provider else "openai",
             "quick_model": catalog.first_model(provider, "quick") if provider else "",
             "deep_model": catalog.first_model(provider, "deep") if provider else "",
             "depth": DEPTH_PRESETS["quick"],
-            "analysts": list(ANALYSTS),
+            "analysts": list(DEFAULT_ANALYSTS),
             "output_language": DEFAULT_LANGUAGE,
             "backend_url": None,
             "options": {},
         }
 
-    def _preferred_provider(self, catalog: ProviderCatalog) -> Optional[Dict[str, Any]]:
+    def _preferred_provider(self, catalog: ProviderCatalog) -> dict[str, Any] | None:
         """The first provider whose key is configured, else OpenAI, else the first listed."""
         providers = catalog.all()
         for provider in providers:
@@ -287,13 +317,13 @@ class SettingsStore:
                 return provider
         return catalog.find("openai") or (providers[0] if providers else None)
 
-    def _load(self, group: str) -> Dict[str, Any]:
+    def _load(self, group: str) -> dict[str, Any]:
         stored = self._db.scalar("SELECT value FROM settings WHERE key = ?", (group,))
         return dict(json.loads(stored)) if stored else {}
 
     # -- keys --------------------------------------------------------------
 
-    def key_names(self) -> Dict[str, str]:
+    def key_names(self) -> dict[str, str]:
         """Key name -> environment variable: providers that take a key, then data vendors."""
         names = {
             str(provider["id"]): str(provider["key_env"])
@@ -304,22 +334,22 @@ class SettingsStore:
             names.setdefault(name, env)
         return names
 
-    def key_statuses(self) -> List[Dict[str, Any]]:
+    def key_statuses(self) -> list[dict[str, Any]]:
         return [self._status(name, env) for name, env in self.key_names().items()]
 
-    def key_status(self, name: str) -> Dict[str, Any]:
+    def key_status(self, name: str) -> dict[str, Any]:
         return self._status(name, self._env_for(name))
 
-    def resolve_key(self, name: str) -> Optional[str]:
+    def resolve_key(self, name: str) -> str | None:
         """The secret itself, for handing to the engine. Never return it to a client."""
         env = self.key_names().get(name)
         return self._resolve(name, env)[0] if env else None
 
-    def resolved_keys(self) -> Dict[str, str]:
+    def resolved_keys(self) -> dict[str, str]:
         resolved = {name: self._resolve(name, env)[0] for name, env in self.key_names().items()}
         return {name: value for name, value in resolved.items() if value is not None}
 
-    def set_key(self, name: str, value: Any) -> Dict[str, Any]:
+    def set_key(self, name: str, value: Any) -> dict[str, Any]:
         env = self._env_for(name)
         if not isinstance(value, str) or not value.strip():
             raise ValidationError("value", "Paste the API key.")
@@ -339,7 +369,7 @@ class SettingsStore:
             raise not_found(f"There is no API key named {name}.")
         return env
 
-    def _resolve(self, name: str, env: str) -> Tuple[Optional[str], Optional[str]]:
+    def _resolve(self, name: str, env: str) -> tuple[str | None, str | None]:
         """``(value, source)`` with the stored key taking precedence over the environment."""
         stored = self._secrets.get(_secret_name(name))
         if stored:
@@ -349,7 +379,7 @@ class SettingsStore:
             return from_env, "env"
         return None, None
 
-    def _status(self, name: str, env: str) -> Dict[str, Any]:
+    def _status(self, name: str, env: str) -> dict[str, Any]:
         value, source = self._resolve(name, env)
         return {
             "name": name,
@@ -392,7 +422,7 @@ def _group(patch: Any, name: str, known: Mapping[str, Any]) -> Mapping[str, Any]
     return patch
 
 
-def _string_list(value: Any, field: str) -> List[str]:
+def _string_list(value: Any, field: str) -> list[str]:
     if not isinstance(value, (list, tuple)) or not all(isinstance(item, str) for item in value):
         raise ValidationError(field, "Send a list of names.")
     return list(value)
@@ -406,7 +436,7 @@ def _number(value: Any, field: str, *, minimum: float, maximum: float) -> float:
     return float(value)
 
 
-def _clean_user_agent(value: Any) -> Optional[str]:
+def _clean_user_agent(value: Any) -> str | None:
     if value is None or (isinstance(value, str) and not value.strip()):
         return None
     field = "runtime.sec_user_agent"

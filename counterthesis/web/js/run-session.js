@@ -297,7 +297,7 @@ export function createRunSession(id, publish) {
     rerun() {
       const params = model.params || {};
       const body = { ticker: model.ticker, trade_date: model.trade_date };
-      for (const key of ["analysts", "depth", "provider", "quick_model", "deep_model", "output_language"]) {
+      for (const key of ["analysts", "depth", "provider", "quick_model", "deep_model", "backend_url", "output_language"]) {
         if (params[key] !== undefined && params[key] !== null && params[key] !== "") body[key] = params[key];
       }
       if (params.options && Object.keys(params.options).length) body.options = params.options;

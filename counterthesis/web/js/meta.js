@@ -2,8 +2,9 @@
 // sections, providers, licence, sample tickers) with the client's own
 // contract constants as the fallback.
 import { api } from "./api/client.js";
-import { DEPTH_PRESETS, DISCLAIMER_SHORT, SECTIONS, TEAMS } from "./contracts.js";
+import { DEPTH_PRESETS, DISCLAIMER_FOOTER, DISCLAIMER_SHORT, SECTIONS, TEAMS } from "./contracts.js";
 import { plural } from "./format.js";
+import { setRatingDisplay } from "./rating-words.js";
 import { app, useStore } from "./store.js";
 
 let pending = null;
@@ -15,6 +16,8 @@ export function loadMeta() {
     pending = (async () => {
       try {
         const meta = await api.getMeta();
+        // Before any screen draws: how ratings are worded in this install.
+        setRatingDisplay(meta && meta.display);
         app.set({ boot: "ready", bootError: null, meta });
         return meta;
       } catch (err) {
@@ -36,7 +39,38 @@ export const teamsOf = (meta) => (meta && Array.isArray(meta.teams) && meta.team
 export const sectionsOf = (meta) => (meta && Array.isArray(meta.sections) && meta.sections.length ? meta.sections : SECTIONS);
 export const presetsOf = (meta) => (meta && meta.depth_presets && Object.keys(meta.depth_presets).length ? meta.depth_presets : DEPTH_PRESETS);
 export const providersOf = (meta) => (meta && Array.isArray(meta.providers) ? meta.providers : []);
-export const disclaimerOf = (meta) => (meta && meta.disclaimer) || DISCLAIMER_SHORT;
+export const disclaimerOf = (meta) => (meta && meta.notices && meta.notices.disclaimer) || (meta && meta.disclaimer) || DISCLAIMER_SHORT;
+
+/** The notices of GET /api/meta: the compact footer line, the full
+ *  disclaimer behind it, and the two statements shown with it. */
+export function noticesOf(meta) {
+  const notices = (meta && meta.notices) || {};
+  return {
+    version: notices.version || "",
+    footer: notices.footer || DISCLAIMER_FOOTER,
+    disclaimer: disclaimerOf(meta),
+    notAffiliated: notices.not_affiliated || "",
+    noTelemetry: notices.no_telemetry || "",
+  };
+}
+
+/** The first-run acknowledgement: { required, version, points }. An install
+ *  accepts the notices once, before its first real analysis. */
+export function acknowledgementOf(meta) {
+  const notices = (meta && meta.notices) || {};
+  const state = notices.acknowledgement || {};
+  return {
+    required: state.required === true,
+    version: notices.version || "",
+    points: Array.isArray(state.points) ? state.points.filter((point) => typeof point === "string" && point.trim()) : [],
+  };
+}
+
+/** Ticker endings this install refuses (futures and the like). */
+export function blockedSuffixes(meta) {
+  const list = meta && meta.symbols && meta.symbols.blocked_suffixes;
+  return Array.isArray(list) ? list.filter((item) => typeof item === "string" && item) : [];
+}
 
 export function demoTickers(meta) {
   const demo = (meta && meta.demo) || {};

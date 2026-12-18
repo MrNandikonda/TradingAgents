@@ -7,12 +7,12 @@
 // whatever was filed, says what happened and offers to run again.
 import { api } from "../api/client.js";
 import { isTerminal } from "../contracts.js";
-import { ratingLabel } from "../format.js";
 import { Icon } from "../icons.js";
 import { html, useEffect, useMemo, useRef, useState } from "../html.js";
 import { sectionsOf, teamsOf, useMeta } from "../meta.js";
 import { usePageTitle } from "../page.js";
 import { href, navigate } from "../router.js";
+import { noRatingWord, ratingNoun, ratingText, scaleName } from "../rating-words.js";
 import { docketOf } from "../run-model.js";
 import { useRunSession } from "../run-session.js";
 import { notify, notifyError } from "../store.js";
@@ -233,7 +233,7 @@ function RunView({ session, meta, route }) {
         ${model.status === "cancelled" &&
         html`
           <${Callout} tone="info" title="This run was cancelled">
-            <p>No rating was filed. What the committee had written before it stopped is kept below.</p>
+            <p>No ${ratingNoun()} was filed. What the committee had written before it stopped is kept below.</p>
           <//>
         `}
       <//>
@@ -247,7 +247,7 @@ function RunView({ session, meta, route }) {
       !filed &&
       html`
         <div class="filed-bar" role="status">
-          <p><strong>The memo is filed.</strong> Rating: ${ratingLabel(model.rating) || "none"}.</p>
+          <p><strong>The memo is filed.</strong> ${scaleName()}: ${model.rating ? ratingText(model.rating) : noRatingWord()}.</p>
           <button type="button" class="button button-primary button-small" onClick=${openFiled}>Open the finished memo</button>
         </div>
       `}
